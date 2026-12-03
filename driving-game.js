@@ -47,13 +47,13 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
   const soundToggle = document.createElement("button");
   soundToggle.type = "button";
   soundToggle.className = "quiet-button";
-  soundToggle.textContent = say("كتم أصوات المحرك", "Mute engine sounds");
+  soundToggle.textContent = document.documentElement.lang === "en" ? "Mute engine sounds" : "كتم أصوات المحرك";
   soundToggle.setAttribute("aria-pressed", "true");
   soundToggle.addEventListener("click", () => {
     audioEnabled = !audioEnabled;
     soundToggle.textContent = audioEnabled
-      ? say("كتم أصوات المحرك", "Mute engine sounds")
-      : say("تشغيل أصوات المحرك", "Enable engine sounds");
+      ? (document.documentElement.lang === "en" ? "Mute engine sounds" : "كتم أصوات المحرك")
+      : (document.documentElement.lang === "en" ? "Enable engine sounds" : "تشغيل أصوات المحرك");
     soundToggle.setAttribute("aria-pressed", String(audioEnabled));
     if (!audioEnabled) {
       engineLoop.pause();
