@@ -1349,3 +1349,26 @@ body.posts-open #channels-panel,body.posts-open #communities-panel { visibility:
   .bottom-nav-label { font-size:.6rem; letter-spacing:-.02em; }
   .bottom-navigation { gap:1px; padding-inline:5px; }
 }
+
+
+/* Mersal driving game prototype */
+.driving-game-panel { display: grid; gap: 14px; }
+.driving-game-intro, .driving-game-status, .driving-game-accessible-scene { color: var(--mx-muted); line-height: 1.7; }
+.driving-game-mode-picker, .driving-game-controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 10px; }
+.driving-game-mode-picker button, .driving-game-controls button { min-height: 54px; }
+.driving-game-dashboard { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.driving-game-dashboard > div { display: grid; justify-items: center; gap: 4px; padding: 12px 6px; border: 1px solid var(--mx-line); border-radius: 14px; background: var(--mx-panel); color: var(--mx-text); }
+.driving-game-dashboard output { font-size: 1.7rem; font-weight: 850; font-variant-numeric: tabular-nums; }
+.driving-game-metric-label { color: var(--mx-muted); font-size: .85rem; }
+#driving-game-road { display: block; width: 100%; height: auto; min-height: 150px; border: 1px solid var(--mx-line); border-radius: 16px; background: #9bc7d8; }
+.driving-game-controls button[aria-pressed="true"] { outline: 3px solid var(--mx-brand); outline-offset: 2px; }
+.driving-game-player-list { display: grid; gap: 8px; padding: 0; margin: 8px 0; list-style: none; }
+.driving-game-player-list li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px; border: 1px solid var(--mx-line); border-radius: 12px; background: var(--mx-panel); }
+.driving-game-player-list button { min-height: 42px; }
+.driving-game-section-label { color: var(--mx-text); font-weight: 750; }
+.driving-game-invite { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--mx-line); border-radius: 14px; background: var(--mx-panel); }
+.driving-game-invite p { margin: 0; color: var(--mx-text); }
+@media (max-width: 520px) {
+  .driving-game-dashboard { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .driving-game-dashboard output { font-size: 1.35rem; }
+}
