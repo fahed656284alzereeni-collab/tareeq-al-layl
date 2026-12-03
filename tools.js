@@ -8,6 +8,15 @@ export function initMersalTools({ supabase, getCurrentUser, announce, safeText }
   const panels = ["calculator", "notes", "qr", "driving-game"].map((name) => $("#" + name + "-tool"));
   let drivingGame = null;
   let drivingGamePromise = null;
+  function loadDrivingGameModule() {
+    if (!drivingGamePromise) {
+      drivingGamePromise = import("./driving-game.js?v=20261204-driving-prototype-v1").catch(error => {
+        drivingGamePromise = null;
+        throw error;
+      });
+    }
+    return drivingGamePromise;
+  }
   let activeTool = null;
   let returnFocus = null;
 
@@ -52,6 +61,9 @@ export function initMersalTools({ supabase, getCurrentUser, announce, safeText }
   toolsLanguageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 
   localizeTools();
+  // Warm the offline game module as soon as the tools area is opened, so a later
+  // offline session can launch it from the service-worker cache.
+  void loadDrivingGameModule().catch(error => console.warn("Driving game preload failed:", error));
 
   function openTool(name) {
     const labels = {
@@ -78,8 +90,7 @@ export function initMersalTools({ supabase, getCurrentUser, announce, safeText }
     if (name === "notes") loadNotes();
     if (name === "calculator") renderCalculator();
     if (name === "driving-game") {
-      drivingGamePromise ||= import("./driving-game.js?v=20261204-driving-prototype-v1");
-      drivingGamePromise.then(({ initDrivingGame }) => {
+      loadDrivingGameModule().then(({ initDrivingGame }) => {
         if (activeTool !== "driving-game" || drivingGame) return;
         drivingGame = initDrivingGame({ supabase, getCurrentUser, announce });
       }).catch(error => {
