@@ -34,10 +34,19 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
   const engineLoop = new Audio("https://sfxmint.com/dl/mechanical-engine-87.mp3");
   const engineStart = new Audio("https://sfxmint.com/dl/car-engine-start-03.mp3");
   const engineRev = new Audio("https://sfxmint.com/dl/mechanical-engine-91.mp3");
+  const gearShiftSound = new Audio("https://sfxmint.com/dl/electric-car-acceleration-01.mp3");
+  const brakeSound = new Audio("https://sfxmint.com/dl/car-slowing-to-a-stop-01.mp3");
+  const tyreSound = new Audio("https://sfxmint.com/dl/mechanical-tire-screech-02.mp3");
   engineLoop.loop = true;
   engineLoop.preload = "auto";
   engineStart.preload = "auto";
   engineRev.preload = "auto";
+  gearShiftSound.preload = "auto";
+  brakeSound.preload = "auto";
+  tyreSound.preload = "auto";
+  gearShiftSound.volume = 0.32;
+  brakeSound.volume = 0.42;
+  tyreSound.volume = 0.34;
   engineLoop.volume = 0.28;
   engineStart.volume = 0.65;
   engineRev.volume = 0.45;
@@ -59,6 +68,9 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
       engineLoop.pause();
       engineStart.pause();
       engineRev.pause();
+      gearShiftSound.pause();
+      brakeSound.pause();
+      tyreSound.pause();
     } else if (!stopped) {
       audioReady = true;
       void engineLoop.play().catch(() => {});
@@ -91,7 +103,7 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
   }
 
   function stopEngineAudio() {
-    for (const audio of [engineLoop, engineStart, engineRev]) {
+    for (const audio of [engineLoop, engineStart, engineRev, gearShiftSound, brakeSound, tyreSound]) {
       audio.pause();
       try { audio.currentTime = 0; } catch {}
     }
@@ -198,7 +210,12 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
 
   function updateDashboard() {
     speedOutput.textContent = String(Math.round(speed));
-    gear = speed < 25 ? 1 : speed < 55 ? 2 : speed < 95 ? 3 : speed < 145 ? 4 : 5;
+    const nextGear = speed < 25 ? 1 : speed < 55 ? 2 : speed < 95 ? 3 : speed < 145 ? 4 : 5;
+    if (nextGear !== gear && audioReady && audioEnabled && speed > 8) {
+      gearShiftSound.currentTime = 0;
+      void gearShiftSound.play().catch(() => {});
+    }
+    gear = nextGear;
     gearOutput.textContent = String(gear);
     updateEngineAudio();
   }
@@ -413,7 +430,12 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
     if (announceChange) setStatus(throttle ? "تضغط دواسة الوقود؛ السيارة تتسارع." : "رفعت قدمك عن دواسة الوقود.", throttle ? "Accelerating while pressed." : "Throttle released.");
   }
   function setBraking(active, announceChange = false) {
+    const wasBraking = braking;
     braking = Boolean(active);
+    if (braking && !wasBraking && audioReady && audioEnabled) {
+      brakeSound.currentTime = 0;
+      void brakeSound.play().catch(() => {});
+    }
     brakeButton?.setAttribute("aria-pressed", String(braking));
     if (announceChange) setStatus(braking ? "الضغط مستمر على الفرامل." : "تم تحرير الفرامل.", braking ? "Braking while pressed." : "Brakes released.");
   }
