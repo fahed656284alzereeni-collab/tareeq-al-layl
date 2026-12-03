@@ -234,6 +234,11 @@ assert.match(app, /async function sendBroadcastList\(list\)[\s\S]*?const senderI
 assert.ok(app.includes("const isPlainTextMessage = !pollMessage && !stickerMessage && attachmentIndex < 0;"), "Message editing must exclude polls, stickers, and all attachments");
 assert.ok(app.includes("if (message.sender_id === currentUser.id && isPlainTextMessage)"), "Only the sender may see edit on plain text messages");
 readFileSync(new URL("../tools.js", import.meta.url), "utf8");
+const drivingGame = readFileSync(new URL("../driving-game.js", import.meta.url), "utf8");
+assert.match(drivingGame, /driving-game-offline|startOffline/, "The driving game must include an offline mode");
+assert.match(drivingGame, /driving-game-online|startOnline/, "The driving game must include an online mode");
+assert.match(drivingGame, /presenceState|presence/, "The online world must track connected players");
+assert.match(drivingGame, /game-invite/, "Players must be able to invite each other");
 assert.match(app, /function resetAccountScopedPanels\(\)[\s\S]*?resetBroadcastPanel\(\)[\s\S]*?mersalChannels\.close\(\{ restoreFocus: false \}\)[\s\S]*?mersalCommunities\.close\(\{ restoreFocus: false \}\)[\s\S]*?mersalPosts\.close\(\{ restoreFocus: false \}\)/,
   "Account changes and logout must close account-scoped panels");
 assert.match(app, /function showLoggedOut\([\s\S]*?resetAccountScopedPanels\(\)/,
