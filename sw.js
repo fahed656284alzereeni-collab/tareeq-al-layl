@@ -50,11 +50,13 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
       const cache = await caches.open(STATIC_CACHE);
       try {
-        const response = await fetch(request);
-        if (response.ok) await cache.put(request, response.clone());
+        // Fetch the complete audio file so Range-based media requests can be
+        // replayed offline from a normal cached response.
+        const response = await fetch(new Request(url.href, { mode: "cors", credentials: "omit" }));
+        if (response.ok) await cache.put(url.href, response.clone());
         return response;
       } catch (error) {
-        const cached = await cache.match(request);
+        const cached = await cache.match(url.href);
         if (cached) return cached;
         throw error;
       }
