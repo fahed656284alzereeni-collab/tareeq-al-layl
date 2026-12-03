@@ -136,7 +136,8 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
     if (stopped) return;
     const delta = Math.min(.05, Math.max(.001, (now - (frame.last || now)) / 1000));
     frame.last = now;
-    if (throttle) speed = Math.min(220, speed + 24 * delta);
+    if (braking) speed = Math.max(0, speed - 42 * delta);
+    else if (throttle) speed = Math.min(220, speed + 24 * delta);
     else speed = Math.max(0, speed - 3.5 * delta);
     updateDashboard();
     drawRoad();
@@ -307,7 +308,9 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
     speed = 0;
     lane = 0;
     throttle = false;
+    braking = false;
     accelerateButton?.setAttribute("aria-pressed", "false");
+    brakeButton?.setAttribute("aria-pressed", "false");
     if (speedOutput) speedOutput.textContent = "0";
     if (gearOutput) gearOutput.textContent = "1";
     if (countOutput) countOutput.textContent = "1";
@@ -328,22 +331,45 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
   $("#driving-game-left")?.addEventListener("click", () => moveLane(-1));
   $("#driving-game-right")?.addEventListener("click", () => moveLane(1));
   $("#driving-game-center")?.addEventListener("click", () => { lane = 0; drawRoad(); setStatus("عدت إلى منتصف المسار.", "Returned to the center of the lane."); });
-  accelerateButton?.addEventListener("click", () => {
-    throttle = !throttle;
-    accelerateButton.setAttribute("aria-pressed", String(throttle));
-    setStatus(throttle ? "تسارع مستمر." : "تم رفع القدم عن دواسة الوقود.", throttle ? "Accelerating." : "Throttle released.");
-  });
-  $("#driving-game-brake")?.addEventListener("click", () => {
-    throttle = false;
-    accelerateButton?.setAttribute("aria-pressed", "false");
-    speed = Math.max(0, speed - 15);
-    updateDashboard();
-    setStatus("تم الضغط على الفرامل.", "Brakes applied.");
-  });
+  const brakeButton = $("#driving-game-brake");
+  let braking = false;
+  function setThrottle(active, announceChange = false) {
+    throttle = Boolean(active);
+    accelerateButton?.setAttribute("aria-pressed", String(throttle));
+    if (announceChange) setStatus(throttle ? "تضغط دواسة الوقود؛ السيارة تتسارع." : "رفعت قدمك عن دواسة الوقود.", throttle ? "Accelerating while pressed." : "Throttle released.");
+  }
+  function setBraking(active, announceChange = false) {
+    braking = Boolean(active);
+    brakeButton?.setAttribute("aria-pressed", String(braking));
+    if (announceChange) setStatus(braking ? "الضغط مستمر على الفرامل." : "تم تحرير الفرامل.", braking ? "Braking while pressed." : "Brakes released.");
+  }
+  function bindHoldControl(button, onStart, onEnd) {
+    if (!button) return;
+    button.addEventListener("pointerdown", event => {
+      if (event.button !== undefined && event.button !== 0) return;
+      event.preventDefault();
+      try { button.setPointerCapture(event.pointerId); } catch {}
+      onStart(true);
+    });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) button.addEventListener(type, () => onEnd(false));
+    button.addEventListener("click", event => {
+      if (event.detail !== 0) return;
+      onStart("toggle");
+    });
+    button.addEventListener("contextmenu", event => event.preventDefault());
+  }
+  bindHoldControl(accelerateButton, active => active === "toggle" ? setThrottle(!throttle, true) : setThrottle(active, active), active => setThrottle(active, !active));
+  bindHoldControl(brakeButton, active => active === "toggle" ? setBraking(!braking, true) : setBraking(active, active), active => setBraking(active, !active));
   $("#driving-game-exit")?.addEventListener("click", () => void exitGame());
   $("#driving-game-invite-accept")?.addEventListener("click", () => void respondInvite(true));
   $("#driving-game-invite-decline")?.addEventListener("click", () => void respondInvite(false));
   document.addEventListener("keydown", handleKeys);
+  document.addEventListener("keyup", handleKeyUp);
+
+  function handleKeyUp(event) {
+    if (event.key === "ArrowUp" || event.key === "w" || event.key === "W" || event.key === " ") setThrottle(false);
+    if (event.key === "ArrowDown" || event.key === "s" || event.key === "S") setBraking(false);
+  }
 
   function handleKeys(event) {
     if (session.hidden) return;
@@ -351,17 +377,14 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
     else if (["ArrowRight", "d", "D"].includes(event.key)) { event.preventDefault(); moveLane(1); }
     else if (event.key === "ArrowUp" || event.key === "w" || event.key === "W") {
       event.preventDefault();
-      throttle = true;
-      accelerateButton?.setAttribute("aria-pressed", "true");
+      setThrottle(true);
     } else if (event.key === "ArrowDown" || event.key === "s" || event.key === "S") {
       event.preventDefault();
-      throttle = false;
-      speed = Math.max(0, speed - 10);
-      updateDashboard();
+      setThrottle(false);
+      setBraking(true);
     } else if (event.key === " ") {
       event.preventDefault();
-      throttle = !throttle;
-      accelerateButton?.setAttribute("aria-pressed", String(throttle));
+      setThrottle(!throttle, true);
     }
   }
 
