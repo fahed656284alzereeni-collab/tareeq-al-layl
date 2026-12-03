@@ -34,7 +34,7 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
   const engineLoop = new Audio("https://sfxmint.com/dl/mechanical-engine-87.mp3");
   const engineStart = new Audio("https://sfxmint.com/dl/car-engine-start-03.mp3");
   const engineRev = new Audio("https://sfxmint.com/dl/mechanical-engine-91.mp3");
-  const gearShiftSound = new Audio("https://sfxmint.com/dl/electric-car-acceleration-01.mp3");
+  const gearShiftSound = new Audio("https://sfxmint.com/dl/car-acceleration-01.mp3");
   const brakeSound = new Audio("https://sfxmint.com/dl/car-slowing-to-a-stop-01.mp3");
   const tyreSound = new Audio("https://sfxmint.com/dl/mechanical-tire-screech-02.mp3");
   engineLoop.loop = true;
@@ -433,8 +433,9 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
     const wasBraking = braking;
     braking = Boolean(active);
     if (braking && !wasBraking && audioReady && audioEnabled) {
-      brakeSound.currentTime = 0;
-      void brakeSound.play().catch(() => {});
+      const effect = speed >= 75 ? tyreSound : brakeSound;
+      effect.currentTime = 0;
+      void effect.play().catch(() => {});
     }
     brakeButton?.setAttribute("aria-pressed", String(braking));
     if (announceChange) setStatus(braking ? "الضغط مستمر على الفرامل." : "تم تحرير الفرامل.", braking ? "Braking while pressed." : "Brakes released.");
