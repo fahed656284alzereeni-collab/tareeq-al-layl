@@ -313,6 +313,12 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
     if (countOutput) countOutput.textContent = "1";
     if (playerList) playerList.replaceChildren();
     if (sceneText) sceneText.textContent = say("أنت على الطريق. لا توجد سيارات قريبة.", "You are on the road. No nearby cars.");
+    if (modePicker) modePicker.hidden = false;
+    if (session) session.hidden = true;
+    if (onlinePlayersPanel) onlinePlayersPanel.hidden = true;
+    if (invitePanel) invitePanel.hidden = true;
+    currentInvite = null;
+    setStatus("اختر وضع القيادة للبدء.", "Choose a driving mode to start.");
     lastSceneAnnouncement = "";
     drawRoad();
   }
@@ -362,7 +368,6 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
   drawRoad();
   return {
     stop() {
-      document.removeEventListener("keydown", handleKeys);
       void stop();
     }
   };
