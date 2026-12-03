@@ -3,7 +3,7 @@ const GAME_AUDIO_URLS = new Set([
   "https://sfxmint.com/dl/mechanical-engine-87.mp3",
   "https://sfxmint.com/dl/car-engine-start-03.mp3",
   "https://sfxmint.com/dl/mechanical-engine-91.mp3",
-  "https://sfxmint.com/dl/electric-car-acceleration-01.mp3",
+  "https://sfxmint.com/dl/car-acceleration-01.mp3",
   "https://sfxmint.com/dl/car-slowing-to-a-stop-01.mp3",
   "https://sfxmint.com/dl/mechanical-tire-screech-02.mp3"
 ]);
