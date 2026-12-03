@@ -1,4 +1,12 @@
-const STATIC_CACHE = "mersal-static-v60";
+const STATIC_CACHE = "mersal-static-v61";
+const GAME_AUDIO_URLS = new Set([
+  "https://sfxmint.com/dl/mechanical-engine-87.mp3",
+  "https://sfxmint.com/dl/car-engine-start-03.mp3",
+  "https://sfxmint.com/dl/mechanical-engine-91.mp3",
+  "https://sfxmint.com/dl/electric-car-acceleration-01.mp3",
+  "https://sfxmint.com/dl/car-slowing-to-a-stop-01.mp3",
+  "https://sfxmint.com/dl/mechanical-tire-screech-02.mp3"
+]);
 const STATIC_PATHS = new Set([
   "/app.js",
   "/broadcast-chat.js",
@@ -38,6 +46,21 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
+  if (GAME_AUDIO_URLS.has(url.href)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(STATIC_CACHE);
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response;
+      } catch (error) {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        throw error;
+      }
+    })());
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === "navigate") {
