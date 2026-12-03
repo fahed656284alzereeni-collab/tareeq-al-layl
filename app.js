@@ -3457,7 +3457,7 @@ let postsInitializationPromise = null;
 // main module dependency graph lets the chat screen and saved session start first.
 function ensureMersalTools() {
   if (!toolsInitializationPromise) {
-    toolsInitializationPromise = import("./tools.js?v=20261117-large-converter-v3")
+    toolsInitializationPromise = import("./tools.js?v=20261204-driving-prototype-v1")
       .then(({ initMersalTools }) => {
         mersalTools = initMersalTools({ supabase, getCurrentUser: () => currentUser, announce, safeText });
         return mersalTools;
