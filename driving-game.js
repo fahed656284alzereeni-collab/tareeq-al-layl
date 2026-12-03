@@ -28,6 +28,76 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
   let currentInvite = null;
   let lastSceneAnnouncement = "";
   let stopped = true;
+
+  // AI-generated CC0 engine audio. The first prototype streams these clips;
+  // local offline caching will be added once the audio assets are bundled.
+  const engineLoop = new Audio("https://sfxmint.com/dl/mechanical-engine-87.mp3");
+  const engineStart = new Audio("https://sfxmint.com/dl/car-engine-start-03.mp3");
+  const engineRev = new Audio("https://sfxmint.com/dl/mechanical-engine-91.mp3");
+  engineLoop.loop = true;
+  engineLoop.preload = "auto";
+  engineStart.preload = "auto";
+  engineRev.preload = "auto";
+  engineLoop.volume = 0.28;
+  engineStart.volume = 0.65;
+  engineRev.volume = 0.45;
+  let audioEnabled = true;
+  let audioReady = false;
+  let lastThrottleForAudio = false;
+  const soundToggle = document.createElement("button");
+  soundToggle.type = "button";
+  soundToggle.className = "quiet-button";
+  soundToggle.textContent = say("كتم أصوات المحرك", "Mute engine sounds");
+  soundToggle.setAttribute("aria-pressed", "true");
+  soundToggle.addEventListener("click", () => {
+    audioEnabled = !audioEnabled;
+    soundToggle.textContent = audioEnabled
+      ? say("كتم أصوات المحرك", "Mute engine sounds")
+      : say("تشغيل أصوات المحرك", "Enable engine sounds");
+    soundToggle.setAttribute("aria-pressed", String(audioEnabled));
+    if (!audioEnabled) {
+      engineLoop.pause();
+      engineStart.pause();
+      engineRev.pause();
+    } else if (!stopped) {
+      audioReady = true;
+      void engineLoop.play().catch(() => {});
+    }
+  });
+  if (session) session.insertBefore(soundToggle, session.firstChild);
+
+  function startEngineAudio() {
+    if (!audioEnabled || stopped) return;
+    audioReady = true;
+    engineStart.currentTime = 0;
+    engineStart.onended = () => {
+      if (!stopped && audioEnabled) void engineLoop.play().catch(() => {});
+    };
+    void engineStart.play().catch(() => {
+      // Some browsers block remote media; the game remains playable silently.
+    });
+  }
+
+  function updateEngineAudio() {
+    if (!audioReady || !audioEnabled) return;
+    engineLoop.playbackRate = Math.min(1.65, 0.78 + speed / 260 + (throttle ? 0.12 : 0));
+    engineLoop.volume = Math.min(0.48, 0.22 + speed / 850);
+    if (throttle && !lastThrottleForAudio) {
+      engineRev.currentTime = 0;
+      engineRev.playbackRate = Math.min(1.35, 0.9 + speed / 500);
+      void engineRev.play().catch(() => {});
+    }
+    lastThrottleForAudio = throttle;
+  }
+
+  function stopEngineAudio() {
+    for (const audio of [engineLoop, engineStart, engineRev]) {
+      audio.pause();
+      try { audio.currentTime = 0; } catch {}
+    }
+    audioReady = false;
+    lastThrottleForAudio = false;
+  }
   let lastBroadcastAt = 0;
   const localId = () => getCurrentUser()?.id || null;
   const isEnglish = () => document.documentElement.lang === "en";
@@ -130,6 +200,7 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
     speedOutput.textContent = String(Math.round(speed));
     gear = speed < 25 ? 1 : speed < 55 ? 2 : speed < 95 ? 3 : speed < 145 ? 4 : 5;
     gearOutput.textContent = String(gear);
+    updateEngineAudio();
   }
 
   function frame(now) {
@@ -202,6 +273,7 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
     }
     mode = "online";
     stopped = false;
+    startEngineAudio();
     modePicker.hidden = true;
     session.hidden = false;
     onlinePlayersPanel.hidden = false;
@@ -263,6 +335,7 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
   async function startOffline() {
     mode = "offline";
     stopped = false;
+    startEngineAudio();
     modePicker.hidden = true;
     session.hidden = false;
     onlinePlayersPanel.hidden = true;
@@ -294,6 +367,7 @@ export function initDrivingGame({ supabase, getCurrentUser, announce }) {
 
   async function stop() {
     stopped = true;
+    stopEngineAudio();
     if (animationFrame) cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     if (broadcastTimer) clearInterval(broadcastTimer);
