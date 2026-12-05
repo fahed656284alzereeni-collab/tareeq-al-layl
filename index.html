@@ -505,7 +505,6 @@
               <button class="tool-card tool-launch-button" type="button" data-tool="calculator"><span class="tool-icon" aria-hidden="true">＋</span><span class="tool-card-title">الآلة الحاسبة</span></button>
               <button class="tool-card tool-launch-button" type="button" data-tool="notes"><span class="tool-icon" aria-hidden="true">✎</span><span class="tool-card-title">المفكرة السريعة</span></button>
               <button class="tool-card tool-launch-button" type="button" data-tool="qr"><span class="tool-icon" aria-hidden="true">▦</span><span class="tool-card-title">إنشاء رموز QR</span></button>
-              <button class="tool-card tool-launch-button" type="button" data-tool="driving-game"><span class="tool-icon" aria-hidden="true">🏎️</span><span class="tool-card-title">لعبة السيارات</span></button>
             </div>
           </div>
           <div id="tool-detail-view" class="tool-detail-view" hidden>
@@ -534,40 +533,6 @@
               <div class="tool-action-row"><button id="note-new-button" type="button" class="quiet-button">ملاحظة جديدة</button><button id="note-save-button" type="button" class="primary-button" disabled>حفظ الملاحظة</button><button id="note-delete-button" type="button" class="danger-button" disabled>حذف الملاحظة</button></div>
               <label for="notes-search-input">البحث في الملاحظات</label><input id="notes-search-input" type="search" placeholder="ابحث في ملاحظاتك">
               <ul id="notes-list" class="notes-list" aria-label="الملاحظات المحفوظة" aria-live="polite"></ul>
-            </div>
-            <div id="driving-game-tool" class="tool-panel driving-game-panel" hidden>
-              <p class="driving-game-intro">اختر طريقة القيادة. يمكنك اللعب وحدك دون إنترنت أو دخول العالم المشترك لرؤية السائقين الآخرين.</p>
-              <div id="driving-game-mode-picker" class="driving-game-mode-picker">
-                <button id="driving-game-offline" type="button" class="primary-button">القيادة أوفلاين</button>
-                <button id="driving-game-online" type="button" class="quiet-button">القيادة أونلاين</button>
-              </div>
-              <p id="driving-game-status" class="driving-game-status" aria-live="polite" aria-atomic="true">اختر وضع القيادة للبدء.</p>
-              <div id="driving-game-session" class="driving-game-session" hidden>
-                <div class="driving-game-dashboard">
-                  <div><span class="driving-game-metric-label">السرعة</span><output id="driving-game-speed">0</output><span>كم/س</span></div>
-                  <div><span class="driving-game-metric-label">الغيار</span><output id="driving-game-gear">1</output></div>
-                  <div><span class="driving-game-metric-label">السائقون معك</span><output id="driving-game-player-count">1</output></div>
-                </div>
-                <canvas id="driving-game-road" width="900" height="420" role="img" aria-label="طريق القيادة والسيارات المحيطة"></canvas>
-                <p id="driving-game-accessible-scene" class="driving-game-accessible-scene">أنت على الطريق. لا توجد سيارات قريبة.</p>
-                <div class="driving-game-controls" aria-label="أدوات القيادة">
-                  <button id="driving-game-left" type="button" class="quiet-button">انعطاف يسار</button>
-                  <button id="driving-game-right" type="button" class="quiet-button">انعطاف يمين</button>
-                  <button id="driving-game-accelerate" type="button" class="primary-button" aria-pressed="false">زيادة السرعة</button>
-                  <button id="driving-game-brake" type="button" class="quiet-button">فرامل</button>
-                  <button id="driving-game-center" type="button" class="quiet-button">العودة إلى منتصف المسار</button>
-                </div>
-                <div class="driving-game-online-only" id="driving-game-online-players" hidden>
-                  <p class="driving-game-section-label">السائقون الموجودون الآن</p>
-                  <ul id="driving-game-player-list" class="driving-game-player-list"></ul>
-                </div>
-                <div id="driving-game-invite" class="driving-game-invite" hidden>
-                  <p id="driving-game-invite-text"></p>
-                  <button id="driving-game-invite-accept" type="button" class="primary-button">قبول الدعوة</button>
-                  <button id="driving-game-invite-decline" type="button" class="quiet-button">رفض</button>
-                </div>
-                <button id="driving-game-exit" type="button" class="danger-button">إنهاء القيادة والعودة</button>
-              </div>
             </div>
             <div id="qr-tool" class="tool-panel" hidden>
               <label for="qr-content-input">النص أو الرابط أو رقم الهاتف</label><textarea id="qr-content-input" rows="4" maxlength="2000" placeholder="اكتب المحتوى الذي تريد تحويله إلى رمز QR"></textarea>
