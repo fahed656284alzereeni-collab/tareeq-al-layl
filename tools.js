@@ -5,18 +5,7 @@ export function initMersalTools({ supabase, getCurrentUser, announce, safeText }
   const detail = $("#tool-detail-view");
   const title = $("#tool-detail-title");
   const back = $("#tool-back-button");
-  const panels = ["calculator", "notes", "qr", "driving-game"].map((name) => $("#" + name + "-tool"));
-  let drivingGame = null;
-  let drivingGamePromise = null;
-  function loadDrivingGameModule() {
-    if (!drivingGamePromise) {
-      drivingGamePromise = import("./driving-game.js?v=20261204-driving-prototype-v1").catch(error => {
-        drivingGamePromise = null;
-        throw error;
-      });
-    }
-    return drivingGamePromise;
-  }
+  const panels = ["calculator", "notes", "qr"].map((name) => $("#" + name + "-tool"));
   let activeTool = null;
   let returnFocus = null;
 
@@ -32,15 +21,14 @@ export function initMersalTools({ supabase, getCurrentUser, announce, safeText }
       [".tool-launch-button[data-tool='calculator']", "الآلة الحاسبة", "Calculator"],
       [".tool-launch-button[data-tool='notes']", "المفكرة السريعة", "Quick notes"],
       [".tool-launch-button[data-tool='qr']", "إنشاء رموز QR", "QR code generator"],
-      [".tool-launch-button[data-tool='driving-game']", "لعبة السيارات", "Driving game"],
     ];
     for (const [selector, arTitle, enTitle] of cards) {
       const titleNode = $(selector)?.querySelector(".tool-card-title");
       if (titleNode) titleNode.textContent = en ? enTitle : arTitle;
     }
     text("#tool-back-button", "العودة إلى الأدوات", "Back to tools");
-    text("#tool-detail-title", ({calculator:"الآلة الحاسبة",notes:"المفكرة السريعة",qr:"إنشاء رموز QR","driving-game":"لعبة السيارات"}[activeTool] || "الأداة"),
-      ({calculator:"Calculator",notes:"Quick notes",qr:"QR code generator","driving-game":"Driving game"}[activeTool] || "Tool"));
+    text("#tool-detail-title", ({calculator:"الآلة الحاسبة",notes:"المفكرة السريعة",qr:"إنشاء رموز QR"}[activeTool] || "الأداة"),
+      ({calculator:"Calculator",notes:"Quick notes",qr:"QR code generator"}[activeTool] || "Tool"));
     const labels = [
       ["label[for='bill-total-input']","قيمة الفاتورة","Bill amount"],["label[for='bill-people-input']","عدد الأشخاص","Number of people"],
       ["label[for='bill-tip-input']","نسبة الإكرامية (%)","Tip percentage (%)"],["label[for='note-title-input']","عنوان الملاحظة","Note title"],
@@ -70,11 +58,9 @@ export function initMersalTools({ supabase, getCurrentUser, announce, safeText }
       calculator: "الآلة الحاسبة",
       notes: "المفكرة السريعة",
       qr: "إنشاء رموز QR",
-      "driving-game": "لعبة السيارات",
     };
     if (!labels[name]) return;
     activeTool = name;
-    if (name !== "driving-game") drivingGame?.stop();
     returnFocus = document.activeElement;
     home.hidden = true;
     home.inert = true;
@@ -89,19 +75,10 @@ export function initMersalTools({ supabase, getCurrentUser, announce, safeText }
     title.focus();
     if (name === "notes") loadNotes();
     if (name === "calculator") renderCalculator();
-    if (name === "driving-game") {
-      loadDrivingGameModule().then(({ initDrivingGame }) => {
-        if (activeTool !== "driving-game" || drivingGame) return;
-        drivingGame = initDrivingGame({ supabase, getCurrentUser, announce });
-      }).catch(error => {
-        console.error("Driving game could not be loaded:", error);
-        announce(toolEnglish() ? "The driving game could not be loaded." : "تعذر تحميل لعبة السيارات.", "error");
-      });
-    }
+
   }
 
   function closeTool(restoreFocus = true) {
-    drivingGame?.stop();
     activeTool = null;
     detail.hidden = true;
     detail.inert = true;
