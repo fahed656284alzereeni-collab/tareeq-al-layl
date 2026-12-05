@@ -3457,6 +3457,7 @@ async function loadOwnProfile() {
   const profile = visibleProfile.data?.[0] || null;
   displayNameInput.value=profile?.display_name||currentUser.email?.split("@")[0]||"";
   settingsAboutInput.value=profile?.about||"";
+  updateSettingsAboutCount();
   profileSavedSnapshot = getProfileFormSnapshot();
   updateProfileSaveButton();
   currentProfilePhotoPath = profile?.avatar_url && !/^https?:\/\//i.test(profile.avatar_url) ? profile.avatar_url : null;
