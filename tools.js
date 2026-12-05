@@ -49,9 +49,6 @@ export function initMersalTools({ supabase, getCurrentUser, announce, safeText }
   toolsLanguageObserver.observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 
   localizeTools();
-  // Warm the offline game module as soon as the tools area is opened, so a later
-  // offline session can launch it from the service-worker cache.
-  void loadDrivingGameModule().catch(error => console.warn("Driving game preload failed:", error));
 
   function openTool(name) {
     const labels = {
