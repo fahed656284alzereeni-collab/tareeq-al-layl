@@ -2881,3 +2881,73 @@ body.calls-open #main-content { padding-bottom:0 !important; }
 .document-converter-progress { display:grid; gap:8px; margin:12px 0; }
 .document-converter-progress progress { display:block; width:100%; min-height:14px; border-radius:999px; }
 .document-converter-progress p { margin:0; }
+
+
+/* Settings subpages: enforce true viewport coverage and hide the main tabs.
+   The :has() selectors make this independent of MutationObserver timing. */
+body:has(#settings-panel:not([hidden]) #settings-home[hidden]) #bottom-navigation,
+body:has(#help-support-panel:not([hidden])) #bottom-navigation,
+body:has(.legal-settings-view:not([hidden])) #bottom-navigation,
+body:has(#starred-messages-panel:not([hidden])) #bottom-navigation,
+body:has(#broadcast-panel:not([hidden])) #bottom-navigation {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+#profile-settings-view:not([hidden]),
+#account-settings-view:not([hidden]),
+#general-settings-view:not([hidden]),
+#privacy-settings-view:not([hidden]),
+#chats-settings-view:not([hidden]),
+#help-support-panel:not([hidden]),
+.legal-settings-view:not([hidden]),
+#starred-messages-panel:not([hidden]),
+#broadcast-panel:not([hidden]) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483200 !important;
+  display: block !important;
+  width: 100vw !important;
+  min-width: 100vw !important;
+  max-width: none !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) !important;
+  box-sizing: border-box !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--page, var(--surface, #101827)) !important;
+  color: var(--text, #f5f7ff) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+#profile-settings-view[hidden],
+#account-settings-view[hidden],
+#general-settings-view[hidden],
+#privacy-settings-view[hidden],
+#chats-settings-view[hidden],
+#help-support-panel[hidden],
+.legal-settings-view[hidden],
+#starred-messages-panel[hidden],
+#broadcast-panel[hidden] {
+  display: none !important;
+}
+
+#profile-settings-view > .settings-back,
+#account-settings-view > .settings-back,
+#general-settings-view > .settings-back,
+#privacy-settings-view > .settings-back,
+#chats-settings-view > .settings-back {
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 18px;
+}
