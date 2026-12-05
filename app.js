@@ -1236,7 +1236,9 @@ const settingsSubpageObserver = new MutationObserver(() => {
   const visibleSubpage = settingsVisible && [...settingsPanel.querySelectorAll('[id$="-view"], [role="dialog"]')]
     .some(view => !view.hidden);
   const supportVisible = helpSupportPanel && !helpSupportPanel.hidden;
-  document.body.classList.toggle("settings-subview-open", Boolean(visibleSubpage || supportVisible));
+  const legalVisible = [...document.querySelectorAll(".legal-settings-view")].some(view => !view.hidden);
+  const starredVisible = Boolean(document.querySelector("#starred-messages-panel:not([hidden])"));
+  document.body.classList.toggle("settings-subview-open", Boolean(visibleSubpage || supportVisible || legalVisible || starredVisible));
 });
 settingsSubpageObserver.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:["hidden"]});
 
