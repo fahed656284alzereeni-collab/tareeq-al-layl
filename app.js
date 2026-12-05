@@ -7124,6 +7124,15 @@ async function deleteMessageForEveryone(message, item, menu, toggle) {
     if (pollDeleteError) console.warn("Could not remove deleted poll data:", pollDeleteError.message);
   }
   item.replaceChildren(safeText("p", "message-body deleted-message", "تم حذف هذه الرسالة."));
+  const deletedAt = new Date(message.created_at);
+  const deletedTime = deletedAt.toLocaleString("ar-JO", { dateStyle: "full", timeStyle: "short" });
+  const deletedFooter = document.createElement("div");
+  deletedFooter.className = "message-footer";
+  const deletedTimeElement = safeText("time", "message-time", deletedTime);
+  deletedTimeElement.dateTime = deletedAt.toISOString();
+  deletedTimeElement.setAttribute("aria-label", "تاريخ ووقت الإرسال: " + deletedTime);
+  deletedFooter.append(deletedTimeElement);
+  item.append(deletedFooter);
   item.classList.add("message-deleted");
   closeMessageOptions(menu, toggle);
   void loadConversations().catch(error => console.warn("تعذر تحديث معاينة المحادثة بعد الحذف:", error));
@@ -7634,6 +7643,15 @@ function appendMessage(message) {
   if (message.is_deleted) {
     item.classList.add("message-deleted");
     item.append(safeText("p", "message-body deleted-message", "تم حذف هذه الرسالة."));
+    const deletedAt = new Date(message.created_at);
+    const deletedTime = deletedAt.toLocaleString("ar-JO", { dateStyle: "full", timeStyle: "short" });
+    const deletedFooter = document.createElement("div");
+    deletedFooter.className = "message-footer";
+    const deletedTimeElement = safeText("time", "message-time", deletedTime);
+    deletedTimeElement.dateTime = deletedAt.toISOString();
+    deletedTimeElement.setAttribute("aria-label", "تاريخ ووقت الإرسال: " + deletedTime);
+    deletedFooter.append(deletedTimeElement);
+    item.append(deletedFooter);
     messagesList.append(item);
     messagesList.scrollTop = messagesList.scrollHeight;
     return;
