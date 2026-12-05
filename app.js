@@ -1362,7 +1362,19 @@ function updateProfileSaveButton() {
   if (button) button.disabled = profileSaveInProgress || profileSavedSnapshot === null || getProfileFormSnapshot() === profileSavedSnapshot;
 }
 displayNameInput.addEventListener("input", updateProfileSaveButton);
-settingsAboutInput.addEventListener("input", updateProfileSaveButton);
+const settingsAboutCount = $("#settings-about-count");
+function updateSettingsAboutCount() {
+  if (!settingsAboutCount) return;
+  const count = settingsAboutInput.value.length;
+  settingsAboutCount.textContent = document.documentElement.lang === "en"
+    ? `${count} / 200 characters`
+    : `${count} / 200 حرف`;
+}
+settingsAboutInput.addEventListener("input", () => {
+  updateProfileSaveButton();
+  updateSettingsAboutCount();
+});
+updateSettingsAboutCount();
 updateProfileSaveButton();
 const conversationInfoAbout = $("#conversation-info-about");
 const conversationInfoPhoto = $("#conversation-info-photo");
