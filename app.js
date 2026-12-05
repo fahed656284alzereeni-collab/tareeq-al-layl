@@ -1230,15 +1230,17 @@ const statusImageInput = $("#status-image-input");
 const statusVideoInput = $("#status-video-input");
 const settingsPanel = $("#settings-panel");
 
-// Hide the main tab bar while any settings subpage or settings-owned dialog is open.
+// Hide the main tab bar whenever the settings menu has navigated into a subpage.
+// The menu's own hidden state is the source of truth, so newly added settings pages
+// are covered automatically without relying on their IDs or roles.
 const settingsSubpageObserver = new MutationObserver(() => {
-  const settingsVisible = settingsPanel && !settingsPanel.hidden;
-  const visibleSubpage = settingsVisible && [...settingsPanel.querySelectorAll('[id$="-view"], [role="dialog"]')]
-    .some(view => !view.hidden);
-  const supportVisible = helpSupportPanel && !helpSupportPanel.hidden;
+  const settingsVisible = Boolean(settingsPanel && !settingsPanel.hidden);
+  const settingsHome = document.querySelector("#settings-home");
+  const settingsSubpageVisible = settingsVisible && Boolean(settingsHome?.hidden);
+  const supportVisible = Boolean(helpSupportPanel && !helpSupportPanel.hidden);
   const legalVisible = [...document.querySelectorAll(".legal-settings-view")].some(view => !view.hidden);
   const starredVisible = Boolean(document.querySelector("#starred-messages-panel:not([hidden])"));
-  document.body.classList.toggle("settings-subview-open", Boolean(visibleSubpage || supportVisible || legalVisible || starredVisible));
+  document.body.classList.toggle("settings-subview-open", Boolean(settingsSubpageVisible || supportVisible || legalVisible || starredVisible));
 });
 settingsSubpageObserver.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:["hidden"]});
 
