@@ -1229,6 +1229,17 @@ const statusTextInput = $("#status-text-input");
 const statusImageInput = $("#status-image-input");
 const statusVideoInput = $("#status-video-input");
 const settingsPanel = $("#settings-panel");
+
+// Hide the main tab bar while any settings subpage or settings-owned dialog is open.
+const settingsSubpageObserver = new MutationObserver(() => {
+  const settingsVisible = settingsPanel && !settingsPanel.hidden;
+  const visibleSubpage = settingsVisible && [...settingsPanel.querySelectorAll('[id$="-view"], [role="dialog"]')]
+    .some(view => !view.hidden);
+  const supportVisible = helpSupportPanel && !helpSupportPanel.hidden;
+  document.body.classList.toggle("settings-subview-open", Boolean(visibleSubpage || supportVisible));
+});
+settingsSubpageObserver.observe(document.body, {subtree:true, childList:true, attributes:true, attributeFilter:["hidden"]});
+
 const DEVELOPER_USER_ID = "62fa5885-8d7c-4379-95e6-a8031e4f73ab";
 const openHelpSupportButton = $("#open-help-support");
 const helpSupportPanel = $("#help-support-panel");
