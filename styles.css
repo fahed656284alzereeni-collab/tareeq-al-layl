@@ -1125,6 +1125,8 @@ body.group-member-options-fullscreen{overflow:hidden}
 }
 .bottom-nav-button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 body.settings-open .workspace { visibility: hidden; }
+body.settings-subview-open #bottom-navigation { display: none !important; }
+body.settings-subview-open #settings-panel .settings-card { padding-bottom: max(24px, env(safe-area-inset-bottom)); }
 .settings-overlay { z-index: 110; }
 .settings-card { padding-bottom: calc(100px + env(safe-area-inset-bottom)); }
 .workspace.chat-open .chat-view {
