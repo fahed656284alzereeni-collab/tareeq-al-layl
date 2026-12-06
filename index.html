@@ -313,10 +313,17 @@
             <label class="privacy-toggle"><input id="privacy-hide-preview" type="checkbox"> إخفاء نص الرسائل في الإشعارات</label>
           </section>
           <section class="settings-section blocked-users-section">
-            <p>الأشخاص المحظورون</p>
-            <ul id="blocked-users-list" class="privacy-people-list" aria-label="الأشخاص المحظورون"></ul>
+            <button id="open-blocked-users" type="button" class="settings-menu-button">الأشخاص المحظورون</button>
           </section>
         </div>
+    </div>
+
+    <div id="blocked-users-view" hidden>
+      <button id="back-blocked-users" type="button" class="quiet-button settings-back">رجوع إلى الخصوصية</button>
+      <section class="settings-section blocked-users-section">
+        <p>الأشخاص المحظورون</p>
+        <ul id="blocked-users-list" class="privacy-people-list" aria-label="الأشخاص المحظورون"></ul>
+      </section>
     </div>
 
     <div id="privacy-policy-view" class="legal-settings-view" hidden>
