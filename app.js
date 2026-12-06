@@ -1296,6 +1296,9 @@ const backGeneralSettingsButton = $("#back-general-settings");
 const privacySettingsView = $("#privacy-settings-view");
 const openPrivacySettingsButton = $("#open-privacy-settings");
 const backPrivacySettingsButton = $("#back-privacy-settings");
+const blockedUsersView = $("#blocked-users-view");
+const openBlockedUsersButton = $("#open-blocked-users");
+const backBlockedUsersButton = $("#back-blocked-users");
 const chatsSettingsView = $("#chats-settings-view");
 const openChatsSettingsButton = $("#open-chats-settings");
 const backChatsSettingsButton = $("#back-chats-settings");
@@ -3190,7 +3193,7 @@ async function loadPrivacySettings() {
   statusAudienceHelp.textContent = privacySettings.status_visibility === "only_share"
     ? "حدد الأشخاص الذين سيتمكنون من مشاهدة حالاتك فقط."
     : "حدد الأشخاص الذين لن يتمكنوا من مشاهدة حالاتك.";
-  await Promise.all([renderPrivacyExclusionChoices("last_seen",false), renderPrivacyExclusionChoices("group_add",false), renderPrivacyExclusionChoices("profile_photo",false), renderPrivacyExclusionChoices("about",false), renderStatusAudienceChoices(false), renderBlockedUsers()]);
+  await Promise.all([renderPrivacyExclusionChoices("last_seen",false), renderPrivacyExclusionChoices("group_add",false), renderPrivacyExclusionChoices("profile_photo",false), renderPrivacyExclusionChoices("about",false), renderStatusAudienceChoices(false)]);
   if (!isCurrent()) return;
   if (notifications.length) renderNotifications();
   updatePrivacySaveButtons();
@@ -3651,6 +3654,13 @@ openPrivacySettingsButton.addEventListener("click", async () => {
   catch(error){announce("تعذر تحميل إعدادات الخصوصية: "+error.message,"error");}
 });
 backPrivacySettingsButton.addEventListener("click",()=>{privacySettingsView.hidden=true;settingsHome.hidden=false;openPrivacySettingsButton.focus();});
+openBlockedUsersButton.addEventListener("click", async () => {
+  privacySettingsView.hidden=true;
+  blockedUsersView.hidden=false;
+  try { await renderBlockedUsers(); backBlockedUsersButton.focus(); }
+  catch(error){announce("تعذر تحميل قائمة الأشخاص المحظورين: "+(error.message||"حاول مرة أخرى."),"error");}
+});
+backBlockedUsersButton.addEventListener("click",()=>{blockedUsersView.hidden=true;privacySettingsView.hidden=false;openBlockedUsersButton.focus();});
 for(const control of [privacyLastSeenSelect,privacyOnlineSelect,privacyReadReceiptsInput,privacyGroupAddSelect,privacyHidePreviewInput,privacyStatusSelect,privacyProfilePhotoSelect,privacyAboutSelect]){
   control.addEventListener("change",async()=>{
     try{
