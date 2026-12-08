@@ -1,0 +1,160 @@
+/* Mersal Apple-inspired visual system — layout and behavior remain owned by the app. */
+:root {
+  color-scheme: light;
+  --surface: #fff;
+  --surface-raised: #f5f5f7;
+  --border: #d2d2d7;
+  --muted: #6e6e73;
+  --accent: #0071e3;
+  --focus: #0071e3;
+  --apple-ink: #1d1d1f;
+  --apple-bg: #f5f5f7;
+  --apple-blue: #0071e3;
+  --apple-shadow: 0 8px 28px rgba(0,0,0,.06);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+  background: var(--apple-bg);
+  color: var(--apple-ink);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #1c1c1e;
+  --surface-raised: #2c2c2e;
+  --border: #48484a;
+  --muted: #a1a1a6;
+  --accent: #0a84ff;
+  --focus: #64aaff;
+  --apple-ink: #f5f5f7;
+  --apple-bg: #000;
+  --apple-blue: #0a84ff;
+  --apple-shadow: 0 8px 28px rgba(0,0,0,.25);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--apple-bg); }
+body {
+  margin: 0; min-height: 100vh; color: var(--apple-ink);
+  background: var(--apple-bg); font-family: inherit;
+}
+body, button, input, textarea, select { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+  outline: 3px solid var(--focus); outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+.topbar {
+  position: sticky; top: 0; z-index: 30; min-height: 58px; padding: 10px clamp(16px,4vw,40px);
+  display: flex; align-items: center; gap: 14px; border: 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
+  background: color-mix(in srgb, var(--apple-bg) 88%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+}
+.brand { color: var(--apple-ink); font-size: 1.35rem; font-weight: 700; letter-spacing: -.035em; }
+#account { margin: 0 auto 0 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+main { width: min(1280px,100%); margin: 0 auto; padding: clamp(16px,3vw,32px); }
+h1,h2,h3,h4,p { line-height: 1.55; }
+h1,h2,h3 { letter-spacing: -.025em; }
+.auth-panel {
+  width: min(100%,460px); margin: 7vh auto; padding: clamp(28px,5vw,44px);
+  text-align: center; border: 1px solid var(--border); border-radius: 28px;
+  background: var(--surface); box-shadow: var(--apple-shadow);
+}
+.mark { width: 68px; height: 68px; border-radius: 20px; background: var(--apple-blue); color: white; }
+.auth-panel h1 { margin: 0 0 8px; font-size: clamp(1.6rem,5vw,2.15rem); font-weight: 700; }
+.auth-panel > p { color: var(--muted); }
+.primary-button, .quiet-button, .person-button, .conversation-button, .calls-toolbar button,
+.calls-start-button, .support-form button, .support-reply-form button {
+  min-height: 44px; border-radius: 999px; font-weight: 600; transition: background-color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+.primary-button { padding: 12px 22px; border: 1px solid var(--apple-blue); background: var(--apple-blue); color: white; }
+.primary-button:hover { background: #0077ed; transform: translateY(-1px); }
+.quiet-button { padding: 10px 17px; border: 1px solid var(--border); background: var(--surface); color: var(--apple-ink); }
+.quiet-button:hover { background: var(--surface-raised); }
+.primary-button:disabled, button:disabled { opacity: .55; cursor: not-allowed; }
+#status { width: min(100%,920px); margin: 0 auto 14px; padding: 10px 14px; color: var(--muted); border-radius: 12px; }
+#status[data-kind="error"] { color: #b42318; background: #fff1f0; border: 1px solid #f5c2bf; }
+#status[data-kind="success"] { color: #176b3a; background: #edfbf2; border: 1px solid #b9e7c9; }
+.workspace { min-height: min(760px,80vh); display: grid; grid-template-columns: minmax(260px,340px) minmax(0,1fr); overflow: hidden; border: 1px solid var(--border); border-radius: 24px; background: var(--surface); box-shadow: var(--apple-shadow); }
+.sidebar { padding: 22px; border-left: 1px solid var(--border); background: var(--surface-raised); overflow-y: auto; }
+.sidebar h2 { font-size: 1.15rem; font-weight: 650; }
+input, textarea, select {
+  width: 100%; min-height: 48px; padding: 12px 15px; border: 1px solid var(--border);
+  border-radius: 13px; background: var(--surface); color: var(--apple-ink);
+}
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+.person-button, .conversation-button { width: 100%; padding: 12px 15px; text-align: right; border: 1px solid transparent; background: var(--surface); color: var(--apple-ink); line-height: 1.5; }
+.person-button:hover, .conversation-button:hover { border-color: var(--border); background: var(--surface-raised); }
+.people-list,.conversation-list,.messages { list-style: none; padding: 0; margin: 12px 0 24px; }
+.people-list li,.conversation-list li { margin: 5px 0; }
+.chats-section { border-top: 1px solid var(--border); padding-top: 20px; margin-top: 22px; }
+.empty-item,.chat-empty { color: var(--muted); line-height: 1.65; }
+.chat-panel { min-width: 0; display: flex; flex-direction: column; }
+.chat-view { min-height: 600px; height: 100%; display: flex; flex-direction: column; }
+.chat-header { min-height: 68px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--border); background: var(--surface); }
+.chat-header h2 { margin: 0; font-size: 1.05rem; font-weight: 650; }
+.messages { flex: 1; min-height: 260px; max-height: 58vh; overflow-y: auto; padding: 20px; margin: 0; display: flex; flex-direction: column; gap: 12px; }
+.message { max-width: min(84%,560px); padding: 11px 15px; border: 1px solid var(--border); border-radius: 18px; overflow-wrap: anywhere; }
+.message.mine { align-self: flex-start; background: #dceeff; color: #10243a; border-color: #c3e1ff; border-bottom-right-radius: 6px; }
+.message.theirs { align-self: flex-end; background: var(--surface-raised); border-bottom-left-radius: 6px; }
+.message-body { margin: 0; white-space: pre-wrap; line-height: 1.7; }
+.message-time,.message-delivery-state { color: var(--muted); font-size: .78rem; }
+.message-form { padding: 14px 18px; background: var(--surface); border-top: 1px solid var(--border); }
+.bottom-navigation {
+  position: sticky; bottom: 0; z-index: 25; display: flex; justify-content: center; gap: 6px;
+  padding: 8px max(10px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid color-mix(in srgb,var(--border) 65%,transparent);
+  background: color-mix(in srgb,var(--apple-bg) 90%,transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(22px); backdrop-filter: saturate(180%) blur(22px);
+}
+.bottom-nav-button { min-height: 48px; min-width: 56px; flex: 1; max-width: 140px; padding: 7px 10px; border: 0; border-radius: 13px; background: transparent; color: var(--muted); font-weight: 550; }
+.bottom-nav-button[aria-current="page"],.bottom-nav-button.active { color: var(--apple-blue); background: color-mix(in srgb,var(--apple-blue) 9%,transparent); }
+.bottom-nav-label { font-size: .78rem; }
+[role="dialog"], .modal, .settings-panel, .conversation-info, .calls-page, .calls-view, .channels-view, .communities-view, .status-view {
+  border-radius: 24px; background: var(--surface); color: var(--apple-ink); border-color: var(--border);
+}
+.settings-panel,.calls-page,.calls-view { box-shadow: var(--apple-shadow); }
+[class*="settings"] button, [class*="info"] button, [class*="panel"] button, [class*="view"] button {
+  transition: background-color .15s ease, border-color .15s ease;
+}
+[class*="settings"] input,[class*="settings"] textarea,[class*="settings"] select,
+[class*="info"] input,[class*="info"] textarea,[class*="info"] select { background: var(--surface); color: var(--apple-ink); border-color: var(--border); }
+[class*="settings"] button:not(.primary-button), [class*="info"] button:not(.primary-button) {
+  border-radius: 13px;
+}
+.calls-page { background: var(--surface); }
+.calls-page-title { font-size: clamp(1.8rem,4vw,2.4rem); font-weight: 700; }
+.calls-description,.calls-conversation-kind { color: var(--muted); }
+.calls-list-item,.support-request-card,.group-info-card,.group-info-profile {
+  border: 1px solid var(--border); border-radius: 18px; background: var(--surface);
+}
+.calls-toolbar input { background: var(--surface); color: var(--apple-ink); border-color: var(--border); }
+.calls-start-button { background: var(--apple-blue); color: white; border: 1px solid var(--apple-blue); }
+.calls-start-button:hover { background: #0077ed; }
+.support-form input,.support-form select,.support-form textarea,.support-admin-tools select,.support-reply-form textarea { background: var(--surface); color: var(--apple-ink); border-color: var(--border); }
+.support-message { border-radius: 18px; }
+.group-settings-panel,.group-invite-preview-panel { background: var(--surface); color: var(--apple-ink); border-color: var(--border); border-radius: 24px; box-shadow: var(--apple-shadow); }
+.group-settings-header,.group-settings-content { color: var(--apple-ink); }
+.conversation-info-fullscreen .conversation-info { background: var(--apple-bg); }
+.conversation-info-fullscreen .conversation-info-list > div { border-color: var(--border); }
+.conversation-info-fullscreen .conversation-info-tools > button,.group-info-actions button,.group-info-settings-actions > button { background: var(--surface); color: var(--apple-ink); border-color: var(--border); }
+.conversation-info-fullscreen .conversation-info-tools > button:hover,.group-info-actions button:hover { background: var(--surface-raised); }
+a { color: var(--apple-blue); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --surface:#1c1c1e; --surface-raised:#2c2c2e; --border:#48484a; --muted:#a1a1a6; --accent:#0a84ff; --focus:#64aaff; --apple-ink:#f5f5f7; --apple-bg:#000; --apple-blue:#0a84ff; }
+  :root:not([data-theme="light"]) .message.mine { background:#123b63; color:#eaf5ff; border-color:#24577f; }
+}
+@media (max-width: 760px) {
+  .topbar { min-height: 52px; padding: 8px 15px; }
+  main { padding: 12px; }
+  .workspace { grid-template-columns: minmax(0,1fr); border-radius: 18px; }
+  .sidebar { border-left: 0; border-bottom: 1px solid var(--border); padding: 16px; }
+  .chat-view { min-height: 65vh; }
+  .messages { max-height: none; padding: 14px; }
+  .bottom-navigation { justify-content: space-around; gap: 2px; }
+  .bottom-nav-button { min-width: 0; padding: 7px 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
