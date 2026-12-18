@@ -45,5 +45,31 @@
     <p>إذا كان لديك سؤال أو مشكلة، تواصل معنا من قسم المساعدة والدعم داخل مرسال.</p>
   </article>
 </main>
+<script>
+(() => {
+  const en = (() => { try { return localStorage.getItem("mersal-language") === "en"; } catch { return false; } })();
+  if (!en) return;
+  const words = {"سياسة الخصوصية":"Privacy Policy","شروط الخدمة":"Terms of Service","رجوع إلى الإعدادات":"Back to Settings","نحترم خصوصيتك. هذه الصفحة تشرح ببساطة ما يحتاج مرسال إلى معرفته حتى يعمل.":"We respect your privacy. This page explains what Mersal needs to know to work.","ما المعلومات التي نستخدمها؟":"What information do we use?","معلومات حسابك مثل بريدك الإلكتروني، والاسم والصورة التي تضيفها، والرسائل والملفات التي ترسلها، وبعض إعدادات التطبيق ومعلومات التشغيل الأساسية.":"Your account information, such as your email address, the name and photo you add, messages and files you send, some app settings, and basic operational information.","لماذا نستخدمها؟":"Why do we use it?","حتى تتمكن من تسجيل الدخول، وإرسال الرسائل، واستخدام المحادثات والمجموعات والقنوات، وحفظ إعداداتك وتشغيل التطبيق وحمايته.":"To let you sign in, send messages, use chats, groups, and channels, save your settings, and operate and protect the app.","من يمكنه رؤية ما تشاركه؟":"Who can see what you share?","الرسالة التي ترسلها تكون متاحة لمن أرسلتها إليه، ومحتوى المجموعة أو القناة قد يراه أعضاؤها. لا ترسل معلومات لا تريد أن يطّلع عليها هؤلاء الأشخاص.":"A message you send is available to its recipient, and members may be able to see content shared in a group or channel. Do not send information you do not want those people to see.","يستخدم مرسال خدمات تقنية لتسجيل الدخول والاستضافة وحفظ البيانات وإرسال الإشعارات، وقد تعالج هذه الخدمات المعلومات اللازمة لتشغيل التطبيق.":"Mersal uses technical services for sign-in, hosting, data storage, and notifications. These services may process the information needed to operate the app.","حذف الحساب والتحكم بمعلوماتك":"Account deletion and control of your information","يمكنك تعديل معلومات ملفك واستخدام إعدادات الخصوصية المتاحة. ويمكنك طلب حذف حسابك من قسم الحساب في الإعدادات. قد تحتاج بعض البيانات إلى وقت حتى تُحذف من النسخ التقنية أو السجلات.":"You can edit your profile information and use the available privacy settings. You can request account deletion from the Account section in Settings. Some data may take time to be removed from technical backups or logs.","الحماية والتواصل":"Security and contact","نعمل على حماية المعلومات، لكن لا توجد خدمة عبر الإنترنت مضمونة الأمان بشكل كامل. إذا كان لديك سؤال، تواصل معنا من قسم المساعدة والدعم داخل مرسال.":"We work to protect information, but no online service can guarantee complete security. If you have a question, contact us through Help & Support in Mersal.","باستخدامك مرسال، أنت توافق على الالتزام بهذه القواعد البسيطة.":"By using Mersal, you agree to follow these simple rules.","حسابك":"Your account","استخدم معلومات صحيحة، وحافظ على أمان حسابك. أنت مسؤول عن النشاط الذي يتم من خلال حسابك.":"Use accurate information and keep your account secure. You are responsible for activity carried out through your account.","احترام الآخرين":"Respect others","استخدم مرسال باحترام. يُمنع التهديد أو الاحتيال أو انتحال الشخصية أو المضايقة أو نشر محتوى مخالف للقانون أو انتهاك خصوصية الآخرين.":"Use Mersal respectfully. Threats, fraud, impersonation, harassment, sharing unlawful content, and violating others' privacy are prohibited.","الرسائل والمحتوى":"Messages and content","أنت مسؤول عن الرسائل والصور والملفات التي تشاركها. لا ترسل محتوى لا تملك حق مشاركته، واحترم خصوصية الآخرين.":"You are responsible for the messages, photos, and files you share. Do not send content you do not have the right to share, and respect others' privacy.","المجموعات والقنوات":"Groups and channels","إذا أنشأت مجموعة أو قناة، فأنت مسؤول عن إدارتها واحترام أعضائها. لا تستخدم روابط الدعوة أو صلاحيات الإدارة للإزعاج أو الإساءة.":"If you create a group or channel, you are responsible for managing it and respecting its members. Do not misuse invitation links or administrative permissions to disturb or abuse others.","توفر مرسال":"Mersal availability","قد يتوقف التطبيق مؤقتًا للصيانة أو بسبب مشكلة تقنية، وقد تتغير بعض الميزات مع الوقت. سنحاول إبقاء الخدمة متاحة قدر الإمكان.":"The app may be temporarily unavailable for maintenance or due to technical issues, and some features may change over time. We will try to keep the service available whenever possible.","مخالفة الشروط والتواصل":"Violations and contact","قد نقيّد الحساب الذي يُستخدم للإساءة أو الإضرار بالتطبيق أو بالمستخدمين. ويمكنك حذف حسابك من قسم الحساب في الإعدادات.":"We may restrict accounts used to abuse or harm the app or its users. You can delete your account from the Account section in Settings.","إذا كان لديك سؤال أو مشكلة، تواصل معنا من قسم المساعدة والدعم داخل مرسال.":"If you have a question or a problem, contact us through Help & Support in Mersal.","العودة إلى مرسال":"Back to Mersal"};
+  document.documentElement.lang = "en";
+  document.documentElement.dir = "ltr";
+  document.title = words[document.title.replace(" | مرسال","")] || document.title;
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const original = node.nodeValue;
+    const trimmed = original.trim();
+    if (words[trimmed]) {
+      const start = original.indexOf(trimmed);
+      node.nodeValue = original.slice(0,start) + words[trimmed] + original.slice(start+trimmed.length);
+    }
+  }
+  document.querySelectorAll("[aria-label],[title],[alt]").forEach(el => {
+    for (const attr of ["aria-label","title","alt"]) {
+      const value = el.getAttribute(attr);
+      if (value && words[value]) el.setAttribute(attr, words[value]);
+    }
+  });
+})();
+</script>
 </body>
 </html>
