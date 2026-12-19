@@ -2724,6 +2724,7 @@ async function handleSession(session, authEvent = "UNKNOWN") {
   supportAdminButton.hidden = !isMersalDeveloper();
   authPanel.hidden = true;
   workspace.hidden = false;
+  if (localStorage.getItem(APP_PIN_KEY)) { appLockOverlay.hidden = false; appLockPinInput?.focus(); }
   bottomNavigation.hidden = false;
   setActiveBottomTab("home");
   account.textContent = "";
@@ -8628,6 +8629,59 @@ messageForm.addEventListener("submit", async (event) => {
     sendButton.disabled = false;
     if (activeConversation?.id === conversation.id && !chatView.hidden) messageInput.focus();
   }
+});
+
+
+const appPinInput = $("#privacy-app-pin");
+const saveAppPinButton = $("#save-privacy-app-pin");
+const removeAppPinButton = $("#remove-privacy-app-pin");
+const appPinFeedback = $("#privacy-app-pin-feedback");
+const appLockOverlay = $("#mersal-app-lock");
+const appLockPinInput = $("#mersal-app-lock-pin");
+const appLockSubmit = $("#mersal-app-lock-submit");
+const appLockFeedback = $("#mersal-app-lock-feedback");
+const APP_PIN_KEY = "mersal-device-pin-v1";
+async function digestAppPin(pin, salt) {
+  const bytes = new TextEncoder().encode(salt + ":" + pin);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2,"0")).join("");
+}
+async function setAppPin() {
+  const pin = appPinInput.value.trim();
+  if (!/^\d{6}$/.test(pin)) { appPinFeedback.textContent = "أدخل رمزًا مكونًا من 6 أرقام."; return; }
+  const salt = crypto.randomUUID();
+  const hash = await digestAppPin(pin, salt);
+  localStorage.setItem(APP_PIN_KEY, JSON.stringify({salt,hash}));
+  appPinInput.value = "";
+  appPinFeedback.textContent = "تم تفعيل قفل مرسال على هذا الجهاز.";
+}
+function removeAppPin() {
+  localStorage.removeItem(APP_PIN_KEY);
+  appPinInput.value = "";
+  appPinFeedback.textContent = "تم إيقاف قفل مرسال على هذا الجهاز.";
+  appLockOverlay.hidden = true;
+}
+async function unlockApp() {
+  const saved = JSON.parse(localStorage.getItem(APP_PIN_KEY) || "null");
+  if (!saved) { appLockOverlay.hidden = true; return true; }
+  const entered = appLockPinInput.value.trim();
+  if (!/^\d{6}$/.test(entered)) { appLockFeedback.textContent = "أدخل الرمز المكون من 6 أرقام."; return false; }
+  const hash = await digestAppPin(entered, saved.salt);
+  if (hash !== saved.hash) { appLockFeedback.textContent = "الرمز غير صحيح."; appLockPinInput.value = ""; appLockPinInput.focus(); return false; }
+  appLockPinInput.value = "";
+  appLockFeedback.textContent = "";
+  appLockOverlay.hidden = true;
+  return true;
+}
+saveAppPinButton?.addEventListener("click", () => void setAppPin().catch(() => { appPinFeedback.textContent = "تعذر تفعيل القفل على هذا الجهاز."; }));
+removeAppPinButton?.addEventListener("click", removeAppPin);
+appLockSubmit?.addEventListener("click", () => void unlockApp());
+appLockPinInput?.addEventListener("keydown", event => { if (event.key === "Enter") void unlockApp(); });
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && localStorage.getItem(APP_PIN_KEY)) appLockOverlay.hidden = false;
+});
+window.addEventListener("pageshow", () => {
+  if (localStorage.getItem(APP_PIN_KEY) && currentUser) { appLockOverlay.hidden = false; appLockPinInput?.focus(); }
 });
 
 // All session-dependent UI and handlers are now initialized. Process the earliest
