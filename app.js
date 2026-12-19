@@ -3697,7 +3697,7 @@ openBlockedUsersButton.addEventListener("click", async () => {
   catch(error){announce("تعذر تحميل قائمة الأشخاص المحظورين: "+(error.message||"حاول مرة أخرى."),"error");}
 });
 backBlockedUsersButton.addEventListener("click",()=>{blockedUsersView.hidden=true;privacySettingsView.hidden=false;openBlockedUsersButton.focus();});
-for(const control of [privacyLastSeenSelect,privacyOnlineSelect,privacyReadReceiptsInput,privacyGroupAddSelect,privacyHidePreviewInput,privacyStatusSelect,privacyProfilePhotoSelect,privacyAboutSelect]){
+for(const control of [privacyLastSeenSelect,privacyOnlineSelect,privacyReadReceiptsInput,privacyGroupAddSelect,privacyHidePreviewInput,privacyStatusSelect,privacyProfilePhotoSelect,privacyAboutSelect,privacyWhoCanMessageSelect,privacyMessageExpirySelect]){
   control.addEventListener("change",async()=>{
     try{
       await savePrivacySettings();
@@ -8659,9 +8659,9 @@ const appLockSubmit = $("#mersal-app-lock-submit");
 const appLockFeedback = $("#mersal-app-lock-feedback");
 const APP_PIN_KEY = "mersal-device-pin-v1";
 async function digestAppPin(pin, salt) {
-  const bytes = new TextEncoder().encode(salt + ":" + pin);
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
-  return [...new Uint8Array(digest)].map(value => value.toString(16).padStart(2,"0")).join("");
+  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:210000,hash:"SHA-256"},material,256);
+  return [...new Uint8Array(bits)].map(value => value.toString(16).padStart(2,"0")).join("");
 }
 async function setAppPin() {
   const pin = appPinInput.value.trim();
