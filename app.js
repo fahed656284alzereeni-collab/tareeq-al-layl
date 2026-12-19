@@ -8009,7 +8009,7 @@ async function loadMessages() {
   // Keep the first chat render lightweight on mobile: fetch only the newest
   // 50 messages, then restore chronological order for the conversation view.
   const { data: newestFirst, error } = await supabase.from("messages")
-    .select("id,conversation_id,sender_id,body,created_at,edited_at,is_deleted,view_once")
+    .select("id,conversation_id,sender_id,body,created_at,edited_at,is_deleted,view_once,expires_at,allow_forwarding")
     .eq("conversation_id", conversationId)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -8688,7 +8688,7 @@ messageForm.addEventListener("submit", async (event) => {
   try {
     const { data, error } = await supabase.from("messages").insert({
       conversation_id: conversation.id, sender_id: sender.id, body
-    }).select("id,conversation_id,sender_id,body,created_at").single();
+    }).select("id,conversation_id,sender_id,body,created_at,expires_at,allow_forwarding").single();
     if (error) throw error;
     if (activeConversation?.id === conversation.id && currentUser?.id === sender.id) {
       if (messageInput.value.trim() === typedBody) messageInput.value = "";
