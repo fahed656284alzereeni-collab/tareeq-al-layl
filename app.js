@@ -1755,6 +1755,53 @@ const conversationInfoNameValueRow = $("#conversation-info-name-row");
 const conversationInfoStatusRow = $("#conversation-info-status-row");
 const conversationInfoExportButton = $("#conversation-info-export");
 const conversationInfoMuteButton = $("#conversation-info-mute");
+const conversationMessageExpirySelect = $("#conversation-message-expiry");
+const saveConversationMessageExpiryButton = $("#save-conversation-message-expiry");
+const conversationMessageExpiryHelp = $("#conversation-message-expiry-help");
+let conversationMessageExpirySaved = "inherit";
+let conversationMessageExpirySaving = false;
+function updateConversationMessageExpirySaveButton() {
+  if (saveConversationMessageExpiryButton) saveConversationMessageExpiryButton.disabled =
+    conversationMessageExpirySaving || !activeConversation ||
+    conversationMessageExpirySelect?.value === conversationMessageExpirySaved;
+}
+function conversationExpiryLabel(value) {
+  const english = document.documentElement.lang === "en";
+  const labels = english
+    ? {inherit:"Use general privacy setting",off:"Off", "24_hours":"After 24 hours","7_days":"After 7 days","30_days":"After 30 days"}
+    : {inherit:"استخدام إعداد الخصوصية العام",off:"إيقاف","24_hours":"بعد 24 ساعة","7_days":"بعد 7 أيام","30_days":"بعد 30 يومًا"};
+  return labels[value] || labels.inherit;
+}
+conversationMessageExpirySelect?.addEventListener("change", updateConversationMessageExpirySaveButton);
+saveConversationMessageExpiryButton?.addEventListener("click", async () => {
+  const conversationId = activeConversation?.id;
+  const selectedValue = conversationMessageExpirySelect?.value;
+  if (!conversationId || !["inherit","off","24_hours","7_days","30_days"].includes(selectedValue)) return;
+  conversationMessageExpirySaving = true;
+  updateConversationMessageExpirySaveButton();
+  if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent = "";
+  try {
+    const { data, error } = await supabase.rpc("set_conversation_message_expiry", {
+      p_conversation_id: conversationId, p_expiry: selectedValue
+    });
+    if (error) throw error;
+    if (activeConversation?.id !== conversationId) return;
+    conversationMessageExpirySaved = data || selectedValue;
+    activeConversation.message_expiry = conversationMessageExpirySaved;
+    if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent =
+      (document.documentElement.lang === "en" ? "Saved for everyone in this conversation: " : "تم الحفظ للطرفين في هذه المحادثة: ") +
+      conversationExpiryLabel(conversationMessageExpirySaved) + ".";
+    announce(document.documentElement.lang === "en" ? "Disappearing message setting saved." : "تم حفظ إعداد الرسائل ذاتية الاختفاء.");
+    await loadMessages();
+  } catch (error) {
+    if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent =
+      (document.documentElement.lang === "en" ? "Could not save: " : "تعذر الحفظ: ") + (error.message || "حاول مرة أخرى.");
+    announce((document.documentElement.lang === "en" ? "Could not save disappearing message setting: " : "تعذر حفظ إعداد الرسائل ذاتية الاختفاء: ") + (error.message || ""), "error");
+  } finally {
+    conversationMessageExpirySaving = false;
+    updateConversationMessageExpirySaveButton();
+  }
+});
 const conversationInfoClearButton = $("#conversation-info-clear");
 const blockPersonButton = $("#block-person-button");
 const conversationDeleteButton = $("#conversation-delete-button");
@@ -5060,7 +5107,7 @@ async function openConversation(person) {
   const isCurrentRequest = () => openConversation.sequence === requestId && currentUser?.id === userId;
   const [one, two] = [userId, person.id].sort();
   let { data, error } = await supabase.from("conversations")
-    .select("id,user_one,user_two,last_message_at")
+    .select("id,user_one,user_two,last_message_at,message_expiry")
     .eq("user_one", one).eq("user_two", two).maybeSingle();
   if (!isCurrentRequest()) return;
   if (error) {
@@ -5070,7 +5117,7 @@ async function openConversation(person) {
   if (!data) {
     const created = await supabase.from("conversations")
       .insert({ user_one: one, user_two: two })
-      .select("id,user_one,user_two,last_message_at").single();
+      .select("id,user_one,user_two,last_message_at,message_expiry").single();
     if (!isCurrentRequest()) return;
     if (created.error && created.error.code !== "23505") {
       announce("تعذر إنشاء المحادثة: " + created.error.message, "error");
@@ -5079,7 +5126,7 @@ async function openConversation(person) {
     data = created.data;
     if (!data) {
       const retry = await supabase.from("conversations")
-        .select("id,user_one,user_two,last_message_at")
+        .select("id,user_one,user_two,last_message_at,message_expiry")
         .eq("user_one", one).eq("user_two", two).single();
       if (!isCurrentRequest()) return;
       if (retry.error) {
@@ -5869,6 +5916,21 @@ async function updateConversationInfo() {
   }
 
   if (!isCurrent()) return;
+  const expiryResult = await supabase.from("conversations").select("message_expiry").eq("id", conversationId).maybeSingle();
+  if (!isCurrent()) return;
+  if (expiryResult.error) {
+    conversationMessageExpirySaved = "inherit";
+    if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent = "تعذر تحميل إعداد الاختفاء لهذه المحادثة.";
+  } else {
+    conversationMessageExpirySaved = expiryResult.data?.message_expiry || "inherit";
+    conversation.message_expiry = conversationMessageExpirySaved;
+    if (conversationMessageExpirySelect) conversationMessageExpirySelect.value = conversationMessageExpirySaved;
+    if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent =
+      (document.documentElement.lang === "en" ? "Current setting for everyone: " : "الإعداد الحالي للطرفين: ") +
+      conversationExpiryLabel(conversationMessageExpirySaved) + ".";
+  }
+  updateConversationMessageExpirySaveButton();
+
   const createdAt = conversation.created_at;
   setConversationInfoValue(conversationInfoCreated, createdAt ? new Date(createdAt).toLocaleDateString(localStorage.getItem("mersal-language")==="en"?"en-US":"ar-JO", { dateStyle: "long" }) : "غير متوفر");
   setConversationInfoValue(conversationInfoCount, "جارٍ التحميل…");
