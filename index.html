@@ -311,6 +311,19 @@
               <ul id="about-exclusions-list" class="privacy-people-list" aria-label="استثناءات النبذة"></ul>
               <button id="save-about-exclusions" type="button" class="primary-button" disabled>حفظ الاستثناءات</button>
             </div>
+            <label for="privacy-who-can-message">من يستطيع مراسلتك</label>
+            <select id="privacy-who-can-message">
+              <option value="everyone">الجميع</option>
+              <option value="contacts">جهات اتصالي فقط</option>
+              <option value="nobody">لا أحد</option>
+            </select>
+            <label for="privacy-message-expiry">الرسائل ذاتية الاختفاء</label>
+            <select id="privacy-message-expiry">
+              <option value="off">إيقاف</option>
+              <option value="24_hours">بعد 24 ساعة</option>
+              <option value="7_days">بعد 7 أيام</option>
+              <option value="30_days">بعد 30 يومًا</option>
+            </select>
             <label class="privacy-toggle"><input id="privacy-hide-preview" type="checkbox"> إخفاء نص الرسائل في الإشعارات</label>
           </section>
           <section class="settings-section blocked-users-section">
