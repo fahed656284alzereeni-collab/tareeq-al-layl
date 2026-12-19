@@ -680,18 +680,7 @@
               <button id="scheduled-messages-button" type="button" class="quiet-button" aria-controls="scheduled-messages-panel">الرسائل المجدولة</button>
               <button id="conversation-info-export" type="button" class="quiet-button">تنزيل سجل المحادثة</button>
               <button id="conversation-info-mute" type="button" class="quiet-button">كتم إشعارات المحادثة</button>
-              <div class="conversation-expiry-settings">
-                <label for="conversation-message-expiry">الرسائل ذاتية الاختفاء في هذه المحادثة</label>
-                <select id="conversation-message-expiry">
-                  <option value="inherit">استخدام إعداد الخصوصية العام</option>
-                  <option value="off">إيقاف</option>
-                  <option value="24_hours">بعد 24 ساعة</option>
-                  <option value="7_days">بعد 7 أيام</option>
-                  <option value="30_days">بعد 30 يومًا</option>
-                </select>
-                <button id="save-conversation-message-expiry" type="button" class="quiet-button" disabled>حفظ مدة الاختفاء</button>
-                <p id="conversation-message-expiry-help" class="settings-help" aria-live="polite" aria-atomic="true"></p>
-              </div>
+              <button id="open-conversation-expiry-settings" type="button" class="quiet-button" aria-controls="conversation-expiry-settings-panel">الرسائل ذاتية الاختفاء</button>
 
             </div>
 
@@ -709,7 +698,33 @@
           
             
 </section>
-          <section id="message-schedule-panel" class="message-schedule-panel" role="dialog" aria-modal="true" aria-label="جدولة الرسالة" hidden>
+          <section id="conversation-expiry-settings-panel" class="conversation-expiry-panel" role="dialog" aria-modal="true" aria-label="الرسائل ذاتية الاختفاء" hidden>
+  <div class="conversation-expiry-panel-content">
+    <button id="back-conversation-expiry-settings" type="button" class="quiet-button">رجوع إلى معلومات المحادثة</button>
+    <label for="conversation-message-expiry">مدة اختفاء الرسائل</label>
+    <select id="conversation-message-expiry">
+      <option value="inherit">استخدام إعداد الخصوصية العام</option>
+      <option value="off">إيقاف</option>
+      <option value="24_hours">بعد 24 ساعة</option>
+      <option value="7_days">بعد 7 أيام</option>
+      <option value="30_days">بعد 30 يومًا</option>
+      <option value="custom">تخصيص</option>
+    </select>
+    <div id="conversation-expiry-custom-fields" class="conversation-expiry-custom-fields" hidden>
+      <label for="conversation-expiry-custom-amount">المدة المخصصة</label>
+      <input id="conversation-expiry-custom-amount" type="number" inputmode="numeric" min="1" max="8760" step="1" value="1">
+      <label for="conversation-expiry-custom-unit">وحدة المدة</label>
+      <select id="conversation-expiry-custom-unit">
+        <option value="hours">ساعات</option>
+        <option value="days">أيام</option>
+      </select>
+      <p class="settings-help">يمكنك اختيار عدد الساعات أو الأيام. الحد الأقصى 8760 ساعة أو 365 يومًا.</p>
+    </div>
+    <button id="save-conversation-message-expiry" type="button" class="quiet-button" disabled>حفظ الإعداد للطرفين</button>
+    <p id="conversation-message-expiry-help" class="settings-help" aria-live="polite" aria-atomic="true"></p>
+  </div>
+</section>
+<section id="message-schedule-panel" class="message-schedule-panel" role="dialog" aria-modal="true" aria-label="جدولة الرسالة" hidden>
             <div class="message-schedule-card">
               <button id="close-message-schedule" type="button" class="quiet-button">إغلاق</button>
               <p id="message-schedule-preview" class="message-schedule-preview"></p>
