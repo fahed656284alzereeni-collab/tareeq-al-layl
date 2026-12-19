@@ -33,6 +33,15 @@
     
   </div>
 
+  <div id="mersal-app-lock" hidden role="dialog" aria-modal="true" aria-labelledby="mersal-app-lock-title" style="position:fixed;inset:0;z-index:99999;background:var(--app-bg,#0b1020);display:flex;align-items:center;justify-content:center;padding:24px">
+    <div style="width:min(100%,360px);display:grid;gap:16px">
+      <h2 id="mersal-app-lock-title">مرسال مقفل</h2>
+      <label for="mersal-app-lock-pin">أدخل رمز PIN للمتابعة</label>
+      <input id="mersal-app-lock-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">
+      <button id="mersal-app-lock-submit" type="button" class="primary-button">فتح مرسال</button>
+      <p id="mersal-app-lock-feedback" role="status" aria-live="polite"></p>
+    </div>
+  </div>
   <div id="main-content" tabindex="-1">
     <p id="status" aria-live="polite" aria-atomic="true">جارٍ تجهيز مرسال…</p>
     <button id="startup-retry" type="button" class="quiet-button" hidden>إعادة المحاولة</button>
@@ -317,6 +326,14 @@
               <option value="contacts">جهات اتصالي فقط</option>
               <option value="nobody">لا أحد</option>
             </select>
+            <div class="settings-section privacy-pin-section">
+              <label for="privacy-app-pin">رمز قفل مرسال (6 أرقام)</label>
+              <input id="privacy-app-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" aria-describedby="privacy-app-pin-help">
+              <p id="privacy-app-pin-help" class="settings-help">يُحفظ الرمز مشفرًا على هذا الجهاز فقط.</p>
+              <button id="save-privacy-app-pin" type="button" class="quiet-button">تفعيل قفل مرسال</button>
+              <button id="remove-privacy-app-pin" type="button" class="quiet-button">إيقاف قفل مرسال</button>
+              <p id="privacy-app-pin-feedback" class="settings-help" role="status" aria-live="polite"></p>
+            </div>
             <label for="privacy-message-expiry">الرسائل ذاتية الاختفاء</label>
             <select id="privacy-message-expiry">
               <option value="off">إيقاف</option>
