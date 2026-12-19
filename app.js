@@ -6017,6 +6017,8 @@ async function updateConversationInfo() {
   if (!isCurrent()) return;
   if (expiryResult.error) {
     conversationMessageExpirySaved = "inherit";
+    conversationExpiryCustomMode = false;
+    if (conversationMessageExpirySelect) conversationMessageExpirySelect.value = "inherit";
     if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent = "تعذر تحميل إعداد الاختفاء لهذه المحادثة.";
   } else {
     conversationMessageExpirySaved = expiryResult.data?.message_expiry || "inherit";
