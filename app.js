@@ -1772,6 +1772,16 @@ function conversationExpiryLabel(value) {
     : {inherit:"استخدام إعداد الخصوصية العام",off:"إيقاف","24_hours":"بعد 24 ساعة","7_days":"بعد 7 أيام","30_days":"بعد 30 يومًا"};
   return labels[value] || labels.inherit;
 }
+function syncConversationExpiryLanguage() {
+  const english = document.documentElement.lang === "en";
+  const label = document.querySelector('label[for="conversation-message-expiry"]');
+  if (label) label.textContent = english ? "Disappearing messages in this chat" : "الرسائل ذاتية الاختفاء في هذه المحادثة";
+  if (conversationMessageExpirySelect) {
+    for (const option of conversationMessageExpirySelect.options) option.textContent = conversationExpiryLabel(option.value);
+  }
+  if (saveConversationMessageExpiryButton) saveConversationMessageExpiryButton.textContent =
+    english ? "Save disappearing message duration" : "حفظ مدة الاختفاء";
+}
 conversationMessageExpirySelect?.addEventListener("change", updateConversationMessageExpirySaveButton);
 saveConversationMessageExpiryButton?.addEventListener("click", async () => {
   const conversationId = activeConversation?.id;
@@ -5917,6 +5927,7 @@ async function updateConversationInfo() {
   }
 
   if (!isCurrent()) return;
+  syncConversationExpiryLanguage();
   const expiryResult = await supabase.from("conversations").select("message_expiry").eq("id", conversationId).maybeSingle();
   if (!isCurrent()) return;
   if (expiryResult.error) {
