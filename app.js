@@ -1783,6 +1783,7 @@ function updateConversationMessageExpirySaveButton() {
   if (saveConversationMessageExpiryButton) saveConversationMessageExpiryButton.disabled =
     conversationMessageExpirySaving || !activeConversation || !value || value === conversationMessageExpirySaved;
   if (conversationExpiryCustomFields) conversationExpiryCustomFields.hidden = conversationMessageExpirySelect?.value !== "custom";
+  if (conversationExpiryCustomAmount) conversationExpiryCustomAmount.max = conversationExpiryCustomUnit?.value === "hours" ? "8760" : "365";
 }
 function conversationExpiryLabel(value) {
   const english = document.documentElement.lang === "en";
