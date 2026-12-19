@@ -1364,6 +1364,8 @@ function loadChatSettings() {
 }
 loadChatSettings();
 const privacyLastSeenSelect = $("#privacy-last-seen");
+const privacyWhoCanMessageSelect = $("#privacy-who-can-message");
+const privacyMessageExpirySelect = $("#privacy-message-expiry");
 const privacyOnlineSelect = $("#privacy-online");
 const privacyReadReceiptsInput = $("#privacy-read-receipts");
 const privacyGroupAddSelect = $("#privacy-group-add");
@@ -1892,7 +1894,7 @@ pinnedMessageButton.addEventListener("click", async () => {
   let target = [...messagesList.querySelectorAll("[data-message-id]")].find(node => node.dataset.messageId === messageId);
   if (!target) {
     const { data, error } = await supabase.from("messages")
-      .select("id,conversation_id,sender_id,body,created_at,edited_at,is_deleted,view_once")
+      .select("id,conversation_id,sender_id,body,created_at,edited_at,is_deleted,view_once,expires_at,allow_forwarding")
       .eq("id", messageId).eq("conversation_id", conversationId).maybeSingle();
     if (activeConversation?.id !== conversationId) return;
     if (error || !data || data.is_deleted) {
@@ -3212,6 +3214,8 @@ async function loadPrivacySettings() {
   privacyReadReceiptsInput.checked = privacySettings.read_receipts_enabled;
   privacyGroupAddSelect.value = privacySettings.group_add_visibility;
   privacyHidePreviewInput.checked = privacySettings.hide_notification_preview;
+  privacyWhoCanMessageSelect.value = privacySettings.who_can_message || "everyone";
+  privacyMessageExpirySelect.value = privacySettings.message_expiry || "off";
   privacyStatusSelect.value = privacySettings.status_visibility;
   privacyProfilePhotoSelect.value = privacySettings.profile_photo_visibility || "everyone";
   privacyAboutSelect.value = privacySettings.about_visibility || "everyone";
@@ -3234,7 +3238,8 @@ async function savePrivacySettings() {
     online_visibility:privacyOnlineSelect.value, read_receipts_enabled:privacyReadReceiptsInput.checked,
     group_add_visibility:privacyGroupAddSelect.value, hide_notification_preview:privacyHidePreviewInput.checked,
     status_visibility:privacyStatusSelect.value, profile_photo_visibility:privacyProfilePhotoSelect.value,
-    about_visibility:privacyAboutSelect.value, updated_at:new Date().toISOString() };
+    about_visibility:privacyAboutSelect.value, who_can_message:privacyWhoCanMessageSelect.value,
+    message_expiry:privacyMessageExpirySelect.value, updated_at:new Date().toISOString() };
   const { error } = await supabase.from("privacy_settings").upsert(next,{onConflict:"user_id"});
   if (error) throw error;
   privacySettings = { ...privacySettings, ...next };
@@ -7889,6 +7894,8 @@ function appendMessage(message) {
     if (!reactionPicker.hidden) reactionPicker.querySelector("button")?.focus();
   });
   const forwardButton = safeText("button", "message-option-button", "إعادة توجيه");
+  forwardButton.disabled = message.allow_forwarding === false;
+  if (message.allow_forwarding === false) forwardButton.setAttribute("aria-label","إعادة التوجيه معطلة لهذه الرسالة");
   forwardButton.type = "button";
   forwardButton.addEventListener("click", () => openForwardMessageDialog(message, menu, toggle));
   actions.append(toggle, menu);
