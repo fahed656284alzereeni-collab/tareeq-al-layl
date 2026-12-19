@@ -1781,12 +1781,13 @@ saveConversationMessageExpiryButton?.addEventListener("click", async () => {
   updateConversationMessageExpirySaveButton();
   if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent = "";
   try {
-    const { data, error } = await supabase.rpc("set_conversation_message_expiry", {
-      p_conversation_id: conversationId, p_expiry: selectedValue
-    });
+    const { data, error } = await supabase.from("conversations")
+      .update({ message_expiry: selectedValue })
+      .eq("id", conversationId)
+      .select("message_expiry").single();
     if (error) throw error;
     if (activeConversation?.id !== conversationId) return;
-    conversationMessageExpirySaved = data || selectedValue;
+    conversationMessageExpirySaved = data?.message_expiry || selectedValue;
     activeConversation.message_expiry = conversationMessageExpirySaved;
     if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent =
       (document.documentElement.lang === "en" ? "Saved for everyone in this conversation: " : "تم الحفظ للطرفين في هذه المحادثة: ") +
