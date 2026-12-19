@@ -2956,3 +2956,20 @@ body:has(#broadcast-panel:not([hidden])) #bottom-navigation {
 .conversation-expiry-settings label{font-weight:750;line-height:1.6}
 .conversation-expiry-settings select{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}
 .conversation-expiry-settings .settings-help{margin:0;line-height:1.6}
+
+
+/* Disappearing-message settings subpage */
+.conversation-expiry-panel[hidden]{display:none!important}
+.conversation-expiry-panel:not([hidden]){
+  position:fixed;inset:0;z-index:2147483300;display:block;box-sizing:border-box;
+  width:100vw;height:100vh;height:100dvh;overflow-y:auto;overscroll-behavior:contain;
+  padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+  background:var(--page,var(--surface,#101827));color:var(--text,#f5f7ff)
+}
+.conversation-expiry-panel-content{display:grid;gap:14px;width:min(100%,680px);margin:0 auto}
+.conversation-expiry-panel-content>button,.conversation-expiry-panel-content>select,.conversation-expiry-panel-content>input{width:100%;min-height:50px;box-sizing:border-box}
+.conversation-expiry-panel-content>select,.conversation-expiry-panel-content>input{padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface-raised);color:var(--text);font:inherit}
+.conversation-expiry-custom-fields{display:grid;gap:10px;padding:14px;border:1px solid var(--border);border-radius:12px;background:var(--surface-raised)}
+.conversation-expiry-custom-fields[hidden]{display:none!important}
+.conversation-expiry-custom-fields input,.conversation-expiry-custom-fields select{width:100%;min-height:48px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}
+.conversation-expiry-panel-content :focus-visible{outline:3px solid var(--focus,#8db7ff);outline-offset:3px}
