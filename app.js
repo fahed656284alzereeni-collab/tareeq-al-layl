@@ -7894,6 +7894,23 @@ function appendMessage(message) {
     reactionPicker.hidden = !reactionPicker.hidden;
     if (!reactionPicker.hidden) reactionPicker.querySelector("button")?.focus();
   });
+  const forwardingPrivacyButton = safeText("button", "message-option-button", message.allow_forwarding === false ? "السماح بإعادة التوجيه" : "منع إعادة التوجيه");
+  forwardingPrivacyButton.type = "button";
+  forwardingPrivacyButton.hidden = message.sender_id !== currentUser.id;
+  forwardingPrivacyButton.addEventListener("click", async () => {
+    forwardingPrivacyButton.disabled = true;
+    try {
+      const nextAllowed = message.allow_forwarding === false;
+      const { error } = await supabase.from("messages").update({allow_forwarding:nextAllowed}).eq("id",message.id).eq("sender_id",currentUser.id);
+      if (error) throw error;
+      message.allow_forwarding = nextAllowed;
+      forwardingPrivacyButton.textContent = nextAllowed ? "منع إعادة التوجيه" : "السماح بإعادة التوجيه";
+      forwardButton.disabled = !nextAllowed;
+      announce(nextAllowed ? "أصبحت إعادة توجيه الرسالة مسموحة." : "تم منع إعادة توجيه الرسالة من مرسال.");
+    } catch (error) {
+      announce("تعذر تحديث إعداد إعادة التوجيه: " + (error.message || ""), "error");
+    } finally { forwardingPrivacyButton.disabled = false; }
+  });
   const forwardButton = safeText("button", "message-option-button", "إعادة توجيه");
   forwardButton.disabled = message.allow_forwarding === false;
   if (message.allow_forwarding === false) forwardButton.setAttribute("aria-label","إعادة التوجيه معطلة لهذه الرسالة");
@@ -7904,7 +7921,7 @@ function appendMessage(message) {
   const stateIndicators = document.createElement("div");
   stateIndicators.className = "message-state-indicators";
   stateIndicators.hidden = true;
-  menu.append(closeButton, copyButton, replyButton, ...(editButton ? [editButton] : []), starButton, pinButton, deleteMineButton, deleteEveryoneButton, reactionPickerButton, forwardButton);
+  menu.append(closeButton, copyButton, replyButton, ...(editButton ? [editButton] : []), starButton, pinButton, deleteMineButton, deleteEveryoneButton, reactionPickerButton, forwardingPrivacyButton, forwardButton);
   const reactionHost = document.createElement("div");
   reactionHost.className = "message-reactions";
   item.append(stateIndicators, reactionHost, reactionPicker, messageFooter);
@@ -7952,7 +7969,7 @@ async function loadMessages() {
     hiddenRows = hiddenResult.data || [];
   }
   const hiddenIds = new Set(hiddenRows.map(row => row.message_id));
-  const visibleMessages = (data || []).filter(message => !hiddenIds.has(message.id));
+  const visibleMessages = (data || []).filter(message => !hiddenIds.has(message.id) && (!message.expires_at || new Date(message.expires_at).getTime() > Date.now()));
   const viewOnceMessages = visibleMessages.filter(message => message.view_once);
   if (viewOnceMessages.length) {
     const viewOnceResult = await supabase.from("message_view_once_views")
