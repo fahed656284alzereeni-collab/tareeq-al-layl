@@ -1758,15 +1758,38 @@ const conversationInfoMuteButton = $("#conversation-info-mute");
 const conversationMessageExpirySelect = $("#conversation-message-expiry");
 const saveConversationMessageExpiryButton = $("#save-conversation-message-expiry");
 const conversationMessageExpiryHelp = $("#conversation-message-expiry-help");
+const conversationExpiryCustomFields = $("#conversation-expiry-custom-fields");
+const conversationExpiryCustomAmount = $("#conversation-expiry-custom-amount");
+const conversationExpiryCustomUnit = $("#conversation-expiry-custom-unit");
+const openConversationExpirySettingsButton = $("#open-conversation-expiry-settings");
+const conversationExpirySettingsPanel = $("#conversation-expiry-settings-panel");
+const backConversationExpirySettingsButton = $("#back-conversation-expiry-settings");
 let conversationMessageExpirySaved = "inherit";
 let conversationMessageExpirySaving = false;
+function parseConversationExpiryCustom(value) {
+  const match = /^custom_(hours|days)_([1-9][0-9]{0,3})$/.exec(String(value || ""));
+  return match ? { unit: match[1], amount: Number(match[2]) } : null;
+}
+function selectedConversationExpiryValue() {
+  if (conversationMessageExpirySelect?.value !== "custom") return conversationMessageExpirySelect?.value || "inherit";
+  const amount = Number(conversationExpiryCustomAmount?.value);
+  const unit = conversationExpiryCustomUnit?.value;
+  const max = unit === "hours" ? 8760 : 365;
+  if (!Number.isInteger(amount) || amount < 1 || amount > max || !["hours","days"].includes(unit)) return null;
+  return "custom_" + unit + "_" + amount;
+}
 function updateConversationMessageExpirySaveButton() {
+  const value = selectedConversationExpiryValue();
   if (saveConversationMessageExpiryButton) saveConversationMessageExpiryButton.disabled =
-    conversationMessageExpirySaving || !activeConversation ||
-    conversationMessageExpirySelect?.value === conversationMessageExpirySaved;
+    conversationMessageExpirySaving || !activeConversation || !value || value === conversationMessageExpirySaved;
+  if (conversationExpiryCustomFields) conversationExpiryCustomFields.hidden = conversationMessageExpirySelect?.value !== "custom";
 }
 function conversationExpiryLabel(value) {
   const english = document.documentElement.lang === "en";
+  const custom = parseConversationExpiryCustom(value);
+  if (custom) return english
+    ? "After " + custom.amount + " " + (custom.unit === "hours" ? (custom.amount === 1 ? "hour" : "hours") : (custom.amount === 1 ? "day" : "days"))
+    : "بعد " + custom.amount + " " + (custom.unit === "hours" ? (custom.amount === 1 ? "ساعة" : "ساعات") : (custom.amount === 1 ? "يوم" : "أيام"));
   const labels = english
     ? {inherit:"Use general privacy setting",off:"Off", "24_hours":"After 24 hours","7_days":"After 7 days","30_days":"After 30 days"}
     : {inherit:"استخدام إعداد الخصوصية العام",off:"إيقاف","24_hours":"بعد 24 ساعة","7_days":"بعد 7 أيام","30_days":"بعد 30 يومًا"};
@@ -1775,18 +1798,45 @@ function conversationExpiryLabel(value) {
 function syncConversationExpiryLanguage() {
   const english = document.documentElement.lang === "en";
   const label = document.querySelector('label[for="conversation-message-expiry"]');
-  if (label) label.textContent = english ? "Disappearing messages in this chat" : "الرسائل ذاتية الاختفاء في هذه المحادثة";
+  const amountLabel = document.querySelector('label[for="conversation-expiry-custom-amount"]');
+  const unitLabel = document.querySelector('label[for="conversation-expiry-custom-unit"]');
+  if (label) label.textContent = english ? "Disappearing message duration" : "مدة اختفاء الرسائل";
+  if (amountLabel) amountLabel.textContent = english ? "Custom duration" : "المدة المخصصة";
+  if (unitLabel) unitLabel.textContent = english ? "Duration unit" : "وحدة المدة";
+  if (openConversationExpirySettingsButton) openConversationExpirySettingsButton.textContent = english ? "Disappearing messages" : "الرسائل ذاتية الاختفاء";
+  if (backConversationExpirySettingsButton) backConversationExpirySettingsButton.textContent = english ? "Back to conversation info" : "رجوع إلى معلومات المحادثة";
   if (conversationMessageExpirySelect) {
-    for (const option of conversationMessageExpirySelect.options) option.textContent = conversationExpiryLabel(option.value);
+    const labels = english
+      ? {inherit:"Use general privacy setting",off:"Off","24_hours":"After 24 hours","7_days":"After 7 days","30_days":"After 30 days",custom:"Customize"}
+      : {inherit:"استخدام إعداد الخصوصية العام",off:"إيقاف","24_hours":"بعد 24 ساعة","7_days":"بعد 7 أيام","30_days":"بعد 30 يومًا",custom:"تخصيص"};
+    for (const option of conversationMessageExpirySelect.options) option.textContent = labels[option.value] || option.textContent;
   }
-  if (saveConversationMessageExpiryButton) saveConversationMessageExpiryButton.textContent =
-    english ? "Save disappearing message duration" : "حفظ مدة الاختفاء";
+  if (conversationExpiryCustomUnit) {
+    const options = english ? ["Hours","Days"] : ["ساعات","أيام"];
+    [...conversationExpiryCustomUnit.options].forEach((option,index) => option.textContent = options[index]);
+  }
+  if (saveConversationMessageExpiryButton) saveConversationMessageExpiryButton.textContent = english ? "Save for everyone" : "حفظ الإعداد للطرفين";
 }
+openConversationExpirySettingsButton?.addEventListener("click", () => {
+  if (conversationExpirySettingsPanel) conversationExpirySettingsPanel.hidden = false;
+  syncConversationExpiryLanguage();
+  backConversationExpirySettingsButton?.focus();
+});
+backConversationExpirySettingsButton?.addEventListener("click", () => {
+  if (conversationExpirySettingsPanel) conversationExpirySettingsPanel.hidden = true;
+  openConversationExpirySettingsButton?.focus();
+});
 conversationMessageExpirySelect?.addEventListener("change", updateConversationMessageExpirySaveButton);
+conversationExpiryCustomAmount?.addEventListener("input", updateConversationMessageExpirySaveButton);
+conversationExpiryCustomUnit?.addEventListener("change", updateConversationMessageExpirySaveButton);
 saveConversationMessageExpiryButton?.addEventListener("click", async () => {
   const conversationId = activeConversation?.id;
-  const selectedValue = conversationMessageExpirySelect?.value;
-  if (!conversationId || !["inherit","off","24_hours","7_days","30_days"].includes(selectedValue)) return;
+  const selectedValue = selectedConversationExpiryValue();
+  if (!conversationId || !selectedValue) {
+    if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent = document.documentElement.lang === "en"
+      ? "Enter a valid duration within the allowed limit." : "أدخل مدة صحيحة ضمن الحد المسموح.";
+    return;
+  }
   conversationMessageExpirySaving = true;
   updateConversationMessageExpirySaveButton();
   if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent = "";
@@ -1799,6 +1849,12 @@ saveConversationMessageExpiryButton?.addEventListener("click", async () => {
     if (activeConversation?.id !== conversationId) return;
     conversationMessageExpirySaved = data?.message_expiry || selectedValue;
     activeConversation.message_expiry = conversationMessageExpirySaved;
+    const custom = parseConversationExpiryCustom(conversationMessageExpirySaved);
+    if (conversationMessageExpirySelect) conversationMessageExpirySelect.value = custom ? "custom" : conversationMessageExpirySaved;
+    if (custom) {
+      if (conversationExpiryCustomAmount) conversationExpiryCustomAmount.value = String(custom.amount);
+      if (conversationExpiryCustomUnit) conversationExpiryCustomUnit.value = custom.unit;
+    }
     if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent =
       (document.documentElement.lang === "en" ? "Saved for everyone in this conversation: " : "تم الحفظ للطرفين في هذه المحادثة: ") +
       conversationExpiryLabel(conversationMessageExpirySaved) + ".";
@@ -5936,10 +5992,16 @@ async function updateConversationInfo() {
   } else {
     conversationMessageExpirySaved = expiryResult.data?.message_expiry || "inherit";
     conversation.message_expiry = conversationMessageExpirySaved;
-    if (conversationMessageExpirySelect) conversationMessageExpirySelect.value = conversationMessageExpirySaved;
+    const savedCustomExpiry = parseConversationExpiryCustom(conversationMessageExpirySaved);
+    if (conversationMessageExpirySelect) conversationMessageExpirySelect.value = savedCustomExpiry ? "custom" : conversationMessageExpirySaved;
+    if (savedCustomExpiry) {
+      if (conversationExpiryCustomAmount) conversationExpiryCustomAmount.value = String(savedCustomExpiry.amount);
+      if (conversationExpiryCustomUnit) conversationExpiryCustomUnit.value = savedCustomExpiry.unit;
+    }
     if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent =
       (document.documentElement.lang === "en" ? "Current setting for everyone: " : "الإعداد الحالي للطرفين: ") +
       conversationExpiryLabel(conversationMessageExpirySaved) + ".";
+    updateConversationMessageExpirySaveButton();
   }
   updateConversationMessageExpirySaveButton();
 
