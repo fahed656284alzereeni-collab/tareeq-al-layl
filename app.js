@@ -1789,7 +1789,9 @@ function conversationExpiryLabel(value) {
   const custom = parseConversationExpiryCustom(value);
   if (custom) return english
     ? "After " + custom.amount + " " + (custom.unit === "hours" ? (custom.amount === 1 ? "hour" : "hours") : (custom.amount === 1 ? "day" : "days"))
-    : "بعد " + custom.amount + " " + (custom.unit === "hours" ? (custom.amount === 1 ? "ساعة" : "ساعات") : (custom.amount === 1 ? "يوم" : "أيام"));
+    : "بعد " + (custom.unit === "hours"
+      ? (custom.amount === 1 ? "ساعة" : custom.amount === 2 ? "ساعتين" : custom.amount <= 10 ? custom.amount + " ساعات" : custom.amount + " ساعة")
+      : (custom.amount === 1 ? "يوم" : custom.amount === 2 ? "يومين" : custom.amount <= 10 ? custom.amount + " أيام" : custom.amount + " يومًا"));
   const labels = english
     ? {inherit:"Use general privacy setting",off:"Off", "24_hours":"After 24 hours","7_days":"After 7 days","30_days":"After 30 days"}
     : {inherit:"استخدام إعداد الخصوصية العام",off:"إيقاف","24_hours":"بعد 24 ساعة","7_days":"بعد 7 أيام","30_days":"بعد 30 يومًا"};
@@ -1803,6 +1805,11 @@ function syncConversationExpiryLanguage() {
   if (label) label.textContent = english ? "Disappearing message duration" : "مدة اختفاء الرسائل";
   if (amountLabel) amountLabel.textContent = english ? "Custom duration" : "المدة المخصصة";
   if (unitLabel) unitLabel.textContent = english ? "Duration unit" : "وحدة المدة";
+  const customHelp = $("#conversation-expiry-custom-help");
+  if (customHelp) customHelp.textContent = english
+    ? "Choose a number of hours or days. Maximum: 8,760 hours or 365 days."
+    : "يمكنك اختيار عدد الساعات أو الأيام. الحد الأقصى 8760 ساعة أو 365 يومًا.";
+  if (conversationExpirySettingsPanel) conversationExpirySettingsPanel.setAttribute("aria-label", english ? "Disappearing messages" : "الرسائل ذاتية الاختفاء");
   if (openConversationExpirySettingsButton) openConversationExpirySettingsButton.textContent = english ? "Disappearing messages" : "الرسائل ذاتية الاختفاء";
   if (backConversationExpirySettingsButton) backConversationExpirySettingsButton.textContent = english ? "Back to conversation info" : "رجوع إلى معلومات المحادثة";
   if (conversationMessageExpirySelect) {
@@ -6001,7 +6008,6 @@ async function updateConversationInfo() {
     if (conversationMessageExpiryHelp) conversationMessageExpiryHelp.textContent =
       (document.documentElement.lang === "en" ? "Current setting for everyone: " : "الإعداد الحالي للطرفين: ") +
       conversationExpiryLabel(conversationMessageExpirySaved) + ".";
-    updateConversationMessageExpirySaveButton();
   }
   updateConversationMessageExpirySaveButton();
 
