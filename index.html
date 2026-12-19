@@ -680,6 +680,18 @@
               <button id="scheduled-messages-button" type="button" class="quiet-button" aria-controls="scheduled-messages-panel">الرسائل المجدولة</button>
               <button id="conversation-info-export" type="button" class="quiet-button">تنزيل سجل المحادثة</button>
               <button id="conversation-info-mute" type="button" class="quiet-button">كتم إشعارات المحادثة</button>
+              <div class="conversation-expiry-settings">
+                <label for="conversation-message-expiry">الرسائل ذاتية الاختفاء في هذه المحادثة</label>
+                <select id="conversation-message-expiry">
+                  <option value="inherit">استخدام إعداد الخصوصية العام</option>
+                  <option value="off">إيقاف</option>
+                  <option value="24_hours">بعد 24 ساعة</option>
+                  <option value="7_days">بعد 7 أيام</option>
+                  <option value="30_days">بعد 30 يومًا</option>
+                </select>
+                <button id="save-conversation-message-expiry" type="button" class="quiet-button" disabled>حفظ مدة الاختفاء</button>
+                <p id="conversation-message-expiry-help" class="settings-help" aria-live="polite" aria-atomic="true"></p>
+              </div>
 
             </div>
 
