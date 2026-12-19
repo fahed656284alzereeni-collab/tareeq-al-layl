@@ -2973,3 +2973,5 @@ body:has(#broadcast-panel:not([hidden])) #bottom-navigation {
 .conversation-expiry-custom-fields[hidden]{display:none!important}
 .conversation-expiry-custom-fields input,.conversation-expiry-custom-fields select{width:100%;min-height:48px;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit}
 .conversation-expiry-panel-content :focus-visible{outline:3px solid var(--focus,#8db7ff);outline-offset:3px}
+
+.conversation-expiry-panel-content select[hidden]{display:none!important}
