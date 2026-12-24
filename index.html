@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/mersal-experience-v2.css?v=20261121-public-posts-v1">
   <link rel="stylesheet" href="/apple-style.css?v=20261209-apple-design-v1">
   <script type="module" src="/auth-bootstrap.js?v=20261116-auth-bootstrap-v1"></script>
-  <script type="module" src="/app.js?v=20261224-device-auth-v2"></script>
+  <script type="module" src="/app.js?v=20261224-device-only-v1"></script>
   <script type="module" src="/broadcast-chat.js?v=20261126-broadcast-delivery-report-v3"></script>
 </head>
 <body>
@@ -36,9 +36,9 @@
   <div id="mersal-app-lock" hidden role="dialog" aria-modal="true" aria-labelledby="mersal-app-lock-title" style="position:fixed;inset:0;z-index:99999;background:var(--app-bg,#0b1020);display:flex;align-items:center;justify-content:center;padding:24px">
     <div style="width:min(100%,360px);display:grid;gap:16px">
       <h2 id="mersal-app-lock-title">مرسال مقفل</h2>
-      <p id="mersal-app-lock-instructions">استخدم طريقة القفل المحددة أو رمز PIN الاحتياطي.</p>
+      <p id="mersal-app-lock-instructions">استخدم مصادقة الجهاز لفتح مرسال.</p>
       <button id="mersal-app-lock-device" type="button" class="primary-button" hidden>فتح باستخدام مصادقة الجهاز</button>
-      <button id="mersal-app-lock-use-pin" type="button" class="quiet-button" hidden>استخدام رمز PIN الاحتياطي</button>
+      <button id="mersal-app-lock-use-pin" type="button" hidden></button>
       <label for="mersal-app-lock-pin">أدخل رمز PIN الاحتياطي للمتابعة</label>
       <input id="mersal-app-lock-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">
       <button id="mersal-app-lock-submit" type="button" class="primary-button">فتح مرسال بالرمز</button>
@@ -339,7 +339,7 @@
                 <option value="pin">رمز PIN</option>
               </select>
               <button id="register-device-unlock" type="button" class="quiet-button" hidden>إعداد بصمة الإصبع أو Face ID</button>
-              <p id="privacy-app-lock-method-help" class="settings-help">يمكنك اختيار مصادقة الجهاز إذا كانت مدعومة، وسيبقى رمز PIN وسيلة احتياطية.</p>
+              <p id="privacy-app-lock-method-help" class="settings-help">يمكنك إعداد مصادقة الجهاز مباشرة دون رمز مرسال. قد يطلب نظام الجهاز رمزه عند الحاجة.</p>
               <label for="privacy-app-lock-delay">متى يُقفل مرسال بعد مغادرته؟</label>
               <select id="privacy-app-lock-delay" name="app_lock_delay">
                 <option value="0">فورًا</option>
