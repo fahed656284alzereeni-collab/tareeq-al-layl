@@ -2867,7 +2867,7 @@ async function handleSession(session, authEvent = "UNKNOWN") {
   supportAdminButton.hidden = !isMersalDeveloper();
   authPanel.hidden = true;
   workspace.hidden = false;
-  if (localStorage.getItem(APP_PIN_KEY)) lockAppIfRequired(true);
+  if (isAppLockEnabled()) lockAppIfRequired(true);
   bottomNavigation.hidden = false;
   setActiveBottomTab("home");
   account.textContent = "";
@@ -8875,6 +8875,7 @@ function derEcdsaToRaw(signature) {
   raw.set(s, 64 - s.length);
   return raw;
 }
+function isAppLockEnabled() { return Boolean(localStorage.getItem(APP_DEVICE_CREDENTIAL_KEY) && getAppLockMethod() === "device") || Boolean(localStorage.getItem(APP_PIN_KEY)); }
 async function isDeviceUnlockAvailable() {
   try {
     return Boolean(window.isSecureContext && window.PublicKeyCredential &&
@@ -8909,7 +8910,7 @@ appLockMethodSelect?.addEventListener("change", () => {
     return;
   }
   localStorage.setItem(APP_LOCK_METHOD_KEY, method === "device" ? "device" : "pin");
-  appPinFeedback.textContent = method === "device" ? "تم اختيار مصادقة الجهاز، مع الاحتفاظ برمز PIN الاحتياطي." : "تم اختيار رمز PIN لقفل مرسال.";
+  appPinFeedback.textContent = method === "device" ? "تم اختيار مصادقة الجهاز." : "تم اختيار رمز PIN لقفل مرسال.";
 });
 async function digestAppPin(pin, salt) {
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
@@ -8930,11 +8931,6 @@ async function setAppPin() {
 async function registerDeviceUnlock() {
   if (!await isDeviceUnlockAvailable()) {
     appPinFeedback.textContent = "مصادقة الجهاز غير متاحة في هذا المتصفح أو على هذا الجهاز.";
-    return;
-  }
-  if (!localStorage.getItem(APP_PIN_KEY)) {
-    appPinFeedback.textContent = "فعّل رمز PIN أولًا ليبقى وسيلة احتياطية قبل إعداد مصادقة الجهاز.";
-    appPinInput.focus();
     return;
   }
   registerDeviceUnlockButton.disabled = true;
@@ -8962,12 +8958,13 @@ async function registerDeviceUnlock() {
     };
     localStorage.setItem(APP_DEVICE_CREDENTIAL_KEY, JSON.stringify(stored));
     localStorage.setItem(APP_LOCK_METHOD_KEY, "device");
+    localStorage.removeItem(APP_PIN_KEY);
     await refreshAppLockMethodOptions();
     appLockMethodSelect.value = "device";
-    appPinFeedback.textContent = "تم إعداد مصادقة الجهاز. سيبقى رمز PIN متاحًا كخيار احتياطي.";
+    appPinFeedback.textContent = "تم إعداد مصادقة الجهاز وإزالة رمز مرسال. قد يطلب نظام جهازك رمز الجهاز.";
   } catch (error) {
     console.warn("Mersal device authentication setup failed:", error);
-    appPinFeedback.textContent = error?.name === "NotAllowedError" ? "تم إلغاء إعداد مصادقة الجهاز أو لم يكتمل." : (error?.message || "تعذر إعداد مصادقة الجهاز. يمكنك استخدام PIN.");
+    appPinFeedback.textContent = error?.name === "NotAllowedError" ? "تم إلغاء إعداد مصادقة الجهاز أو لم يكتمل." : (error?.message || "تعذر إعداد مصادقة الجهاز.");
   } finally {
     registerDeviceUnlockButton.disabled = false;
   }
@@ -9032,22 +9029,23 @@ async function unlockWithDevice() {
   appLockDeviceButton.disabled = true;
   try {
     await verifyDeviceUnlock();
+    localStorage.removeItem(APP_PIN_KEY);
     completeAppUnlock();
   } catch (error) {
-    appLockFeedback.textContent = error?.name === "NotAllowedError" ? "لم تكتمل مصادقة الجهاز. يمكنك استخدام رمز PIN الاحتياطي." : (error?.message || "تعذر فتح مرسال بمصادقة الجهاز. استخدم PIN الاحتياطي.");
+    appLockFeedback.textContent = error?.name === "NotAllowedError" ? "لم تكتمل مصادقة الجهاز. حاول مجددًا." : (error?.message || "تعذر فتح مرسال بمصادقة الجهاز. حاول مجددًا.");
   } finally {
     appLockDeviceButton.disabled = false;
   }
 }
 function lockAppIfRequired(force = false) {
-  if (!localStorage.getItem(APP_PIN_KEY)) return;
+  if (!isAppLockEnabled()) return;
   const backgroundAt = Number(localStorage.getItem(APP_LOCK_BACKGROUND_KEY) || "0");
   const shouldLock = force || !backgroundAt || Date.now() - backgroundAt >= getAppLockDelay();
   if (shouldLock) {
     appLockOverlay.hidden = false;
     const deviceMode = getAppLockMethod() === "device";
     appLockDeviceButton.hidden = !deviceMode;
-    appLockUsePinButton.hidden = !deviceMode;
+    appLockUsePinButton.hidden = true;
     appLockPinInput.hidden = deviceMode;
     appLockSubmit.hidden = deviceMode;
     if (document.visibilityState !== "hidden") {
@@ -9070,7 +9068,7 @@ appLockUsePinButton?.addEventListener("click", () => {
 });
 appLockPinInput?.addEventListener("keydown", event => { if (event.key === "Enter") void unlockApp(); });
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden" && localStorage.getItem(APP_PIN_KEY)) {
+  if (document.visibilityState === "hidden" && isAppLockEnabled()) {
     localStorage.setItem(APP_LOCK_BACKGROUND_KEY, String(Date.now()));
     if (getAppLockDelay() === 0) appLockOverlay.hidden = true;
   } else if (document.visibilityState === "visible") {
@@ -9078,7 +9076,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 window.addEventListener("pageshow", () => {
-  if (localStorage.getItem(APP_PIN_KEY) && currentUser) lockAppIfRequired(false);
+  if (isAppLockEnabled() && currentUser) lockAppIfRequired(false);
 });
 void refreshAppLockMethodOptions();
 // All session-dependent UI and handlers are now initialized. Process the earliest
