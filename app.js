@@ -9047,6 +9047,7 @@ function lockAppIfRequired(force = false) {
     appLockDeviceButton.hidden = !deviceMode;
     appLockUsePinButton.hidden = true;
     appLockPinInput.hidden = deviceMode;
+    if (appLockPinInput.previousElementSibling) appLockPinInput.previousElementSibling.hidden = deviceMode;
     appLockSubmit.hidden = deviceMode;
     if (document.visibilityState !== "hidden") {
       if (deviceMode) appLockDeviceButton.focus();
