@@ -331,6 +331,14 @@
               <input id="privacy-app-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" aria-describedby="privacy-app-pin-help">
               <p id="privacy-app-pin-help" class="settings-help">يُحفظ الرمز مشفرًا على هذا الجهاز فقط.</p>
               <button id="save-privacy-app-pin" type="button" class="quiet-button">تفعيل قفل مرسال</button>
+              <label for="privacy-app-lock-delay">متى يُقفل مرسال بعد مغادرته؟</label>
+              <select id="privacy-app-lock-delay" name="app_lock_delay">
+                <option value="0">فورًا</option>
+                <option value="60000">بعد دقيقة</option>
+                <option value="300000">بعد 5 دقائق</option>
+                <option value="900000">بعد 15 دقيقة</option>
+              </select>
+              <p class="settings-help">يبدأ احتساب المدة عند انتقال مرسال إلى الخلفية، ولا يُقفل عند التنقل بين صفحاته.</p>
               <button id="remove-privacy-app-pin" type="button" class="quiet-button">إيقاف قفل مرسال</button>
               <p id="privacy-app-pin-feedback" class="settings-help" aria-live="polite" aria-atomic="true"></p>
             </div>
