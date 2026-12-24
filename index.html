@@ -36,9 +36,11 @@
   <div id="mersal-app-lock" hidden role="dialog" aria-modal="true" aria-labelledby="mersal-app-lock-title" style="position:fixed;inset:0;z-index:99999;background:var(--app-bg,#0b1020);display:flex;align-items:center;justify-content:center;padding:24px">
     <div style="width:min(100%,360px);display:grid;gap:16px">
       <h2 id="mersal-app-lock-title">مرسال مقفل</h2>
-      <label for="mersal-app-lock-pin">أدخل رمز PIN للمتابعة</label>
+      <p id="mersal-app-lock-instructions">استخدم طريقة القفل المحددة أو رمز PIN الاحتياطي.</p>
+      <button id="mersal-app-lock-device" type="button" class="primary-button" hidden>فتح باستخدام مصادقة الجهاز</button>
+      <label for="mersal-app-lock-pin">أدخل رمز PIN الاحتياطي للمتابعة</label>
       <input id="mersal-app-lock-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">
-      <button id="mersal-app-lock-submit" type="button" class="primary-button">فتح مرسال</button>
+      <button id="mersal-app-lock-submit" type="button" class="primary-button">فتح مرسال بالرمز</button>
       <p id="mersal-app-lock-feedback" aria-live="polite" aria-atomic="true"></p>
     </div>
   </div>
@@ -330,7 +332,13 @@
               <label for="privacy-app-pin">رمز قفل مرسال (6 أرقام)</label>
               <input id="privacy-app-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" aria-describedby="privacy-app-pin-help">
               <p id="privacy-app-pin-help" class="settings-help">يُحفظ الرمز مشفرًا على هذا الجهاز فقط.</p>
-              <button id="save-privacy-app-pin" type="button" class="quiet-button">تفعيل قفل مرسال</button>
+              <button id="save-privacy-app-pin" type="button" class="quiet-button">تفعيل قفل مرسال برمز PIN</button>
+              <label for="privacy-app-lock-method">طريقة قفل مرسال</label>
+              <select id="privacy-app-lock-method" name="app_lock_method">
+                <option value="pin">رمز PIN</option>
+              </select>
+              <button id="register-device-unlock" type="button" class="quiet-button" hidden>إعداد بصمة الإصبع أو Face ID</button>
+              <p id="privacy-app-lock-method-help" class="settings-help">يمكنك اختيار مصادقة الجهاز إذا كانت مدعومة، وسيبقى رمز PIN وسيلة احتياطية.</p>
               <label for="privacy-app-lock-delay">متى يُقفل مرسال بعد مغادرته؟</label>
               <select id="privacy-app-lock-delay" name="app_lock_delay">
                 <option value="0">فورًا</option>
