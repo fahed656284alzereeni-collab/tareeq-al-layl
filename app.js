@@ -8824,7 +8824,21 @@ const appLockOverlay = $("#mersal-app-lock");
 const appLockPinInput = $("#mersal-app-lock-pin");
 const appLockSubmit = $("#mersal-app-lock-submit");
 const appLockFeedback = $("#mersal-app-lock-feedback");
+const appLockDelaySelect = $("#privacy-app-lock-delay");
 const APP_PIN_KEY = "mersal-device-pin-v1";
+const APP_LOCK_DELAY_KEY = "mersal-device-lock-delay-v1";
+const APP_LOCK_BACKGROUND_KEY = "mersal-device-lock-background-v1";
+function getAppLockDelay() {
+  const value = Number(localStorage.getItem(APP_LOCK_DELAY_KEY) ?? "0");
+  return [0, 60000, 300000, 900000].includes(value) ? value : 0;
+}
+if (appLockDelaySelect) appLockDelaySelect.value = String(getAppLockDelay());
+appLockDelaySelect?.addEventListener("change", () => {
+  const delay = Number(appLockDelaySelect.value);
+  if (![0, 60000, 300000, 900000].includes(delay)) return;
+  localStorage.setItem(APP_LOCK_DELAY_KEY, String(delay));
+  appPinFeedback.textContent = "تم حفظ مدة قفل مرسال على هذا الجهاز.";
+});
 async function digestAppPin(pin, salt) {
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:210000,hash:"SHA-256"},material,256);
@@ -8841,6 +8855,7 @@ async function setAppPin() {
 }
 function removeAppPin() {
   localStorage.removeItem(APP_PIN_KEY);
+  localStorage.removeItem(APP_LOCK_BACKGROUND_KEY);
   appPinInput.value = "";
   appPinFeedback.textContent = "تم إيقاف قفل مرسال على هذا الجهاز.";
   appLockOverlay.hidden = true;
@@ -8855,17 +8870,32 @@ async function unlockApp() {
   appLockPinInput.value = "";
   appLockFeedback.textContent = "";
   appLockOverlay.hidden = true;
+  localStorage.removeItem(APP_LOCK_BACKGROUND_KEY);
   return true;
+}
+function lockAppIfRequired(force = false) {
+  if (!localStorage.getItem(APP_PIN_KEY)) return;
+  const backgroundAt = Number(localStorage.getItem(APP_LOCK_BACKGROUND_KEY) || "0");
+  const shouldLock = force || !backgroundAt || Date.now() - backgroundAt >= getAppLockDelay();
+  if (shouldLock) {
+    appLockOverlay.hidden = false;
+    if (document.visibilityState !== "hidden") appLockPinInput?.focus();
+  }
 }
 saveAppPinButton?.addEventListener("click", () => void setAppPin().catch(() => { appPinFeedback.textContent = "تعذر تفعيل القفل على هذا الجهاز."; }));
 removeAppPinButton?.addEventListener("click", removeAppPin);
 appLockSubmit?.addEventListener("click", () => void unlockApp());
 appLockPinInput?.addEventListener("keydown", event => { if (event.key === "Enter") void unlockApp(); });
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden" && localStorage.getItem(APP_PIN_KEY)) appLockOverlay.hidden = false;
+  if (document.visibilityState === "hidden" && localStorage.getItem(APP_PIN_KEY)) {
+    localStorage.setItem(APP_LOCK_BACKGROUND_KEY, String(Date.now()));
+    if (getAppLockDelay() === 0) appLockOverlay.hidden = false;
+  } else if (document.visibilityState === "visible") {
+    lockAppIfRequired(false);
+  }
 });
 window.addEventListener("pageshow", () => {
-  if (localStorage.getItem(APP_PIN_KEY) && currentUser) { appLockOverlay.hidden = false; appLockPinInput?.focus(); }
+  if (localStorage.getItem(APP_PIN_KEY) && currentUser) lockAppIfRequired(true);
 });
 
 // All session-dependent UI and handlers are now initialized. Process the earliest
