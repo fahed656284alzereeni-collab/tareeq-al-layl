@@ -8828,6 +8828,7 @@ const appLockDelaySelect = $("#privacy-app-lock-delay");
 const appLockMethodSelect = $("#privacy-app-lock-method");
 const registerDeviceUnlockButton = $("#register-device-unlock");
 const appLockDeviceButton = $("#mersal-app-lock-device");
+const appLockUsePinButton = $("#mersal-app-lock-use-pin");
 const APP_PIN_KEY = "mersal-device-pin-v1";
 const APP_LOCK_DELAY_KEY = "mersal-device-lock-delay-v1";
 const APP_LOCK_BACKGROUND_KEY = "mersal-device-lock-background-v1";
@@ -9046,6 +9047,7 @@ function lockAppIfRequired(force = false) {
     appLockOverlay.hidden = false;
     const deviceMode = getAppLockMethod() === "device";
     appLockDeviceButton.hidden = !deviceMode;
+    appLockUsePinButton.hidden = !deviceMode;
     appLockPinInput.hidden = deviceMode;
     appLockSubmit.hidden = deviceMode;
     if (document.visibilityState !== "hidden") {
@@ -9059,6 +9061,13 @@ registerDeviceUnlockButton?.addEventListener("click", () => void registerDeviceU
 removeAppPinButton?.addEventListener("click", removeAppPin);
 appLockSubmit?.addEventListener("click", () => void unlockApp());
 appLockDeviceButton?.addEventListener("click", () => void unlockWithDevice());
+appLockUsePinButton?.addEventListener("click", () => {
+  appLockDeviceButton.hidden = true;
+  appLockUsePinButton.hidden = true;
+  appLockPinInput.hidden = false;
+  appLockSubmit.hidden = false;
+  appLockPinInput.focus();
+});
 appLockPinInput?.addEventListener("keydown", event => { if (event.key === "Enter") void unlockApp(); });
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden" && localStorage.getItem(APP_PIN_KEY)) {
