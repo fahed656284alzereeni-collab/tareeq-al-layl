@@ -2867,7 +2867,7 @@ async function handleSession(session, authEvent = "UNKNOWN") {
   supportAdminButton.hidden = !isMersalDeveloper();
   authPanel.hidden = true;
   workspace.hidden = false;
-  if (localStorage.getItem(APP_PIN_KEY)) { appLockOverlay.hidden = false; appLockPinInput?.focus(); }
+  if (localStorage.getItem(APP_PIN_KEY)) lockAppIfRequired(true);
   bottomNavigation.hidden = false;
   setActiveBottomTab("home");
   account.textContent = "";
