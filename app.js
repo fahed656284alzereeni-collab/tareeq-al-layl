@@ -8895,7 +8895,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 window.addEventListener("pageshow", () => {
-  if (localStorage.getItem(APP_PIN_KEY) && currentUser) lockAppIfRequired(true);
+  if (localStorage.getItem(APP_PIN_KEY) && currentUser) lockAppIfRequired(false);
 });
 
 // All session-dependent UI and handlers are now initialized. Process the earliest
