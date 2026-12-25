@@ -8816,16 +8816,16 @@ messageForm.addEventListener("submit", async (event) => {
 });
 
 
-const appPinInput = $("#privacy-app-pin");
-const saveAppPinButton = $("#save-privacy-app-pin");
+
+
 const removeAppPinButton = $("#remove-privacy-app-pin");
-const appPinFeedback = $("#privacy-app-pin-feedback");
+const appPinFeedback = $("#privacy-app-lock-feedback");
 const appLockOverlay = $("#mersal-app-lock");
 const appLockPinInput = $("#mersal-app-lock-pin");
 const appLockSubmit = $("#mersal-app-lock-submit");
 const appLockFeedback = $("#mersal-app-lock-feedback");
 const appLockDelaySelect = $("#privacy-app-lock-delay");
-const appLockMethodSelect = $("#privacy-app-lock-method");
+
 const registerDeviceUnlockButton = $("#register-device-unlock");
 const appLockDeviceButton = $("#mersal-app-lock-device");
 const appLockUsePinButton = $("#mersal-app-lock-use-pin");
@@ -8883,17 +8883,8 @@ async function isDeviceUnlockAvailable() {
   } catch { return false; }
 }
 async function refreshAppLockMethodOptions() {
-  if (!appLockMethodSelect) return;
   const available = await isDeviceUnlockAvailable();
-  const option = [...appLockMethodSelect.options].find(item => item.value === "device");
-  if (available && !option) appLockMethodSelect.add(new Option("مصادقة الجهاز (بصمة أو وجه أو رمز الجهاز)", "device"));
-  if (!available && option) option.remove();
   if (registerDeviceUnlockButton) registerDeviceUnlockButton.hidden = !available;
-  const selected = getAppLockMethod();
-  appLockMethodSelect.value = selected === "device" && available ? "device" : "pin";
-  if (!available && localStorage.getItem(APP_LOCK_METHOD_KEY) === "device") {
-    localStorage.setItem(APP_LOCK_METHOD_KEY, "pin");
-  }
 }
 if (appLockDelaySelect) appLockDelaySelect.value = String(getAppLockDelay());
 appLockDelaySelect?.addEventListener("change", () => {
@@ -8902,31 +8893,10 @@ appLockDelaySelect?.addEventListener("change", () => {
   localStorage.setItem(APP_LOCK_DELAY_KEY, String(delay));
   appPinFeedback.textContent = "تم حفظ مدة قفل مرسال على هذا الجهاز.";
 });
-appLockMethodSelect?.addEventListener("change", () => {
-  const method = appLockMethodSelect.value;
-  if (method === "device" && !localStorage.getItem(APP_DEVICE_CREDENTIAL_KEY)) {
-    appLockMethodSelect.value = "pin";
-    appPinFeedback.textContent = "أعد إعداد مصادقة الجهاز أولًا، وسيبقى PIN فعالًا كخيار احتياطي.";
-    return;
-  }
-  localStorage.setItem(APP_LOCK_METHOD_KEY, method === "device" ? "device" : "pin");
-  appPinFeedback.textContent = method === "device" ? "تم اختيار مصادقة الجهاز." : "تم اختيار رمز PIN لقفل مرسال.";
-});
 async function digestAppPin(pin, salt) {
   const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
   const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:210000,hash:"SHA-256"},material,256);
   return [...new Uint8Array(bits)].map(value => value.toString(16).padStart(2,"0")).join("");
-}
-async function setAppPin() {
-  const pin = appPinInput.value.trim();
-  if (!/^\d{6}$/.test(pin)) { appPinFeedback.textContent = "أدخل رمزًا مكونًا من 6 أرقام."; return; }
-  const salt = crypto.randomUUID();
-  const hash = await digestAppPin(pin, salt);
-  localStorage.setItem(APP_PIN_KEY, JSON.stringify({salt,hash}));
-  localStorage.setItem(APP_LOCK_METHOD_KEY, "pin");
-  appLockMethodSelect.value = "pin";
-  appPinInput.value = "";
-  appPinFeedback.textContent = "تم تفعيل قفل مرسال برمز PIN على هذا الجهاز.";
 }
 async function registerDeviceUnlock() {
   if (!await isDeviceUnlockAvailable()) {
@@ -8960,7 +8930,7 @@ async function registerDeviceUnlock() {
     localStorage.setItem(APP_LOCK_METHOD_KEY, "device");
     localStorage.removeItem(APP_PIN_KEY);
     await refreshAppLockMethodOptions();
-    appLockMethodSelect.value = "device";
+
     appPinFeedback.textContent = "تم إعداد مصادقة الجهاز وإزالة رمز مرسال. قد يطلب نظام جهازك رمز الجهاز.";
   } catch (error) {
     console.warn("Mersal device authentication setup failed:", error);
@@ -8974,10 +8944,10 @@ function removeAppPin() {
   localStorage.removeItem(APP_LOCK_BACKGROUND_KEY);
   localStorage.removeItem(APP_DEVICE_CREDENTIAL_KEY);
   localStorage.removeItem(APP_LOCK_METHOD_KEY);
-  appPinInput.value = "";
+
   appPinFeedback.textContent = "تم إيقاف قفل مرسال على هذا الجهاز.";
   appLockOverlay.hidden = true;
-  appLockMethodSelect.value = "pin";
+
 }
 async function verifyDeviceUnlock() {
   const saved = JSON.parse(localStorage.getItem(APP_DEVICE_CREDENTIAL_KEY) || "null");
@@ -9055,7 +9025,6 @@ function lockAppIfRequired(force = false) {
     }
   }
 }
-saveAppPinButton?.addEventListener("click", () => void setAppPin().catch(() => { appPinFeedback.textContent = "تعذر تفعيل القفل على هذا الجهاز."; }));
 registerDeviceUnlockButton?.addEventListener("click", () => void registerDeviceUnlock());
 removeAppPinButton?.addEventListener("click", removeAppPin);
 appLockSubmit?.addEventListener("click", () => void unlockApp());
