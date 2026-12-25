@@ -24,7 +24,7 @@
     <link rel="stylesheet" href="/mersal-experience-v2.css?v=20261121-public-posts-v1">
   <link rel="stylesheet" href="/apple-style.css?v=20261209-apple-design-v1">
   <script type="module" src="/auth-bootstrap.js?v=20261116-auth-bootstrap-v1"></script>
-  <script type="module" src="/app.js?v=20261224-device-only-v1"></script>
+  <script type="module" src="/app.js?v=20261225-device-only-v2"></script>
   <script type="module" src="/broadcast-chat.js?v=20261126-broadcast-delivery-report-v3"></script>
 </head>
 <body>
@@ -330,14 +330,6 @@
               <option value="nobody">لا أحد</option>
             </select>
             <div class="settings-section privacy-pin-section">
-              <label for="privacy-app-pin">رمز قفل مرسال (6 أرقام)</label>
-              <input id="privacy-app-pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" pattern="[0-9]{6}" aria-describedby="privacy-app-pin-help">
-              <p id="privacy-app-pin-help" class="settings-help" hidden>يُحفظ الرمز مشفرًا على هذا الجهاز فقط.</p>
-              <button id="save-privacy-app-pin" type="button" class="quiet-button">تفعيل قفل مرسال برمز PIN</button>
-              <label for="privacy-app-lock-method">طريقة قفل مرسال</label>
-              <select id="privacy-app-lock-method" name="app_lock_method">
-                <option value="pin">رمز PIN</option>
-              </select>
               <button id="register-device-unlock" type="button" class="quiet-button" hidden>إعداد بصمة الإصبع أو Face ID</button>
               <p id="privacy-app-lock-method-help" class="settings-help">يمكنك إعداد مصادقة الجهاز مباشرة دون رمز مرسال. قد يطلب نظام الجهاز رمزه عند الحاجة.</p>
               <label for="privacy-app-lock-delay">متى يُقفل مرسال بعد مغادرته؟</label>
@@ -349,7 +341,7 @@
               </select>
               <p class="settings-help">يبدأ احتساب المدة عند انتقال مرسال إلى الخلفية، ولا يُقفل عند التنقل بين صفحاته.</p>
               <button id="remove-privacy-app-pin" type="button" class="quiet-button">إيقاف قفل مرسال</button>
-              <p id="privacy-app-pin-feedback" class="settings-help" aria-live="polite" aria-atomic="true"></p>
+              <p id="privacy-app-lock-feedback" class="settings-help" aria-live="polite" aria-atomic="true"></p>
             </div>
             <label for="privacy-message-expiry">الرسائل ذاتية الاختفاء</label>
             <select id="privacy-message-expiry">
