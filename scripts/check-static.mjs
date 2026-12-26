@@ -76,6 +76,7 @@ assert.doesNotMatch(experienceCss, /body\.calls-open \.topbar,\s*body\.calls-ope
   "The calls full-screen rule must not hide the primary tab bar");
 
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
+const broadcastChat = readFileSync(new URL("../broadcast-chat.js", import.meta.url), "utf8");
 assert.match(app, /aria-posinset/, "Bottom navigation tabs must expose their position in the tab set");
 assert.match(app, /aria-setsize/, "Bottom navigation tabs must expose the total tab count");
 assert.ok(app.includes('tab.setAttribute("aria-label", `${label}، ${index + 1} من ${total}`);'), "Every primary tab, including public posts, must announce its position");
@@ -227,10 +228,14 @@ assert.match(communities, /const communityId = activeCommunity\.id;[\s\S]*?\.eq\
   "Late community group lists must not replace data in another page");
 assert.match(app, /async function loadBroadcastLists\(\)[\s\S]*?const userId = currentUser\?\.id;[\s\S]*?const loadId = \+\+broadcastListLoadSequence;[\s\S]*?currentUser\?\.id !== userId \|\| broadcastPanel\.hidden/,
   "Broadcast-list loads must be invalidated when the panel closes or the active account changes");
-assert.match(app, /async function getOrCreateBroadcastConversation\(recipientId, ownerId\)[\s\S]*?\[ownerId, recipientId\]/,
+assert.match(broadcastChat, /async function getOrCreateConversation\(recipientId, ownerId\)[\s\S]*?\[ownerId, recipientId\]/,
   "Broadcast conversations must be created for the account that started the send");
-assert.match(app, /async function sendBroadcastList\(list\)[\s\S]*?const senderId = currentUser\?\.id;[\s\S]*?currentUser\?\.id !== senderId[\s\S]*?sender_id: senderId/,
-  "Broadcast sends must stop after an account switch");
+assert.match(broadcastChat, /async function sendToList\(body\)[\s\S]*?const sender = userResult\?\.user;[\s\S]*?sender\.id/,
+  "Broadcast sends must use the authenticated account that started the send");
+assert.match(broadcastChat, /sending = true;[\s\S]*?sendButton\.disabled = true;/,
+  "Broadcast sending must lock immediately to prevent duplicate sends");
+assert.match(app, /editingBroadcastListId[\s\S]*?broadcast_list_members[\s\S]*?update\(\{ name \}\)/,
+  "Broadcast lists must support editing names and recipients");
 assert.ok(app.includes("const isPlainTextMessage = !pollMessage && !stickerMessage && attachmentIndex < 0;"), "Message editing must exclude polls, stickers, and all attachments");
 assert.ok(app.includes("if (message.sender_id === currentUser.id && isPlainTextMessage)"), "Only the sender may see edit on plain text messages");
 readFileSync(new URL("../tools.js", import.meta.url), "utf8");
