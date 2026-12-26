@@ -9098,7 +9098,7 @@ function showProfileEditor(editor){
  usernameForm.hidden=editor!=="username";nameField.hidden=editor!=="name";
  for(const child of profileForm.children)if(child!==nameField)child.hidden=!!editor;
  profileForm.hidden=editor==="username";
- displayNameInput.required=editor!=="username";
+ displayNameInput.required=editor==="name";
  if(editor==="name")displayNameInput.focus();else if(editor==="username"){usernameInput.disabled=true;usernameSave.disabled=true;void loadOwnUsername().then(()=>usernameInput.focus());}
  else nameEntry.focus();
 }
