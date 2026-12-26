@@ -8219,9 +8219,7 @@ function localDateTimeValue(date) {
 }
 function currentMessageBody() {
   const typedBody = messageInput.value.trim();
-  return typedBody ? (replyingToMessage ? "ردًا على: " + replyingToMessage.body + "
-
-" + typedBody : typedBody) : "";
+  return typedBody ? (replyingToMessage ? "ردًا على: " + replyingToMessage.body + "\n\n" + typedBody : typedBody) : "";
 }
 function openMessageSchedulePanel() {
   if (!activeConversation || !currentUser) return;
