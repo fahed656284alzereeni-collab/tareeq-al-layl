@@ -8800,9 +8800,7 @@ messageForm.addEventListener("submit", async (event) => {
   if (isPrivateConversationBlocked()) { announce("لا يمكنك إرسال رسائل في هذه المحادثة بسبب الحظر.", "error"); return; }
   const isStickerMessage = typedBody.startsWith("MERSAL_STICKER:");
   const replySnapshot = replyingToMessage;
-  const body = replySnapshot && !isStickerMessage ? "ردًا على: " + replySnapshot.body + "
-
-" + typedBody : typedBody;
+  const body = replySnapshot && !isStickerMessage ? "ردًا على: " + replySnapshot.body + "\n\n" + typedBody : typedBody;
   sendButton.disabled = true;
   try {
     const { data, error } = await supabase.from("messages").insert({
