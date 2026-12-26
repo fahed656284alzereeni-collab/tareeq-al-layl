@@ -77,9 +77,11 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     overlay.setAttribute("aria-label", english() ? "Delete message options" : "خيارات حذف الرسالة");
     const dialog = safe("div", "broadcast-delete-dialog", "");
     dialog.style.cssText = "width:min(100%,420px);display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:18px;background:var(--panel-bg,#fff);color:var(--text-color,#111);box-shadow:0 12px 48px rgba(0,0,0,.25);";
-    dialog.append(safe("p", "", english() ? "Choose where you want to delete this message." : "اختر أين تريد حذف هذه الرسالة."));
+    overlay.append(dialog);
+    document.body.append(overlay);
+
     const close = () => overlay.remove();
-    const button = (label, action, danger = false) => {
+    const addButton = (label, action, danger = false) => {
       const control = safe("button", danger ? "danger-button" : "secondary-button", label);
       control.type = "button";
       control.style.cssText = "min-height:48px;padding:10px 16px;border:1px solid var(--border-color,#bbb);border-radius:12px;background:var(--button-bg,#f3f3f3);color:inherit;font:inherit;text-align:center;";
@@ -87,31 +89,51 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
       control.addEventListener("click", async () => {
         control.disabled = true;
         try {
-          const shouldClose = await action();
-          if (shouldClose !== false) close();
-          else control.disabled = false;
-        }
-        catch (error) {
-          say("تعذر حذف الرسالة: " + (error.message || "حاول مرة أخرى."), "Could not delete message: " + (error.message || "Try again."));
+          await action();
+        } catch (error) {
+          const message = error?.message || "حاول مرة أخرى.";
+          say("تعذر حذف الرسالة: " + message, "Could not delete message: " + message);
+          const errorText = safe("p", "broadcast-delete-error", "تعذر الحذف: " + message);
+          errorText.setAttribute("role", "alert");
+          errorText.style.cssText = "color:#b42318;overflow-wrap:anywhere;";
+          dialog.prepend(errorText);
           control.disabled = false;
         }
       });
       dialog.append(control);
       return control;
     };
-    button(english() ? "Delete for me" : "حذف لديّ", () => deleteBroadcastMessage(row, false));
-    button(english() ? "Delete for everyone" : "حذف لدى الجميع", async () => {
-      const confirmed = window.confirm(english()
-        ? "This will remove the delivered copies from recipients' chats. Continue?"
-        : "سيؤدي ذلك إلى حذف النسخ التي وصلت للمستلمين من محادثاتهم. هل تريد المتابعة؟");
-      if (!confirmed) return false;
-      await deleteBroadcastMessage(row, true);
-    }, true);
-    button(english() ? "Cancel" : "إلغاء", close);
+
+    const renderChoices = () => {
+      dialog.replaceChildren(safe("p", "", english()
+        ? "Choose where you want to delete this message."
+        : "اختر أين تريد حذف هذه الرسالة."));
+      addButton(english() ? "Delete for me" : "حذف لديّ", async () => {
+        await deleteBroadcastMessage(row, false);
+        close();
+      });
+      addButton(english() ? "Delete for everyone" : "حذف لدى الجميع", () => {
+        renderEveryoneConfirmation();
+      }, true);
+      addButton(english() ? "Cancel" : "إلغاء", close);
+    };
+
+    const renderEveryoneConfirmation = () => {
+      dialog.replaceChildren(safe("p", "", english()
+        ? "Confirm deleting this message from every recipient's chat."
+        : "هل تؤكد حذف هذه الرسالة من محادثات جميع المستلمين؟"));
+      addButton(english() ? "Yes, delete for everyone" : "نعم، احذف لدى الجميع", async () => {
+        await deleteBroadcastMessage(row, true);
+        close();
+      }, true);
+      addButton(english() ? "Back" : "رجوع", renderChoices);
+      addButton(english() ? "Cancel" : "إلغاء", close);
+      dialog.querySelector("button")?.focus();
+    };
+
     overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
     overlay.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
-    overlay.append(dialog);
-    document.body.append(overlay);
+    renderChoices();
     dialog.querySelector("button")?.focus();
   }
 
