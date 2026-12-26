@@ -1543,6 +1543,8 @@ function closeNewChatForNavigation() {
 function resetBroadcastPanel() {
   broadcastListLoadSequence++;
   broadcastPanel.hidden = true;
+  broadcastPanel.classList.remove("from-new-chat");
+  if (newChatPanel.hidden) setNewChatNavigationHidden(false);
   broadcastLists.replaceChildren();
   broadcastPeopleList.replaceChildren();
   selectedBroadcastRecipients.clear();
@@ -4405,6 +4407,7 @@ function openBroadcastPanel(returnElement = newChatButton) {
   if (!newChatPanel.hidden) closeNewChat();
   broadcastReturnFocus = returnElement || newChatButton;
   broadcastPanel.hidden = false;
+  if(broadcastPanel.classList.contains("from-new-chat")) setNewChatNavigationHidden(true);
   broadcastListsView.hidden = false;
   broadcastCreateView.hidden = true;
   void loadBroadcastLists();
