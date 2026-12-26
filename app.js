@@ -4217,18 +4217,31 @@ async function loadPeople() {
   renderPeople();
 }
 
-function renderPeople() {
- const term=peopleSearch.value.trim().toLocaleLowerCase();peopleList.replaceChildren();
- const filtered=people.filter(p=>displayName(p).toLocaleLowerCase().includes(term));
- if(!filtered.length){peopleList.append(safeText("li","empty-item","لا يوجد أشخاص بهذا الاسم."));return;}
+let usernameSearchTimer, usernameSearchSequence=0;
+async function searchPeopleByUsername(){
+ const term=peopleSearch.value.trim().replace(/^@/,"").toLowerCase(),seq=++usernameSearchSequence,owner=currentUser?.id;
+ if(!owner||!/^[a-z0-9_]{3,30}$/.test(term))return;
+ const found=await supabase.rpc("find_user_by_username",{p_username:term});
+ if(seq!==usernameSearchSequence||owner!==currentUser?.id||found.error)return;
+ const id=found.data?.[0]?.user_id;
+ if(!id||id===owner||people.some(p=>p.id===id))return;
+ const visible=await supabase.rpc("get_visible_profiles",{p_user_ids:[id]});
+ if(seq!==usernameSearchSequence||owner!==currentUser?.id||visible.error||!visible.data?.length)return;
+ const [person]=await resolveProfileAvatars(visible.data);
+ if(seq!==usernameSearchSequence||owner!==currentUser?.id)return;
+ people.push({...person,username:term});renderPeople();
+}
+function renderPeople(){
+ const term=peopleSearch.value.trim().toLocaleLowerCase(),handle=term.replace(/^@/,"");peopleList.replaceChildren();
+ const filtered=people.filter(p=>displayName(p).toLocaleLowerCase().includes(term)||p.username===handle);
+ if(!filtered.length){peopleList.append(safeText("li","empty-item","لا يوجد أشخاص بهذا الاسم أو اسم المستخدم."));return;}
  for(const person of filtered){
-   const item=document.createElement("li"),button=document.createElement("button");
-   button.type="button";button.className="person-button";
-   appendProfileAvatar(button,person);
-   button.append(safeText("span","person-button-name",displayName(person)));
-   if(onlineUserIds.has(person.id))button.append(safeText("span","person-button-presence","متصل الآن"));
-   button.addEventListener("click",()=>{closeNewChat();void openConversation(person);});
-   item.append(button);peopleList.append(item);
+  const item=document.createElement("li"),button=document.createElement("button");
+  button.type="button";button.className="person-button";appendProfileAvatar(button,person);
+  button.append(safeText("span","person-button-name",displayName(person)));
+  if(person.username)button.append(safeText("span","person-button-username","@"+person.username));
+  if(onlineUserIds.has(person.id))button.append(safeText("span","person-button-presence","متصل الآن"));
+  button.addEventListener("click",()=>{closeNewChat();void openConversation(person);});item.append(button);peopleList.append(item);
  }
 }
 function renderGroupPeople(){
@@ -4490,9 +4503,9 @@ function openNewChat(){setNewChatNavigationHidden(true);closeNewChatButton.textC
 function closeNewChat(){newChatPanel.hidden=true;setNewChatNavigationHidden(false);if(newChatReturnFocus?.isConnected)newChatReturnFocus.focus();}
 newChatButton.addEventListener("click",openNewChat);closeNewChatButton.addEventListener("click",()=>{if(!privateChatView.hidden||!groupChatView.hidden)openNewChat();else closeNewChat();});
 newChatPanel.addEventListener("keydown",e=>{if(e.key==="Escape")closeNewChat();});
-newPrivateChatButton.addEventListener("click",()=>{newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=false;groupChatView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";renderPeople();peopleSearch.focus();});
+newPrivateChatButton.addEventListener("click",()=>{newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=false;groupChatView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";usernameSearchSequence++;renderPeople();peopleSearch.focus();});
 newGroupChatButton.addEventListener("click",()=>{selectedGroupMembers.clear();if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=true;groupChatView.hidden=false;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
-peopleSearch.addEventListener("input",renderPeople);groupPeopleSearch.addEventListener("input",renderGroupPeople);
+peopleSearch.addEventListener("input",()=>{renderPeople();clearTimeout(usernameSearchTimer);usernameSearchSequence++;usernameSearchTimer=setTimeout(()=>{void searchPeopleByUsername().catch(console.error);},350);});groupPeopleSearch.addEventListener("input",renderGroupPeople);
 newGroupPhotoChooseButton.addEventListener("click",()=>newGroupPhotoInput.click());
 newGroupPhotoInput.addEventListener("change",()=>{
  const file=newGroupPhotoInput.files?.[0];if(!file)return;
@@ -9068,3 +9081,31 @@ const params = getCallbackParams();
 if (params.has("error") || params.has("error_code")) {
   announce("فشل تسجيل الدخول: " + (params.get("error_description") || params.get("error_code") || params.get("error") || "رفض Google الطلب"), "error");
 }
+
+const usernameForm=document.createElement("form");usernameForm.className="profile-settings-form";
+usernameForm.innerHTML='<label for="mersal-username">اسم المستخدم</label><input id="mersal-username" name="username" type="text" minlength="3" maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="mersal-username-help"><p id="mersal-username-help" class="settings-help">من 3 إلى 30 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية. اتركه فارغًا لإزالته.</p><button type="submit" class="primary-button">حفظ اسم المستخدم</button>';
+document.querySelector("#settings-email").closest("div")?.before(usernameForm);
+const usernameInput=usernameForm.elements.username,usernameSave=usernameForm.querySelector("button");
+let usernameSaved="",usernameOwner=null;
+async function loadOwnUsername(){
+ const owner=currentUser?.id;if(!owner)return;usernameOwner=owner;
+ const {data,error}=await supabase.from("usernames").select("username").eq("user_id",owner).maybeSingle();
+ if(owner!==currentUser?.id||usernameOwner!==owner)return;
+ if(error){usernameInput.disabled=true;usernameSave.disabled=true;return;}
+ usernameSaved=data?.username||"";usernameInput.value=usernameSaved;usernameInput.disabled=false;usernameSave.disabled=false;
+}
+usernameInput.addEventListener("input",()=>{usernameInput.value=usernameInput.value.toLowerCase();});
+usernameForm.addEventListener("submit",async e=>{
+ e.preventDefault();const owner=currentUser?.id;if(!owner)return;
+ const value=usernameInput.value.trim().toLowerCase().replace(/^@/,"");
+ if(value&&!/^[a-z0-9_]{3,30}$/.test(value)){announce("اسم المستخدم غير صالح.","error");return;}
+ if(value===usernameSaved){announce("لم يتغير اسم المستخدم.");return;}
+ usernameSave.disabled=true;
+ try{
+  const result=value?await supabase.from("usernames").upsert({user_id:owner,username:value},{onConflict:"user_id"}):await supabase.from("usernames").delete().eq("user_id",owner);
+  if(result.error)throw result.error;if(owner!==currentUser?.id)return;
+  usernameSaved=value;usernameInput.value=value;people=people.filter(p=>!p.username);announce(value?"تم حفظ اسم المستخدم.":"تمت إزالة اسم المستخدم.");
+ }catch(error){announce(error?.code==="23505"?"اسم المستخدم محجوز، اختر اسمًا آخر.":"تعذر حفظ اسم المستخدم. حاول مرة أخرى.","error");}
+ finally{if(owner===currentUser?.id)usernameSave.disabled=false;}
+});
+document.querySelector("#open-account-settings").addEventListener("click",()=>{usernameInput.disabled=true;usernameSave.disabled=true;void loadOwnUsername();});
