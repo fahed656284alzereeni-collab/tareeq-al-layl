@@ -1227,6 +1227,7 @@ const mersalTranslations = {
   "حفظ صورة المجموعة": "Save group photo",
   "حفظ اسم المجموعة": "Save group name",
   "إضافة المحددين": "Add selected",
+  "الإشعارات ":"Notifications ",
 };
 const mersalOriginalText = new WeakMap();
 const mersalOriginalAttributes = new WeakMap();
