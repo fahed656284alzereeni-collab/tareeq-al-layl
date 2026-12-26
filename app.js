@@ -8662,8 +8662,7 @@ pollComposerForm.addEventListener("submit", async event => {
       options
     }).select("id").single();
     if (pollError) throw pollError;
-    const body = "📊 " + question + "
-MERSAL_POLL:" + poll.id;
+    const body = "📊 " + question + "\nMERSAL_POLL:" + poll.id;
     const { data: message, error: messageError } = await supabase.from("messages").insert({
       conversation_id: conversation.id,
       sender_id: user.id,
