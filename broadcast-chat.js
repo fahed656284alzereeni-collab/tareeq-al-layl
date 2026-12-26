@@ -82,8 +82,11 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
 
   async function getOrCreateConversation(recipientId, ownerId) {
     const [one, two] = [ownerId, recipientId].sort();
+    // Legacy data may contain duplicate conversation rows for the same pair.
+    // Limit before maybeSingle so one recipient's duplicate rows cannot abort a list send.
     const existing = await supabase.from("conversations").select("id")
-      .eq("user_one", one).eq("user_two", two).maybeSingle();
+      .eq("user_one", one).eq("user_two", two)
+      .order("created_at", { ascending: true }).limit(1).maybeSingle();
     if (existing.error) throw existing.error;
     if (existing.data) return existing.data.id;
     const created = await supabase.from("conversations").insert({ user_one: one, user_two: two })
@@ -91,7 +94,8 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     if (!created.error) return created.data.id;
     if (created.error.code !== "23505") throw created.error;
     const retry = await supabase.from("conversations").select("id")
-      .eq("user_one", one).eq("user_two", two).single();
+      .eq("user_one", one).eq("user_two", two)
+      .order("created_at", { ascending: true }).limit(1).maybeSingle();
     if (retry.error) throw retry.error;
     return retry.data.id;
   }
