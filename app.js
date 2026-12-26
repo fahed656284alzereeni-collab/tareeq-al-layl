@@ -4293,7 +4293,7 @@ async function loadBroadcastLists() {
     return;
   }
   if (!lists?.length) {
-    broadcastLists.append(safeText("li", "empty-item", english ? "No broadcast lists yet." : "لا توجد قوائم بث بعد."));
+    broadcastLists.append(safeText("li", "empty-item", english ? "No broadcast lists yet." : "لا توجد قوائم رسائل جماعية بعد."));
     return;
   }
   const { data: members, error: membersError } = await supabase.from("broadcast_list_members")
