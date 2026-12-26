@@ -7783,9 +7783,7 @@ function openForwardMessageDialog(message, menu, toggle) {
     button.addEventListener("click", async () => {
       button.disabled = true;
       try {
-        const prefix = english ? "Forwarded message:
-" : "رسالة مُعاد توجيهها:
-";
+        const prefix = english ? "Forwarded message:\n" : "رسالة مُعاد توجيهها:\n";
         const { data, error } = await supabase.from("messages").insert({
           conversation_id: conversation.id,
           sender_id: currentUser.id,
