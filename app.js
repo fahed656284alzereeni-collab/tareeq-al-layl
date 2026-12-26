@@ -9084,7 +9084,7 @@ if (params.has("error") || params.has("error_code")) {
 
 const usernameForm=document.createElement("form");usernameForm.className="profile-settings-form";
 usernameForm.innerHTML='<label for="mersal-username">اسم المستخدم</label><input id="mersal-username" name="username" type="text" minlength="3" maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="mersal-username-help"><p id="mersal-username-help" class="settings-help">من 3 إلى 30 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية. اتركه فارغًا لإزالته.</p><button type="submit" class="primary-button">حفظ اسم المستخدم</button>';
-document.querySelector("#settings-email").closest("div")?.before(usernameForm);
+document.querySelector("#settings-email").closest("section")?.after(usernameForm);
 const usernameInput=usernameForm.elements.username,usernameSave=usernameForm.querySelector("button");
 let usernameSaved="",usernameOwner=null;
 async function loadOwnUsername(){
