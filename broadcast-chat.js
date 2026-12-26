@@ -57,8 +57,88 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     state.setAttribute("aria-label", statusText);
     state.append(safe("span", "message-status-text", statusText));
     footer.append(state);
+    const remove = safe("button", "broadcast-delete-message", english() ? "Delete" : "حذف");
+    remove.type = "button";
+    remove.setAttribute("aria-label", english() ? "Delete broadcast message" : "حذف رسالة القائمة");
+    remove.addEventListener("click", () => showDeleteChoices(row));
+    footer.append(remove);
     item.append(footer);
     return item;
+  }
+
+  function showDeleteChoices(row) {
+    if (document.getElementById("broadcast-delete-dialog")) return;
+    const overlay = safe("div", "broadcast-delete-overlay", "");
+    overlay.id = "broadcast-delete-dialog";
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", "broadcast-delete-title");
+    const dialog = safe("div", "broadcast-delete-dialog", "");
+    const heading = safe("h2", "", english() ? "Delete message" : "حذف الرسالة");
+    heading.id = "broadcast-delete-title";
+    dialog.append(heading);
+    dialog.append(safe("p", "", english() ? "Choose where you want to delete this message." : "اختر أين تريد حذف هذه الرسالة."));
+    const close = () => overlay.remove();
+    const button = (label, action, danger = false) => {
+      const control = safe("button", danger ? "danger-button" : "secondary-button", label);
+      control.type = "button";
+      control.addEventListener("click", async () => {
+        control.disabled = true;
+        try { await action(); close(); }
+        catch (error) {
+          say("تعذر حذف الرسالة: " + (error.message || "حاول مرة أخرى."), "Could not delete message: " + (error.message || "Try again."));
+          control.disabled = false;
+        }
+      });
+      dialog.append(control);
+      return control;
+    };
+    button(english() ? "Delete for me" : "حذف لديّ", () => deleteBroadcastMessage(row, false));
+    button(english() ? "Delete for everyone" : "حذف لدى الجميع", async () => {
+      const confirmed = window.confirm(english()
+        ? "This will remove the delivered copies from recipients' chats. Continue?"
+        : "سيؤدي ذلك إلى حذف النسخ التي وصلت للمستلمين من محادثاتهم. هل تريد المتابعة؟");
+      if (confirmed) await deleteBroadcastMessage(row, true);
+    }, true);
+    button(english() ? "Cancel" : "إلغاء", close);
+    overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
+    overlay.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+    overlay.append(dialog);
+    document.body.append(overlay);
+    dialog.querySelector("button")?.focus();
+  }
+
+  async function deleteBroadcastMessage(row, forEveryone) {
+    const { data: userResult, error: userError } = await supabase.auth.getUser();
+    const user = userResult?.user;
+    if (userError || !user) throw userError || new Error("انتهت جلسة تسجيل الدخول.");
+    if (forEveryone) {
+      const { data: deliveries, error: deliveryError } = await supabase
+        .from("broadcast_message_deliveries")
+        .select("message_id")
+        .eq("broadcast_message_id", row.id);
+      if (deliveryError) throw deliveryError;
+      if (!deliveries?.length) {
+        throw new Error(english()
+          ? "This older message has no delivery links, so copies in recipients' chats cannot be safely identified."
+          : "هذه رسالة قديمة لا تملك روابط للنسخ المرسلة، لذلك لا يمكن تحديدها بأمان في محادثات المستلمين.");
+      }
+      const ids = deliveries.map(entry => entry.message_id);
+      const { error: updateError } = await supabase.from("messages")
+        .update({ is_deleted: true })
+        .in("id", ids)
+        .eq("sender_id", user.id);
+      if (updateError) throw updateError;
+    }
+    const { error } = await supabase.from("broadcast_messages")
+      .delete().eq("id", row.id);
+    if (error) throw error;
+    document.querySelector(`[data-broadcast-message-id="${row.id}"]`)?.remove();
+    if (!messages.children.length) {
+      messages.append(safe("li", "empty-item", english() ? "No messages yet." : "لا توجد رسائل بعد."));
+    }
+    say(forEveryone ? "تم حذف الرسالة لدى الجميع." : "تم حذف الرسالة من عندك فقط.",
+      forEveryone ? "Message deleted for everyone." : "Message deleted for you only.");
   }
 
   async function loadHistory(list) {
@@ -109,6 +189,7 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     let sent = 0;
     let failed = 0;
     const failureReasons = [];
+    const deliveredMessageIds = [];
     try {
       const { data: userResult, error: userError } = await supabase.auth.getUser();
       const sender = userResult?.user;
@@ -127,6 +208,7 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
           }).select("id").single();
           if (result.error) throw result.error;
           sent++;
+          deliveredMessageIds.push({ message_id: result.data.id, recipient_id: member.recipient_id });
           void supabase.functions.invoke("send-push", { body: { message_id: result.data.id } })
             .then(({ error: pushError }) => { if (pushError) console.warn("Broadcast push:", pushError.message); })
             .catch(pushError => console.warn("Broadcast push request:", pushError));
@@ -141,6 +223,19 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
           sent_count: sent, failed_count: failed
         }).select("id,body,created_at,sent_count,failed_count").single();
         if (saved.error) throw saved.error;
+      if (deliveredMessageIds.length) {
+        const linked = await supabase.from("broadcast_message_deliveries").insert(
+          deliveredMessageIds.map(delivery => ({
+            broadcast_message_id: saved.data.id,
+            message_id: delivery.message_id,
+            recipient_id: delivery.recipient_id
+          }))
+        );
+        if (linked.error) {
+          console.error("Could not link broadcast deliveries for later deletion:", linked.error);
+          say("أُرسلت الرسالة، لكن تعذر تجهيز حذف النسخ لدى الجميع لهذه الرسالة.", "Message sent, but delete-for-everyone could not be prepared for this message.");
+        }
+      }
       if (activeList?.id === list.id) {
         messages.querySelector(".empty-item")?.remove();
         messages.append(renderMessage(saved.data));
