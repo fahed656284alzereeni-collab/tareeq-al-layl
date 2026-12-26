@@ -9084,6 +9084,16 @@ if (params.has("error") || params.has("error_code")) {
 
 const profileForm=document.querySelector("#settings-form");
 const profileBack=document.querySelector("#back-profile-settings");
+const photoSection=profileForm.querySelector(".profile-photo-editor");
+const aboutSection=profileForm.querySelector(".account-about-section");
+const photoEditor=document.createElement("section");photoEditor.className="settings-section";photoEditor.hidden=true;photoEditor.append(photoSection);
+const aboutEditor=document.createElement("form");aboutEditor.className="profile-settings-form";aboutEditor.hidden=true;aboutEditor.append(aboutSection);
+const aboutSave=document.createElement("button");aboutSave.type="submit";aboutSave.className="primary-button";aboutSave.textContent="حفظ النبذة";aboutEditor.append(aboutSave);
+profileForm.after(photoEditor,aboutEditor);
+const photoEntry=document.createElement("button"),aboutEntry=document.createElement("button");
+for(const [button,label] of [[photoEntry,"الصورة الشخصية"],[aboutEntry,"النبذة"]]){button.type="button";button.className="settings-menu-button";button.textContent=label;}
+profileForm.before(photoEntry,aboutEntry);
+aboutEditor.addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;aboutSave.disabled=true;try{const {error}=await supabase.from("profiles").update({about:settingsAboutInput.value.trim(),updated_at:new Date().toISOString()}).eq("id",currentUser.id);if(error)throw error;profileSavedSnapshot=getProfileFormSnapshot();await Promise.allSettled([loadPeople(),loadConversations()]);announce("تم حفظ النبذة.","success");}catch(error){announce("تعذر حفظ النبذة: "+(error.message||"حاول مرة أخرى."),"error");}finally{aboutSave.disabled=false;}});
 const nameLabel=profileForm.querySelector('label[for="settings-display-name"]');
 const nameField=document.createElement("div");nameField.className="profile-settings-form";nameLabel.before(nameField);nameField.append(nameLabel,displayNameInput);
 const nameSave=document.createElement("button");nameSave.type="button";nameSave.className="primary-button";nameSave.textContent="حفظ الاسم";nameField.append(nameSave);
@@ -9094,16 +9104,16 @@ for(const [button,label] of [[nameEntry,"الاسم"],[usernameEntry,"اسم ا�
 profileForm.before(nameEntry,usernameEntry,usernameForm);
 let profileEditor=null;
 function showProfileEditor(editor){
- profileEditor=editor;nameEntry.hidden=usernameEntry.hidden=!!editor;
+ profileEditor=editor;nameEntry.hidden=usernameEntry.hidden=photoEntry.hidden=aboutEntry.hidden=!!editor;\n photoEditor.hidden=editor!=="photo";aboutEditor.hidden=editor!=="about";\n photoSection.hidden=editor!=="photo";aboutSection.hidden=editor!=="about";
  usernameForm.hidden=editor!=="username";nameField.hidden=editor!=="name";
  for(const child of profileForm.children)if(child!==nameField)child.hidden=!!editor;
  profileForm.hidden=editor==="username";
  displayNameInput.required=editor==="name";
- if(editor==="name")displayNameInput.focus();else if(editor==="username"){usernameInput.disabled=true;usernameSave.disabled=true;void loadOwnUsername().then(()=>usernameInput.focus());}
+ if(editor==="photo")chooseProfilePhotoButton.focus();else if(editor==="about")settingsAboutInput.focus();else if(editor==="name")displayNameInput.focus();else if(editor==="username"){usernameInput.disabled=true;usernameSave.disabled=true;void loadOwnUsername().then(()=>usernameInput.focus());}
  else nameEntry.focus();
 }
 showProfileEditor(null);
-nameEntry.addEventListener("click",()=>showProfileEditor("name"));
+nameEntry.addEventListener("click",()=>showProfileEditor("name"));\nphotoEntry.addEventListener("click",()=>showProfileEditor("photo"));\naboutEntry.addEventListener("click",()=>showProfileEditor("about"));
 usernameEntry.addEventListener("click",()=>showProfileEditor("username"));
 nameSave.addEventListener("click",()=>{if(displayNameInput.reportValidity())settingsForm.requestSubmit();});
 profileBack.addEventListener("click",e=>{if(profileEditor){e.stopImmediatePropagation();profileSettingsView.hidden=false;settingsHome.hidden=true;showProfileEditor(null);}},true);
