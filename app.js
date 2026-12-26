@@ -6784,8 +6784,7 @@ conversationInfoExportButton.addEventListener("click", async () => {
       const sender = message.sender_id === currentUser.id ? "أنت" : (names.get(message.sender_id) || "مستخدم مرسال");
       lines.push(date + " — " + sender + ": " + body);
     }
-    const blob = new Blob(["\uFEFF" + lines.join("
-")], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
