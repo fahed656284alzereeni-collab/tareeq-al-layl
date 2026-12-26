@@ -25,6 +25,7 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
 
   let activeList = null;
   let returnButton = null;
+  let suspendedSettingsPanel = false;
   let sending = false;
 
   const english = () => document.documentElement.lang === "en";
@@ -169,7 +170,10 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     // the workspace (body.settings-open .workspace), so close that layer before
     // switching the workspace into the full-screen conversation.
     const settingsPanel = $("#settings-panel");
-    if (settingsPanel && !settingsPanel.hidden) settingsPanel.hidden = true;
+    if (settingsPanel && !settingsPanel.hidden) {
+      suspendedSettingsPanel = true;
+      settingsPanel.hidden = true;
+    }
     document.body.classList.remove("settings-open");
     panel.hidden = true;
     chatEmpty.hidden = true;
@@ -265,6 +269,22 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     if (listsView) listsView.hidden = false;
     if (returnButton?.isConnected) returnButton.focus();
     else closePanel?.focus();
+  }, true);
+
+  closePanel?.addEventListener("click", () => {
+    if (!suspendedSettingsPanel) return;
+    const settingsPanel = $("#settings-panel");
+    if (settingsPanel) settingsPanel.hidden = false;
+    document.body.classList.add("settings-open");
+    suspendedSettingsPanel = false;
+  }, true);
+
+  panel.addEventListener("keydown", event => {
+    if (event.key !== "Escape" || !suspendedSettingsPanel) return;
+    const settingsPanel = $("#settings-panel");
+    if (settingsPanel) settingsPanel.hidden = false;
+    document.body.classList.add("settings-open");
+    suspendedSettingsPanel = false;
   }, true);
 
   $("#conversation-list")?.addEventListener("click", () => { activeList = null; }, true);
