@@ -3726,11 +3726,12 @@ function ensureMersalCommunities() {
   return communitiesInitializationPromise;
 }
 createChannelFromNewChatButton?.addEventListener("click", () => {
-  void openChannelsTab().then(() => document.querySelector("#channel-create-button")?.click());
+  void openChannelsTab().then(() => { document.querySelector("#channels-panel")?.classList.add("from-new-chat"); document.querySelector("#channel-create-button")?.click(); });
 });
 createCommunityFromNewChatButton?.addEventListener("click", () => {
-  void openCommunitiesTab().then(() => document.querySelector("#community-create-button")?.click());
+  void openCommunitiesTab().then(() => { document.querySelector("#communities-panel")?.classList.add("from-new-chat"); document.querySelector("#community-create-button")?.click(); });
 });
+["#channel-create-cancel","#channels-close","#channel-create-save"].forEach(selector=>document.querySelector(selector)?.addEventListener("click",()=>document.querySelector("#channels-panel")?.classList.remove("from-new-chat")));["#community-create-cancel","#communities-close","#community-create-save"].forEach(selector=>document.querySelector(selector)?.addEventListener("click",()=>document.querySelector("#communities-panel")?.classList.remove("from-new-chat")));document.querySelector("#close-broadcast-panel")?.addEventListener("click",()=>document.querySelector("#broadcast-panel")?.classList.remove("from-new-chat"));
 settingsLanguageSelect.addEventListener("change", () => {
   applyMersalLanguage(settingsLanguageSelect.value);
   updateChatPartnerPresence();
@@ -4409,7 +4410,7 @@ function openBroadcastPanel(returnElement = newChatButton) {
   void loadBroadcastLists();
   closeBroadcastPanelButton.focus();
 }
-newBroadcastListButton.addEventListener("click", () => openBroadcastPanel(newChatButton));
+newBroadcastListButton.addEventListener("click", () => { document.querySelector("#broadcast-panel")?.classList.add("from-new-chat"); openBroadcastPanel(newChatButton); });
 $("#open-broadcast-settings")?.addEventListener("click", () => openBroadcastPanel($("#open-broadcast-settings")));
 closeBroadcastPanelButton.addEventListener("click", () => {
   const returnElement = broadcastReturnFocus?.isConnected ? broadcastReturnFocus : newChatButton;
@@ -4486,12 +4487,12 @@ saveBroadcastListButton.addEventListener("click", async () => {
     saveBroadcastListButton.disabled = false;
   }
 });
-function openNewChat(){newChatReturnFocus=newChatButton;newChatPanel.hidden=false;privateChatView.hidden=true;groupChatView.hidden=true;newPrivateChatButton.hidden=false;newGroupChatButton.hidden=false;newBroadcastListButton.hidden=false;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=false;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=false;closeNewChatButton.focus();}
-function closeNewChat(){newChatPanel.hidden=true;if(newChatReturnFocus?.isConnected)newChatReturnFocus.focus();}
+function openNewChat(){closeNewChatButton.textContent="إغلاق";newChatPanel.classList.remove("new-chat-subview");newChatReturnFocus=newChatButton;newChatPanel.hidden=false;privateChatView.hidden=true;groupChatView.hidden=true;newPrivateChatButton.hidden=false;newGroupChatButton.hidden=false;newBroadcastListButton.hidden=false;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=false;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=false;closeNewChatButton.focus();}
+function closeNewChat(){if(!privateChatView.hidden||!groupChatView.hidden){openNewChat();return;}newChatPanel.hidden=true;if(newChatReturnFocus?.isConnected)newChatReturnFocus.focus();}
 newChatButton.addEventListener("click",openNewChat);closeNewChatButton.addEventListener("click",closeNewChat);
 newChatPanel.addEventListener("keydown",e=>{if(e.key==="Escape")closeNewChat();});
-newPrivateChatButton.addEventListener("click",()=>{privateChatView.hidden=false;groupChatView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";renderPeople();peopleSearch.focus();});
-newGroupChatButton.addEventListener("click",()=>{selectedGroupMembers.clear();if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;privateChatView.hidden=true;groupChatView.hidden=false;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
+newPrivateChatButton.addEventListener("click",()=>{newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=false;groupChatView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";renderPeople();peopleSearch.focus();});
+newGroupChatButton.addEventListener("click",()=>{selectedGroupMembers.clear();if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=true;groupChatView.hidden=false;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
 peopleSearch.addEventListener("input",renderPeople);groupPeopleSearch.addEventListener("input",renderGroupPeople);
 newGroupPhotoChooseButton.addEventListener("click",()=>newGroupPhotoInput.click());
 newGroupPhotoInput.addEventListener("change",()=>{
