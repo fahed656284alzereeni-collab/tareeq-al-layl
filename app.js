@@ -8736,8 +8736,7 @@ async function uploadAttachments(fileList, options = {}) {
       });
       if (uploadError) throw uploadError;
       const attachment = { path: uploaded.path, name: file.name, type: file.type || "application/octet-stream", size: file.size, ...(options.voiceMessage ? { kind: "voice" } : {}) };
-      const body = (options.voiceMessage ? "رسالة صوتية" : "📎 " + file.name) + "
-MERSAL_ATTACHMENT:" + JSON.stringify(attachment);
+      const body = (options.voiceMessage ? "رسالة صوتية" : "📎 " + file.name) + "\nMERSAL_ATTACHMENT:" + JSON.stringify(attachment);
       if (currentUser?.id !== sender.id) {
         await supabase.storage.from("mersal-attachments").remove([uploaded.path]);
         throw new Error("تغيّر الحساب أثناء رفع الملف؛ لم يتم إرسال المرفق.");
