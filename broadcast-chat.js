@@ -118,7 +118,6 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
         if (activeList?.id !== list.id) return;
         try {
           const conversationId = await getOrCreateConversation(member.recipient_id, sender.id);
-          if (activeList?.id !== list.id) return;
           const result = await supabase.from("messages").insert({
             conversation_id: conversationId, sender_id: sender.id, body
           }).select("id").single();
@@ -133,24 +132,21 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
           console.warn("Broadcast recipient delivery failed:", deliveryError?.message || deliveryError);
         }
       }
-      if (activeList?.id !== list.id) return;
-      if (sent > 0) {
-        const saved = await supabase.from("broadcast_messages").insert({
+      const saved = await supabase.from("broadcast_messages").insert({
           broadcast_list_id: list.id, sender_id: sender.id, body,
           sent_count: sent, failed_count: failed
         }).select("id,body,created_at,sent_count,failed_count").single();
         if (saved.error) throw saved.error;
-        if (activeList?.id === list.id) {
-          messages.querySelector(".empty-item")?.remove();
-          messages.append(renderMessage(saved.data));
-          messages.scrollTop = messages.scrollHeight;
-        }
+      if (activeList?.id === list.id) {
+        messages.querySelector(".empty-item")?.remove();
+        messages.append(renderMessage(saved.data));
+        messages.scrollTop = messages.scrollHeight;
+        input.value = "";
+        say(
+          failed ? "تم إرسال الرسالة إلى " + sent + " من " + members.length + "، وتعذر الإرسال إلى " + failed + ". السبب: " + (failureReasons[0] || "غير معروف") : "تم إرسال الرسالة إلى جميع المستلمين وعددهم " + sent + ".",
+          failed ? "Message sent to " + sent + " of " + members.length + "; " + failed + " failed. Reason: " + (failureReasons[0] || "unknown") : "Message sent to all " + sent + " recipients."
+        );
       }
-      input.value = "";
-      say(
-        failed ? "تم إرسال الرسالة إلى " + sent + " من " + members.length + "، وتعذر الإرسال إلى " + failed + ". السبب: " + (failureReasons[0] || "غير معروف") : "تم إرسال الرسالة إلى جميع المستلمين وعددهم " + sent + ".",
-        failed ? "Message sent to " + sent + " of " + members.length + "; " + failed + " failed. Reason: " + (failureReasons[0] || "unknown") : "Message sent to all " + sent + " recipients."
-      );
     } finally {
       sending = false;
       sendButton.disabled = false;
