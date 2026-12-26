@@ -4015,7 +4015,16 @@ window.matchMedia?.("(prefers-color-scheme: light)").addEventListener?.("change"
   if ((localStorage.getItem("mersal-theme") || "system") === "system") applyTheme("system");
 });
 chooseProfilePhotoButton.addEventListener("click", () => profilePhotoInput.click());
-profilePhotoInput.addEventListener("change", async () => {
+let pendingProfilePhotoFile = null;
+let pendingProfilePhotoPreviewUrl = null;
+const saveProfilePhotoButton = document.createElement("button");
+saveProfilePhotoButton.id = "save-profile-photo";
+saveProfilePhotoButton.type = "button";
+saveProfilePhotoButton.className = "primary-button";
+saveProfilePhotoButton.textContent = "حفظ الصورة";
+saveProfilePhotoButton.disabled = true;
+removeProfilePhotoButton.after(saveProfilePhotoButton);
+profilePhotoInput.addEventListener("change", () => {
   const file = profilePhotoInput.files?.[0];
   profilePhotoInput.value = "";
   if (!file || !currentUser) return;
@@ -4028,9 +4037,20 @@ profilePhotoInput.addEventListener("change", async () => {
     announce("حجم الصورة يجب ألا يتجاوز 50 ميغابايت.", "error");
     return;
   }
+  if (pendingProfilePhotoPreviewUrl) URL.revokeObjectURL(pendingProfilePhotoPreviewUrl);
+  pendingProfilePhotoFile = file;
+  pendingProfilePhotoPreviewUrl = URL.createObjectURL(file);
+  setProfilePhotoPreview(pendingProfilePhotoPreviewUrl);
+  saveProfilePhotoButton.disabled = false;
+  announce("تم اختيار الصورة. اضغط حفظ الصورة لتطبيقها.");
+});
+saveProfilePhotoButton.addEventListener("click", async () => {
+  const file = pendingProfilePhotoFile;
+  if (!file || !currentUser) return;
   chooseProfilePhotoButton.disabled = true;
   removeProfilePhotoButton.disabled = true;
-  announce("جارٍ رفع الصورة الشخصية…");
+  saveProfilePhotoButton.disabled = true;
+  announce("جارٍ حفظ الصورة الشخصية…");
   let uploadedPath = null;
   let profileUpdated = false;
   try {
@@ -4051,15 +4071,20 @@ profilePhotoInput.addEventListener("change", async () => {
     currentProfilePhotoPath = uploadedPath;
     currentProfilePhotoExternal = false;
     setProfilePhotoPreview(signed.signedUrl);
+    pendingProfilePhotoFile = null;
+    if (pendingProfilePhotoPreviewUrl) URL.revokeObjectURL(pendingProfilePhotoPreviewUrl);
+    pendingProfilePhotoPreviewUrl = null;
+    saveProfilePhotoButton.disabled = true;
     if (previousPath && previousPath !== uploadedPath) {
       const { error: removeError } = await supabase.storage.from("mersal-profile-photos").remove([previousPath]);
       if (removeError) console.warn("تعذر حذف الصورة السابقة:", removeError.message);
     }
     await Promise.all([loadPeople(), loadConversations()]);
-    announce("تم تحديث الصورة الشخصية.");
+    announce("تم حفظ الصورة الشخصية.");
   } catch (error) {
     if (uploadedPath && !profileUpdated) await supabase.storage.from("mersal-profile-photos").remove([uploadedPath]).catch(() => {});
-    announce("تعذر رفع الصورة الشخصية: " + (error.message || "حاول مرة أخرى."), "error");
+    saveProfilePhotoButton.disabled = !pendingProfilePhotoFile;
+    announce("تعذر حفظ الصورة الشخصية: " + (error.message || "حاول مرة أخرى."), "error");
   } finally {
     chooseProfilePhotoButton.disabled = false;
     removeProfilePhotoButton.disabled = false;
