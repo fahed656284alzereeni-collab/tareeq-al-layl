@@ -3646,7 +3646,8 @@ async function loadOwnProfile() {
   displayNameInput.value=profile?.display_name||currentUser.email?.split("@")[0]||"";
   settingsAboutInput.value=profile?.about||"";
   updateSettingsAboutCount();
-  profileSavedName = displayNameInput.value.trim();\n  profileSavedAbout = settingsAboutInput.value.trim();
+  profileSavedName = displayNameInput.value.trim();
+  profileSavedAbout = settingsAboutInput.value.trim();
   updateProfileSaveButton();
   currentProfilePhotoPath = profile?.avatar_url && !/^https?:\/\//i.test(profile.avatar_url) ? profile.avatar_url : null;
   currentProfilePhotoExternal = Boolean(profile?.avatar_url && !currentProfilePhotoPath);
@@ -9090,7 +9091,7 @@ profileForm.before(photoEntry,aboutEntry);
 aboutEditor.addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;profileAboutSaveInProgress=true;updateProfileSaveButton();try{const owner=currentUser.id;const about=settingsAboutInput.value.trim();if(about.length>200){announce("النبذة يجب ألا تتجاوز 200 حرفًا.","error");return;}const {error}=await supabase.from("profiles").update({about,updated_at:new Date().toISOString()}).eq("id",owner);if(error)throw error;if(owner!==currentUser?.id)return;profileSavedAbout=about;await Promise.allSettled([loadPeople(),loadConversations()]);announce("تم حفظ النبذة.","success");}catch(error){announce("تعذر حفظ النبذة: "+(error.message||"حاول مرة أخرى."),"error");}finally{profileAboutSaveInProgress=false;updateProfileSaveButton();}});
 const nameLabel=profileForm.querySelector('label[for="settings-display-name"]');
 const nameField=document.createElement("div");nameField.className="profile-settings-form";nameLabel.before(nameField);nameField.append(nameLabel,displayNameInput);
-const nameSave=document.createElement("button");nameSave.id="save-profile-name";nameSave.type="submit";nameSave.className="primary-button";nameSave.textContent="حفظ الاسم";nameField.append(nameSave);
+const nameSave=document.createElement("button");nameSave.id="save-profile-name";nameSave.type="button";nameSave.className="primary-button";nameSave.textContent="حفظ الاسم";nameField.append(nameSave);
 const usernameForm=document.createElement("form");usernameForm.className="profile-settings-form";
 usernameForm.innerHTML='<label for="mersal-username">اسم المستخدم</label><input id="mersal-username" name="username" type="text" maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="mersal-username-help"><p id="mersal-username-help" class="settings-help">من 3 إلى 30 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية. اتركه فارغًا لإزالته.</p><button type="submit" class="primary-button">حفظ اسم المستخدم</button>';
 const nameEntry=document.createElement("button"),usernameEntry=document.createElement("button");
