@@ -346,12 +346,17 @@ button:disabled { opacity: .48; cursor: not-allowed; }
 .broadcast-card label { display:grid; gap:6px; color:var(--mx-text); font-weight:650; }
 .broadcast-card input[type="text"],.broadcast-card input[type="search"] { width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--mx-line); border-radius:12px; background:var(--mx-panel-soft); color:var(--mx-text); font:inherit; }
 .broadcast-lists,.broadcast-people-list { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
-.broadcast-list-item { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; padding:8px; border:1px solid var(--mx-line); border-radius:12px; background:var(--mx-panel-soft); }
+.broadcast-list-item { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; align-items:center; padding:8px; border:1px solid var(--mx-line); border-radius:12px; background:var(--mx-panel-soft); }
+.broadcast-list-item > button { min-width:44px; min-height:44px; }
+.broadcast-list-item .broadcast-list-send { width:100%; }
+#broadcast-create-view { display:grid; gap:12px; }
+#broadcast-create-view[hidden] { display:none; }
+#broadcast-selected-count { margin:0; color:var(--mx-muted); }
 .broadcast-list-send { min-height:46px; padding:8px 12px; border:0; border-radius:10px; background:transparent; color:var(--mx-text); text-align:start; overflow-wrap:anywhere; }
 .broadcast-person-choice { display:flex !important; align-items:center; gap:10px !important; min-height:48px; padding:7px 10px; border:1px solid var(--mx-line); border-radius:12px; background:var(--mx-panel-soft); }
 .broadcast-person-choice input { width:20px; height:20px; accent-color:var(--mx-brand); }
 .broadcast-card button:focus-visible,.broadcast-card input:focus-visible { outline:3px solid var(--mx-brand); outline-offset:3px; }
-@media(max-width:520px) { .broadcast-card { width:100%; max-height:95dvh; padding:14px; } .broadcast-list-item { grid-template-columns:1fr; } }
+@media(max-width:520px) { .broadcast-card { width:100%; max-height:95dvh; padding:14px; } .broadcast-list-item { grid-template-columns:1fr 1fr; } .broadcast-list-item .broadcast-list-send { grid-column:1 / -1; } }
 
 .status-reply-delete { justify-self:start; min-height:34px; padding:5px 10px; font-size:.82rem; }
 
