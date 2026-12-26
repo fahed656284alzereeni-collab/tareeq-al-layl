@@ -65,7 +65,7 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     const { data, error } = await supabase.from("broadcast_messages")
       .select("id,body,created_at,sent_count,failed_count")
       .eq("broadcast_list_id", list.id)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(200);
     if (activeList?.id !== list.id) return;
     messages.replaceChildren();
@@ -75,7 +75,7 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
       return;
     }
     if (!data?.length) messages.append(safe("li", "empty-item", english() ? "This is the beginning of the conversation. Send the first message." : "هذه بداية المحادثة. أرسل أول رسالة."));
-    for (const row of data || []) messages.append(renderMessage(row));
+    for (const row of [...(data || [])].reverse()) messages.append(renderMessage(row));
     messages.scrollTop = messages.scrollHeight;
   }
 
@@ -96,25 +96,28 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
   }
 
   async function sendToList(body) {
-    if (!activeList || sending) return;
-    const { data: userResult, error: userError } = await supabase.auth.getUser();
-    const sender = userResult?.user;
-    if (userError || !sender) throw userError || new Error("انتهت جلسة تسجيل الدخول.");
-    const { data: members, error } = await supabase.from("broadcast_list_members")
-      .select("recipient_id").eq("broadcast_list_id", activeList.id);
-    if (error) throw error;
-    if (!members?.length) throw new Error("قائمة الرسائل الجماعية لا تحتوي على مستلمين.");
-
+    const list = activeList;
+    if (!list || sending) return;
+    // Lock immediately so rapid taps cannot create duplicate deliveries.
     sending = true;
     sendButton.disabled = true;
     let sent = 0;
     let failed = 0;
     const failureReasons = [];
     try {
+      const { data: userResult, error: userError } = await supabase.auth.getUser();
+      const sender = userResult?.user;
+      if (userError || !sender) throw userError || new Error("انتهت جلسة تسجيل الدخول.");
+      const { data: members, error } = await supabase.from("broadcast_list_members")
+        .select("recipient_id").eq("broadcast_list_id", list.id);
+      if (error) throw error;
+      if (!members?.length) throw new Error("قائمة الرسائل الجماعية لا تحتوي على مستلمين.");
+
       for (const member of members) {
-        if (activeList === null) return;
+        if (activeList?.id !== list.id) return;
         try {
           const conversationId = await getOrCreateConversation(member.recipient_id, sender.id);
+          if (activeList?.id !== list.id) return;
           const result = await supabase.from("messages").insert({
             conversation_id: conversationId, sender_id: sender.id, body
           }).select("id").single();
@@ -129,13 +132,14 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
           console.warn("Broadcast recipient delivery failed:", deliveryError?.message || deliveryError);
         }
       }
+      if (activeList?.id !== list.id) return;
       if (sent > 0) {
         const saved = await supabase.from("broadcast_messages").insert({
-          broadcast_list_id: activeList.id, sender_id: sender.id, body,
+          broadcast_list_id: list.id, sender_id: sender.id, body,
           sent_count: sent, failed_count: failed
         }).select("id,body,created_at,sent_count,failed_count").single();
         if (saved.error) throw saved.error;
-        if (activeList) {
+        if (activeList?.id === list.id) {
           messages.querySelector(".empty-item")?.remove();
           messages.append(renderMessage(saved.data));
           messages.scrollTop = messages.scrollHeight;
@@ -149,7 +153,7 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     } finally {
       sending = false;
       sendButton.disabled = false;
-      input.focus();
+      if (activeList?.id === list.id && !input.disabled) input.focus();
     }
   }
 
