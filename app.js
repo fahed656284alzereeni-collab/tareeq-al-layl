@@ -5300,8 +5300,7 @@ function reportChatOpenFailure(error, conversation) {
     "error: " + (error?.message || String(error || (english ? "Chat view is not visible" : "واجهة المحادثة غير ظاهرة")))
   ];
   const details = panel.querySelector("#chat-open-diagnostic-details");
-  if (details) details.textContent = lines.join("
-");
+  if (details) details.textContent = lines.join("\n");
   panel.hidden = false;
   panel.querySelector("button")?.focus();
 }
