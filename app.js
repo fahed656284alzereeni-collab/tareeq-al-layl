@@ -4367,72 +4367,6 @@ async function loadBroadcastLists() {
     broadcastLists.append(item);
   }
 }
-async function getOrCreateBroadcastConversation(recipientId, ownerId) {
-  const [one, two] = [ownerId, recipientId].sort();
-  const existing = await supabase.from("conversations").select("id")
-    .eq("user_one", one).eq("user_two", two).maybeSingle();
-  if (existing.error) throw existing.error;
-  if (existing.data) return existing.data.id;
-  const created = await supabase.from("conversations").insert({ user_one: one, user_two: two })
-    .select("id").single();
-  if (!created.error) return created.data.id;
-  if (created.error.code !== "23505") throw created.error;
-  const retry = await supabase.from("conversations").select("id")
-    .eq("user_one", one).eq("user_two", two).single();
-  if (retry.error) throw retry.error;
-  return retry.data.id;
-}
-async function sendBroadcastList(list) {
-  const english = document.documentElement.lang === "en";
-  const senderId = currentUser?.id;
-  if (!senderId || broadcastPanel.hidden) return;
-  const { data: members, error } = await supabase.from("broadcast_list_members")
-    .select("recipient_id").eq("broadcast_list_id", list.id);
-  if (currentUser?.id !== senderId || broadcastPanel.hidden) return;
-  if (error) {
-    announce((english ? "Could not load recipients: " : "تعذر تحميل المستلمين: ") + error.message, "error");
-    return;
-  }
-  if (!members?.length) {
-    announce(english ? "This broadcast list has no recipients." : "قائمة الرسائل الجماعية لا تحتوي على مستلمين.", "error");
-    return;
-  }
-  const body = window.prompt(english ? "Write the message to send to this list" : "اكتب الرسالة التي تريد إرسالها إلى القائمة");
-  if (body === null) return;
-  const messageBody = body.trim();
-  if (!messageBody || messageBody.length > 5000) {
-    announce(english ? "Enter a message between 1 and 5000 characters." : "اكتب رسالة من حرف واحد إلى 5000 حرف.", "error");
-    return;
-  }
-  let sent = 0;
-  const failed = [];
-  for (const member of members) {
-    if (currentUser?.id !== senderId) return;
-    try {
-      const conversationId = await getOrCreateBroadcastConversation(member.recipient_id, senderId);
-      if (currentUser?.id !== senderId) return;
-      const result = await supabase.from("messages").insert({
-        conversation_id: conversationId, sender_id: senderId, body: messageBody
-      }).select("id").single();
-      if (result.error) throw result.error;
-      sent++;
-      void supabase.functions.invoke("send-push", { body: { message_id: result.data.id } })
-        .then(({ error: pushError }) => {
-          if (pushError) console.warn("Broadcast push failed:", pushError.message);
-        })
-        .catch(pushError => console.warn("Broadcast push request failed:", pushError));
-    } catch (sendError) {
-      failed.push(sendError.message || member.recipient_id);
-    }
-  }
-  if (currentUser?.id !== senderId) return;
-  void loadConversations().catch(error => console.warn("Broadcast conversation refresh failed:", error));
-  if (failed.length) {
-    announce((english ? "Message sent to " : "تم إرسال الرسالة إلى ") + sent + (english ? " recipients. Could not send to some recipients: " : " مستلمين. تعذر الإرسال إلى بعض المستلمين: ") + failed.length, "error");
-  } else {
-    announce((english ? "Message sent to " : "تم إرسال الرسالة إلى ") + sent + (english ? " recipients." : " مستلمين."), "success");
-  }
-}
 let broadcastReturnFocus = null;
 function openBroadcastPanel(returnElement = newChatButton) {
   if (!newChatPanel.hidden) closeNewChat();
@@ -4477,6 +4411,8 @@ createBroadcastListButton.addEventListener("click", async () => {
 });
 broadcastPeopleSearch.addEventListener("input", renderBroadcastPeople);
 cancelBroadcastCreateButton.addEventListener("click", () => {
+  editingBroadcastListId = null;
+  saveBroadcastListButton.textContent = document.documentElement.lang === "en" ? "Save broadcast list" : "حفظ قائمة الرسائل الجماعية";
   broadcastCreateView.hidden = true;
   broadcastListsView.hidden = false;
   createBroadcastListButton.focus();
