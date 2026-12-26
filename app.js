@@ -1469,6 +1469,7 @@ const broadcastListNameInput=$("#broadcast-list-name"),broadcastPeopleSearch=$("
 const broadcastPeopleList=$("#broadcast-people-list"),broadcastSelectedCount=$("#broadcast-selected-count");
 const saveBroadcastListButton=$("#save-broadcast-list"),cancelBroadcastCreateButton=$("#cancel-broadcast-create");
 let selectedBroadcastRecipients=new Set();
+let editingBroadcastListId = null;
 let broadcastListLoadSequence = 0;
 
 let selectedGroupMembers=new Set(),newChatReturnFocus=null;
@@ -1548,6 +1549,8 @@ function resetBroadcastPanel() {
   broadcastLists.replaceChildren();
   broadcastPeopleList.replaceChildren();
   selectedBroadcastRecipients.clear();
+  editingBroadcastListId = null;
+  saveBroadcastListButton.textContent = document.documentElement.lang === "en" ? "Save broadcast list" : "حفظ قائمة الرسائل الجماعية";
   broadcastListNameInput.value = "";
   broadcastPeopleSearch.value = "";
   broadcastListsView.hidden = false;
@@ -4314,6 +4317,34 @@ async function loadBroadcastLists() {
     send.dataset.broadcastListName = list.name;
     send.dataset.broadcastMemberCount = String(counts.get(list.id) || 0);
     // Broadcast list opening is handled by broadcast-chat.js; keep this button out of the legacy prompt-based sender.
+    const edit = safeText("button", "quiet-button", english ? "Edit" : "تعديل القائمة");
+    edit.type = "button";
+    edit.setAttribute("aria-label", (english ? "Edit broadcast list " : "تعديل قائمة الرسائل الجماعية ") + list.name);
+    edit.addEventListener("click", async () => {
+      if (currentUser?.id !== userId || broadcastPanel.hidden) return;
+      edit.disabled = true;
+      try {
+        const memberResult = await supabase.from("broadcast_list_members").select("recipient_id").eq("broadcast_list_id", list.id);
+        if (currentUser?.id !== userId || broadcastPanel.hidden) return;
+        if (memberResult.error) throw memberResult.error;
+        editingBroadcastListId = list.id;
+        broadcastListNameInput.value = list.name;
+        broadcastPeopleSearch.value = "";
+        selectedBroadcastRecipients = new Set((memberResult.data || []).map(row => row.recipient_id));
+        if (!people.length) await loadPeople();
+        if (currentUser?.id !== userId || broadcastPanel.hidden) return;
+        renderBroadcastPeople();
+        updateBroadcastSelectedCount();
+        saveBroadcastListButton.textContent = english ? "Save changes" : "حفظ التعديلات";
+        broadcastListsView.hidden = true;
+        broadcastCreateView.hidden = false;
+        broadcastListNameInput.focus();
+      } catch (error) {
+        announce((english ? "Could not open list editing: " : "تعذر فتح تعديل القائمة: ") + (error.message || ""), "error");
+      } finally {
+        edit.disabled = false;
+      }
+    });
     const remove = safeText("button", "quiet-button", english ? "Delete list" : "حذف قائمة الرسائل الجماعية");
     remove.type = "button";
     remove.setAttribute("aria-label", (english ? "Delete broadcast list " : "حذف قائمة الرسائل الجماعية ") + list.name);
@@ -4329,10 +4360,10 @@ async function loadBroadcastLists() {
         return;
       }
       item.remove();
-      if (!broadcastLists.children.length) broadcastLists.append(safeText("li", "empty-item", english ? "No broadcast lists yet." : "لا توجد قوائم بث بعد."));
+      if (!broadcastLists.children.length) broadcastLists.append(safeText("li", "empty-item", english ? "No broadcast lists yet." : "لا توجد قوائم رسائل جماعية بعد."));
       announce(english ? "Broadcast list deleted." : "تم حذف قائمة الرسائل الجماعية.");
     });
-    item.append(send, remove);
+    item.append(send, edit, remove);
     broadcastLists.append(item);
   }
 }
@@ -4432,6 +4463,8 @@ createBroadcastListButton.addEventListener("click", async () => {
   const ownerId = currentUser?.id;
   if (!ownerId || broadcastPanel.hidden) return;
   selectedBroadcastRecipients.clear();
+  editingBroadcastListId = null;
+  saveBroadcastListButton.textContent = document.documentElement.lang === "en" ? "Save broadcast list" : "حفظ قائمة الرسائل الجماعية";
   broadcastListNameInput.value = "";
   broadcastPeopleSearch.value = "";
   if (!people.length) await loadPeople();
@@ -4454,6 +4487,7 @@ saveBroadcastListButton.addEventListener("click", async () => {
   const english = document.documentElement.lang === "en";
   const name = broadcastListNameInput.value.trim();
   const recipients = [...selectedBroadcastRecipients];
+  const editingId = editingBroadcastListId;
   if (!name) {
     announce(english ? "Enter a name for the broadcast list." : "اكتب اسمًا لقائمة الرسائل الجماعية.", "error");
     broadcastListNameInput.focus();
@@ -4465,19 +4499,44 @@ saveBroadcastListButton.addEventListener("click", async () => {
   }
   saveBroadcastListButton.disabled = true;
   try {
-    const created = await supabase.from("broadcast_lists").insert({ owner_id: ownerId, name })
-      .select("id").single();
-    if (created.error) throw created.error;
-    if (currentUser?.id !== ownerId || broadcastPanel.hidden) return;
-    const members = await supabase.from("broadcast_list_members").insert(
-      recipients.map(recipient_id => ({ broadcast_list_id: created.data.id, recipient_id }))
-    );
-    if (members.error) {
-      await supabase.from("broadcast_lists").delete().eq("id", created.data.id).eq("owner_id", ownerId);
-      throw members.error;
+    if (editingId) {
+      const current = await supabase.from("broadcast_list_members").select("recipient_id").eq("broadcast_list_id", editingId);
+      if (current.error) throw current.error;
+      if (currentUser?.id !== ownerId || broadcastPanel.hidden) return;
+      const previous = new Set((current.data || []).map(row => row.recipient_id));
+      const next = new Set(recipients);
+      const additions = recipients.filter(id => !previous.has(id));
+      const removals = [...previous].filter(id => !next.has(id));
+      if (additions.length) {
+        const added = await supabase.from("broadcast_list_members").insert(
+          additions.map(recipient_id => ({ broadcast_list_id: editingId, recipient_id }))
+        );
+        if (added.error) throw added.error;
+      }
+      if (currentUser?.id !== ownerId || broadcastPanel.hidden) return;
+      if (removals.length) {
+        const removed = await supabase.from("broadcast_list_members").delete().eq("broadcast_list_id", editingId).in("recipient_id", removals);
+        if (removed.error) throw removed.error;
+      }
+      const renamed = await supabase.from("broadcast_lists").update({ name }).eq("id", editingId).eq("owner_id", ownerId);
+      if (renamed.error) throw renamed.error;
+      announce(english ? "Broadcast list updated." : "تم تحديث قائمة الرسائل الجماعية.", "success");
+    } else {
+      const created = await supabase.from("broadcast_lists").insert({ owner_id: ownerId, name }).select("id").single();
+      if (created.error) throw created.error;
+      if (currentUser?.id !== ownerId || broadcastPanel.hidden) return;
+      const members = await supabase.from("broadcast_list_members").insert(
+        recipients.map(recipient_id => ({ broadcast_list_id: created.data.id, recipient_id }))
+      );
+      if (members.error) {
+        await supabase.from("broadcast_lists").delete().eq("id", created.data.id).eq("owner_id", ownerId);
+        throw members.error;
+      }
+      announce(english ? "Broadcast list saved." : "تم حفظ قائمة الرسائل الجماعية.", "success");
     }
     if (currentUser?.id !== ownerId || broadcastPanel.hidden) return;
-    announce(english ? "Broadcast list saved." : "تم حفظ قائمة الرسائل الجماعية.", "success");
+    editingBroadcastListId = null;
+    saveBroadcastListButton.textContent = english ? "Save broadcast list" : "حفظ قائمة الرسائل الجماعية";
     broadcastCreateView.hidden = true;
     broadcastListsView.hidden = false;
     await loadBroadcastLists();
