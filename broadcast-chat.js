@@ -74,12 +74,9 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     overlay.id = "broadcast-delete-dialog";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
-    overlay.setAttribute("aria-labelledby", "broadcast-delete-title");
+    overlay.setAttribute("aria-label", english() ? "Delete message options" : "خيارات حذف الرسالة");
     const dialog = safe("div", "broadcast-delete-dialog", "");
     dialog.style.cssText = "width:min(100%,420px);display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:18px;background:var(--panel-bg,#fff);color:var(--text-color,#111);box-shadow:0 12px 48px rgba(0,0,0,.25);";
-    const heading = safe("h2", "", english() ? "Delete message" : "حذف الرسالة");
-    heading.id = "broadcast-delete-title";
-    dialog.append(heading);
     dialog.append(safe("p", "", english() ? "Choose where you want to delete this message." : "اختر أين تريد حذف هذه الرسالة."));
     const close = () => overlay.remove();
     const button = (label, action, danger = false) => {
@@ -134,11 +131,17 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
           : "هذه رسالة قديمة لا تملك روابط للنسخ المرسلة، لذلك لا يمكن تحديدها بأمان في محادثات المستلمين.");
       }
       const ids = deliveries.map(entry => entry.message_id);
-      const { error: updateError } = await supabase.from("messages")
+      const { data: updatedRows, error: updateError } = await supabase.from("messages")
         .update({ is_deleted: true })
         .in("id", ids)
-        .eq("sender_id", user.id);
+        .eq("sender_id", user.id)
+        .select("id");
       if (updateError) throw updateError;
+      if (!updatedRows || updatedRows.length !== ids.length) {
+        throw new Error(english()
+          ? "Only " + (updatedRows?.length || 0) + " of " + ids.length + " delivered copies could be marked deleted. The broadcast record was kept."
+          : "تم تحديث " + (updatedRows?.length || 0) + " من أصل " + ids.length + " نسخة مرسلة فقط. أبقينا سجل البث ولم نحذفه."); 
+      }
     }
     const { error } = await supabase.from("broadcast_messages")
       .delete().eq("id", row.id);
