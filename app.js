@@ -5300,7 +5300,8 @@ function reportChatOpenFailure(error, conversation) {
     "error: " + (error?.message || String(error || (english ? "Chat view is not visible" : "واجهة المحادثة غير ظاهرة")))
   ];
   const details = panel.querySelector("#chat-open-diagnostic-details");
-  if (details) details.textContent = lines.join("\n");
+  if (details) details.textContent = lines.join("
+");
   panel.hidden = false;
   panel.querySelector("button")?.focus();
 }
@@ -5700,7 +5701,9 @@ function openGroupInviteShareOptions(){
       let sent=0;const failures=[];
       for(const destination of targets){
         try{
-          const prefix=english?"Group invitation link:\n":"رابط دعوة المجموعة:\n";
+          const prefix=english?"Group invitation link:
+":"رابط دعوة المجموعة:
+";
           const {data,error}=await supabase.from("messages").insert({conversation_id:destination.id,sender_id:currentUser.id,body:prefix+inviteUrl}).select("id").single();
           if(error)throw error;
           if(data?.id){
@@ -6784,7 +6787,8 @@ conversationInfoExportButton.addEventListener("click", async () => {
       const sender = message.sender_id === currentUser.id ? "أنت" : (names.get(message.sender_id) || "مستخدم مرسال");
       lines.push(date + " — " + sender + ": " + body);
     }
-    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob(["\uFEFF" + lines.join("
+")], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -7379,11 +7383,16 @@ async function deleteMessageForEveryone(message, item, menu, toggle) {
 }
 
 function normalizeMessageLineBreaks(value) {
-  return String(value ?? "").replace(/\\n/g, "\n").replace(/\r\n?/g, "\n");
+  return String(value ?? "").replace(/\
+/g, "
+").replace(/\r
+?/g, "
+");
 }
 function parsePollMessageBody(body) {
   const raw = normalizeMessageLineBreaks(body);
-  const match = raw.match(/(?:^|\n)MERSAL_POLL:([0-9a-f-]{36})\s*$/i);
+  const match = raw.match(/(?:^|
+)MERSAL_POLL:([0-9a-f-]{36})\s*$/i);
   if (!match) return null;
   return { pollId: match[1], preview: raw.slice(0, match.index).trim() };
 }
@@ -7783,7 +7792,9 @@ function openForwardMessageDialog(message, menu, toggle) {
     button.addEventListener("click", async () => {
       button.disabled = true;
       try {
-        const prefix = english ? "Forwarded message:\n" : "رسالة مُعاد توجيهها:\n";
+        const prefix = english ? "Forwarded message:
+" : "رسالة مُعاد توجيهها:
+";
         const { data, error } = await supabase.from("messages").insert({
           conversation_id: conversation.id,
           sender_id: currentUser.id,
@@ -8219,7 +8230,9 @@ function localDateTimeValue(date) {
 }
 function currentMessageBody() {
   const typedBody = messageInput.value.trim();
-  return typedBody ? (replyingToMessage ? "ردًا على: " + replyingToMessage.body + "\n\n" + typedBody : typedBody) : "";
+  return typedBody ? (replyingToMessage ? "ردًا على: " + replyingToMessage.body + "
+
+" + typedBody : typedBody) : "";
 }
 function openMessageSchedulePanel() {
   if (!activeConversation || !currentUser) return;
@@ -8662,7 +8675,8 @@ pollComposerForm.addEventListener("submit", async event => {
       options
     }).select("id").single();
     if (pollError) throw pollError;
-    const body = "📊 " + question + "\nMERSAL_POLL:" + poll.id;
+    const body = "📊 " + question + "
+MERSAL_POLL:" + poll.id;
     const { data: message, error: messageError } = await supabase.from("messages").insert({
       conversation_id: conversation.id,
       sender_id: user.id,
@@ -8736,7 +8750,8 @@ async function uploadAttachments(fileList, options = {}) {
       });
       if (uploadError) throw uploadError;
       const attachment = { path: uploaded.path, name: file.name, type: file.type || "application/octet-stream", size: file.size, ...(options.voiceMessage ? { kind: "voice" } : {}) };
-      const body = (options.voiceMessage ? "رسالة صوتية" : "📎 " + file.name) + "\nMERSAL_ATTACHMENT:" + JSON.stringify(attachment);
+      const body = (options.voiceMessage ? "رسالة صوتية" : "📎 " + file.name) + "
+MERSAL_ATTACHMENT:" + JSON.stringify(attachment);
       if (currentUser?.id !== sender.id) {
         await supabase.storage.from("mersal-attachments").remove([uploaded.path]);
         throw new Error("تغيّر الحساب أثناء رفع الملف؛ لم يتم إرسال المرفق.");
@@ -8800,7 +8815,9 @@ messageForm.addEventListener("submit", async (event) => {
   if (isPrivateConversationBlocked()) { announce("لا يمكنك إرسال رسائل في هذه المحادثة بسبب الحظر.", "error"); return; }
   const isStickerMessage = typedBody.startsWith("MERSAL_STICKER:");
   const replySnapshot = replyingToMessage;
-  const body = replySnapshot && !isStickerMessage ? "ردًا على: " + replySnapshot.body + "\n\n" + typedBody : typedBody;
+  const body = replySnapshot && !isStickerMessage ? "ردًا على: " + replySnapshot.body + "
+
+" + typedBody : typedBody;
   sendButton.disabled = true;
   try {
     const { data, error } = await supabase.from("messages").insert({
@@ -9104,7 +9121,9 @@ for(const [button,label] of [[nameEntry,"الاسم"],[usernameEntry,"اسم ا�
 profileForm.before(nameEntry,usernameEntry,usernameForm);
 let profileEditor=null;
 function showProfileEditor(editor){
- profileEditor=editor;nameEntry.hidden=usernameEntry.hidden=photoEntry.hidden=aboutEntry.hidden=!!editor;\n photoEditor.hidden=editor!=="photo";aboutEditor.hidden=editor!=="about";\n photoSection.hidden=editor!=="photo";aboutSection.hidden=editor!=="about";
+ profileEditor=editor;nameEntry.hidden=usernameEntry.hidden=photoEntry.hidden=aboutEntry.hidden=!!editor;
+ photoEditor.hidden=editor!=="photo";aboutEditor.hidden=editor!=="about";
+ photoSection.hidden=editor!=="photo";aboutSection.hidden=editor!=="about";
  usernameForm.hidden=editor!=="username";nameField.hidden=editor!=="name";
  for(const child of profileForm.children)if(child!==nameField)child.hidden=!!editor;
  profileForm.hidden=editor==="username";
@@ -9113,7 +9132,9 @@ function showProfileEditor(editor){
  else nameEntry.focus();
 }
 showProfileEditor(null);
-nameEntry.addEventListener("click",()=>showProfileEditor("name"));\nphotoEntry.addEventListener("click",()=>showProfileEditor("photo"));\naboutEntry.addEventListener("click",()=>showProfileEditor("about"));
+nameEntry.addEventListener("click",()=>showProfileEditor("name"));
+photoEntry.addEventListener("click",()=>showProfileEditor("photo"));
+aboutEntry.addEventListener("click",()=>showProfileEditor("about"));
 usernameEntry.addEventListener("click",()=>showProfileEditor("username"));
 nameSave.addEventListener("click",()=>{if(displayNameInput.reportValidity())settingsForm.requestSubmit();});
 profileBack.addEventListener("click",e=>{if(profileEditor){e.stopImmediatePropagation();profileSettingsView.hidden=false;settingsHome.hidden=true;showProfileEditor(null);}},true);
