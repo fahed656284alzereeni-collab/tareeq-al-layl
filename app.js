@@ -9082,9 +9082,32 @@ if (params.has("error") || params.has("error_code")) {
   announce("فشل تسجيل الدخول: " + (params.get("error_description") || params.get("error_code") || params.get("error") || "رفض Google الطلب"), "error");
 }
 
+const profileForm=document.querySelector("#settings-form");
+const profileBack=document.querySelector("#back-profile-settings");
+const nameLabel=profileForm.querySelector('label[for="settings-display-name"]');
+const nameField=document.createElement("div");nameField.className="profile-settings-form";nameLabel.before(nameField);nameField.append(nameLabel,displayNameInput);
+const nameSave=document.createElement("button");nameSave.type="button";nameSave.className="primary-button";nameSave.textContent="حفظ الاسم";nameField.append(nameSave);
 const usernameForm=document.createElement("form");usernameForm.className="profile-settings-form";
-usernameForm.innerHTML='<label for="mersal-username">اسم المستخدم</label><input id="mersal-username" name="username" type="text" minlength="3" maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="mersal-username-help"><p id="mersal-username-help" class="settings-help">من 3 إلى 30 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية. اتركه فارغًا لإزالته.</p><button type="submit" class="primary-button">حفظ اسم المستخدم</button>';
-document.querySelector("#settings-email").closest("section")?.after(usernameForm);
+usernameForm.innerHTML='<label for="mersal-username">اسم المستخدم</label><input id="mersal-username" name="username" type="text" maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="mersal-username-help"><p id="mersal-username-help" class="settings-help">من 3 إلى 30 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية. اتركه فارغًا لإزالته.</p><button type="submit" class="primary-button">حفظ اسم المستخدم</button>';
+const nameEntry=document.createElement("button"),usernameEntry=document.createElement("button");
+for(const [button,label] of [[nameEntry,"الاسم"],[usernameEntry,"اسم المستخدم"]]){button.type="button";button.className="settings-menu-button";button.textContent=label;}
+profileForm.before(nameEntry,usernameEntry,usernameForm);
+let profileEditor=null;
+function showProfileEditor(editor){
+ profileEditor=editor;nameEntry.hidden=usernameEntry.hidden=!!editor;
+ usernameForm.hidden=editor!=="username";nameField.hidden=editor!=="name";
+ for(const child of profileForm.children)if(child!==nameField)child.hidden=!!editor;
+ profileForm.hidden=editor==="username";
+ displayNameInput.required=editor!=="username";
+ if(editor==="name")displayNameInput.focus();else if(editor==="username"){usernameInput.disabled=true;usernameSave.disabled=true;void loadOwnUsername().then(()=>usernameInput.focus());}
+ else nameEntry.focus();
+}
+showProfileEditor(null);
+nameEntry.addEventListener("click",()=>showProfileEditor("name"));
+usernameEntry.addEventListener("click",()=>showProfileEditor("username"));
+nameSave.addEventListener("click",()=>{if(displayNameInput.reportValidity())settingsForm.requestSubmit();});
+profileBack.addEventListener("click",e=>{if(profileEditor){e.stopImmediatePropagation();profileSettingsView.hidden=false;settingsHome.hidden=true;showProfileEditor(null);}},true);
+document.querySelector("#open-profile-settings").addEventListener("click",()=>{if(!profileEditor)nameEntry.focus();});
 const usernameInput=usernameForm.elements.username,usernameSave=usernameForm.querySelector("button");
 let usernameSaved="",usernameOwner=null;
 async function loadOwnUsername(){
@@ -9108,4 +9131,4 @@ usernameForm.addEventListener("submit",async e=>{
  }catch(error){announce(error?.code==="23505"?"اسم المستخدم محجوز، اختر اسمًا آخر.":"تعذر حفظ اسم المستخدم. حاول مرة أخرى.","error");}
  finally{if(owner===currentUser?.id)usernameSave.disabled=false;}
 });
-document.querySelector("#open-account-settings").addEventListener("click",()=>{usernameInput.disabled=true;usernameSave.disabled=true;void loadOwnUsername();});
+
