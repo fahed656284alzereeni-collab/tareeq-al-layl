@@ -141,33 +141,24 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     const { data: userResult, error: userError } = await supabase.auth.getUser();
     const user = userResult?.user;
     if (userError || !user) throw userError || new Error("انتهت جلسة تسجيل الدخول.");
+
     if (forEveryone) {
-      const { data: deliveries, error: deliveryError } = await supabase
-        .from("broadcast_message_deliveries")
-        .select("message_id")
-        .eq("broadcast_message_id", row.id);
-      if (deliveryError) throw deliveryError;
-      if (!deliveries?.length) {
+      const { data: deletedCount, error: rpcError } = await supabase.rpc(
+        "delete_broadcast_message_for_everyone",
+        { p_broadcast_message_id: row.id }
+      );
+      if (rpcError) throw rpcError;
+      if (!Number.isInteger(Number(deletedCount)) || Number(deletedCount) < 1) {
         throw new Error(english()
-          ? "This older message has no delivery links, so copies in recipients' chats cannot be safely identified."
-          : "هذه رسالة قديمة لا تملك روابط للنسخ المرسلة، لذلك لا يمكن تحديدها بأمان في محادثات المستلمين.");
+          ? "The server did not confirm deletion of the delivered copies."
+          : "لم يؤكد الخادم حذف النسخ التي وصلت للمستلمين.");
       }
-      const ids = deliveries.map(entry => entry.message_id);
-      const { data: updatedRows, error: updateError } = await supabase.from("messages")
-        .update({ is_deleted: true })
-        .in("id", ids)
-        .eq("sender_id", user.id)
-        .select("id");
-      if (updateError) throw updateError;
-      if (!updatedRows || updatedRows.length !== ids.length) {
-        throw new Error(english()
-          ? "Only " + (updatedRows?.length || 0) + " of " + ids.length + " delivered copies could be marked deleted. The broadcast record was kept."
-          : "تم تحديث " + (updatedRows?.length || 0) + " من أصل " + ids.length + " نسخة مرسلة فقط. أبقينا سجل البث ولم نحذفه."); 
-      }
+    } else {
+      const { error } = await supabase.from("broadcast_messages")
+        .delete().eq("id", row.id).eq("sender_id", user.id);
+      if (error) throw error;
     }
-    const { error } = await supabase.from("broadcast_messages")
-      .delete().eq("id", row.id);
-    if (error) throw error;
+
     document.querySelector(`[data-broadcast-message-id="${row.id}"]`)?.remove();
     if (!messages.children.length) {
       messages.append(safe("li", "empty-item", english() ? "No messages yet." : "لا توجد رسائل بعد."));
