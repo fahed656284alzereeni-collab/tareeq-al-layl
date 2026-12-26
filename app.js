@@ -1387,14 +1387,15 @@ let activePrivacyPicker = null;
 const privacySaveInProgress = new Set();
 const saveAboutExclusionsButton = $("#save-about-exclusions");
 const settingsAboutInput = $("#settings-about");
-let profileSavedSnapshot = null;
-let profileSaveInProgress = false;
-function getProfileFormSnapshot() {
-  return JSON.stringify({ name: displayNameInput.value.trim(), about: settingsAboutInput.value.trim() });
-}
+let profileSavedName = null;
+let profileSavedAbout = null;
+let profileNameSaveInProgress = false;
+let profileAboutSaveInProgress = false;
 function updateProfileSaveButton() {
-  const button = $("#save-settings");
-  if (button) button.disabled = profileSaveInProgress || profileSavedSnapshot === null || getProfileFormSnapshot() === profileSavedSnapshot;
+  const nameButton = $("#save-profile-name");
+  const aboutButton = $("#save-profile-about");
+  if (nameButton) nameButton.disabled = profileNameSaveInProgress || profileSavedName === null || displayNameInput.value.trim() === profileSavedName;
+  if (aboutButton) aboutButton.disabled = profileAboutSaveInProgress || profileSavedAbout === null || settingsAboutInput.value.trim() === profileSavedAbout;
 }
 displayNameInput.addEventListener("input", updateProfileSaveButton);
 const settingsAboutCount = $("#settings-about-count");
@@ -3645,7 +3646,7 @@ async function loadOwnProfile() {
   displayNameInput.value=profile?.display_name||currentUser.email?.split("@")[0]||"";
   settingsAboutInput.value=profile?.about||"";
   updateSettingsAboutCount();
-  profileSavedSnapshot = getProfileFormSnapshot();
+  profileSavedName = displayNameInput.value.trim();\n  profileSavedAbout = settingsAboutInput.value.trim();
   updateProfileSaveButton();
   currentProfilePhotoPath = profile?.avatar_url && !/^https?:\/\//i.test(profile.avatar_url) ? profile.avatar_url : null;
   currentProfilePhotoExternal = Boolean(profile?.avatar_url && !currentProfilePhotoPath);
@@ -4091,37 +4092,30 @@ removeProfilePhotoButton.addEventListener("click", async () => {
 });
 settingsForm.addEventListener("submit", async (event) => {
   event.preventDefault();
-  if (!currentUser) return;
+  if (!currentUser || profileNameSaveInProgress) return;
   const name = displayNameInput.value.trim();
-  const about = settingsAboutInput.value.trim();
-  if(about.length>200){announce("النبذة يجب ألا تتجاوز 200 حرفًا.","error");settingsAboutInput.focus();return;}
   if (name.length < 2 || name.length > 40) {
     announce("الاسم يجب أن يكون بين حرفين و40 حرفًا.", "error");
     displayNameInput.focus();
     return;
   }
-  if (profileSavedSnapshot === getProfileFormSnapshot() || profileSaveInProgress) return;
-  profileSaveInProgress = true;
+  if (profileSavedName === name) return;
+  const owner = currentUser.id;
+  profileNameSaveInProgress = true;
   updateProfileSaveButton();
-  announce("جارٍ حفظ إعدادات الحساب…");
   try {
     const { error } = await supabase.from("profiles").update({
-      display_name: name, about, updated_at: new Date().toISOString()
-    }).eq("id", currentUser.id);
+      display_name: name, updated_at: new Date().toISOString()
+    }).eq("id", owner);
     if (error) throw error;
-    // Keep the user on the profile screen after saving. Refresh related views.
-    profileSavedSnapshot = getProfileFormSnapshot();
-    const refreshResults = await Promise.allSettled([loadPeople(), loadConversations()]);
-    announce(
-      refreshResults.some(result => result.status === "rejected")
-        ? "تم حفظ الملف الشخصي. قد تحتاج بعض القوائم إلى تحديث."
-        : "تم حفظ الملف الشخصي.",
-      "success"
-    );
+    if (owner !== currentUser?.id) return;
+    profileSavedName = name;
+    await Promise.allSettled([loadPeople(), loadConversations()]);
+    announce("تم حفظ الاسم.", "success");
   } catch (error) {
-    announce("تعذر حفظ الملف الشخصي: " + (error.message || "حاول مرة أخرى."), "error");
+    announce("تعذر حفظ الاسم: " + (error.message || "حاول مرة أخرى."), "error");
   } finally {
-    profileSaveInProgress = false;
+    profileNameSaveInProgress = false;
     updateProfileSaveButton();
   }
 });
@@ -9088,15 +9082,15 @@ const photoSection=profileForm.querySelector(".profile-photo-editor");
 const aboutSection=profileForm.querySelector(".account-about-section");
 const photoEditor=document.createElement("section");photoEditor.className="settings-section";photoEditor.hidden=true;photoEditor.append(photoSection);
 const aboutEditor=document.createElement("form");aboutEditor.className="profile-settings-form";aboutEditor.hidden=true;aboutEditor.append(aboutSection);
-const aboutSave=document.createElement("button");aboutSave.type="submit";aboutSave.className="primary-button";aboutSave.textContent="حفظ النبذة";aboutEditor.append(aboutSave);
+const aboutSave=document.createElement("button");aboutSave.id="save-profile-about";aboutSave.type="submit";aboutSave.className="primary-button";aboutSave.textContent="حفظ النبذة";aboutEditor.append(aboutSave);
 profileForm.after(photoEditor,aboutEditor);
 const photoEntry=document.createElement("button"),aboutEntry=document.createElement("button");
 for(const [button,label] of [[photoEntry,"الصورة الشخصية"],[aboutEntry,"النبذة"]]){button.type="button";button.className="settings-menu-button";button.textContent=label;}
 profileForm.before(photoEntry,aboutEntry);
-aboutEditor.addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;aboutSave.disabled=true;try{const {error}=await supabase.from("profiles").update({about:settingsAboutInput.value.trim(),updated_at:new Date().toISOString()}).eq("id",currentUser.id);if(error)throw error;profileSavedSnapshot=getProfileFormSnapshot();await Promise.allSettled([loadPeople(),loadConversations()]);announce("تم حفظ النبذة.","success");}catch(error){announce("تعذر حفظ النبذة: "+(error.message||"حاول مرة أخرى."),"error");}finally{aboutSave.disabled=false;}});
+aboutEditor.addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;profileAboutSaveInProgress=true;updateProfileSaveButton();try{const owner=currentUser.id;const about=settingsAboutInput.value.trim();if(about.length>200){announce("النبذة يجب ألا تتجاوز 200 حرفًا.","error");return;}const {error}=await supabase.from("profiles").update({about,updated_at:new Date().toISOString()}).eq("id",owner);if(error)throw error;if(owner!==currentUser?.id)return;profileSavedAbout=about;await Promise.allSettled([loadPeople(),loadConversations()]);announce("تم حفظ النبذة.","success");}catch(error){announce("تعذر حفظ النبذة: "+(error.message||"حاول مرة أخرى."),"error");}finally{profileAboutSaveInProgress=false;updateProfileSaveButton();}});
 const nameLabel=profileForm.querySelector('label[for="settings-display-name"]');
 const nameField=document.createElement("div");nameField.className="profile-settings-form";nameLabel.before(nameField);nameField.append(nameLabel,displayNameInput);
-const nameSave=document.createElement("button");nameSave.type="button";nameSave.className="primary-button";nameSave.textContent="حفظ الاسم";nameField.append(nameSave);
+const nameSave=document.createElement("button");nameSave.id="save-profile-name";nameSave.type="submit";nameSave.className="primary-button";nameSave.textContent="حفظ الاسم";nameField.append(nameSave);
 const usernameForm=document.createElement("form");usernameForm.className="profile-settings-form";
 usernameForm.innerHTML='<label for="mersal-username">اسم المستخدم</label><input id="mersal-username" name="username" type="text" maxlength="30" autocapitalize="none" autocomplete="off" spellcheck="false" dir="ltr" aria-describedby="mersal-username-help"><p id="mersal-username-help" class="settings-help">من 3 إلى 30 حرفًا إنجليزيًا أو رقمًا أو شرطة سفلية. اتركه فارغًا لإزالته.</p><button type="submit" class="primary-button">حفظ اسم المستخدم</button>';
 const nameEntry=document.createElement("button"),usernameEntry=document.createElement("button");
