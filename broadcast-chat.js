@@ -59,6 +59,7 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     footer.append(state);
     const remove = safe("button", "broadcast-delete-message", english() ? "Delete" : "حذف");
     remove.type = "button";
+    remove.style.cssText = "min-height:36px;padding:6px 12px;border:1px solid var(--border-color,#bbb);border-radius:10px;background:transparent;color:inherit;font:inherit;";
     remove.setAttribute("aria-label", english() ? "Delete broadcast message" : "حذف رسالة القائمة");
     remove.addEventListener("click", () => showDeleteChoices(row));
     footer.append(remove);
@@ -69,11 +70,13 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
   function showDeleteChoices(row) {
     if (document.getElementById("broadcast-delete-dialog")) return;
     const overlay = safe("div", "broadcast-delete-overlay", "");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.58);";
     overlay.id = "broadcast-delete-dialog";
     overlay.setAttribute("role", "dialog");
     overlay.setAttribute("aria-modal", "true");
     overlay.setAttribute("aria-labelledby", "broadcast-delete-title");
     const dialog = safe("div", "broadcast-delete-dialog", "");
+    dialog.style.cssText = "width:min(100%,420px);display:flex;flex-direction:column;gap:14px;padding:22px;border-radius:18px;background:var(--panel-bg,#fff);color:var(--text-color,#111);box-shadow:0 12px 48px rgba(0,0,0,.25);";
     const heading = safe("h2", "", english() ? "Delete message" : "حذف الرسالة");
     heading.id = "broadcast-delete-title";
     dialog.append(heading);
@@ -82,9 +85,15 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
     const button = (label, action, danger = false) => {
       const control = safe("button", danger ? "danger-button" : "secondary-button", label);
       control.type = "button";
+      control.style.cssText = "min-height:48px;padding:10px 16px;border:1px solid var(--border-color,#bbb);border-radius:12px;background:var(--button-bg,#f3f3f3);color:inherit;font:inherit;text-align:center;";
+      if (danger) control.style.cssText += "border-color:#b42318;color:#b42318;";
       control.addEventListener("click", async () => {
         control.disabled = true;
-        try { await action(); close(); }
+        try {
+          const shouldClose = await action();
+          if (shouldClose !== false) close();
+          else control.disabled = false;
+        }
         catch (error) {
           say("تعذر حذف الرسالة: " + (error.message || "حاول مرة أخرى."), "Could not delete message: " + (error.message || "Try again."));
           control.disabled = false;
@@ -98,7 +107,8 @@ import { supabase } from "./supabase-client.js?v=20261116-auth-bootstrap-v1";
       const confirmed = window.confirm(english()
         ? "This will remove the delivered copies from recipients' chats. Continue?"
         : "سيؤدي ذلك إلى حذف النسخ التي وصلت للمستلمين من محادثاتهم. هل تريد المتابعة؟");
-      if (confirmed) await deleteBroadcastMessage(row, true);
+      if (!confirmed) return false;
+      await deleteBroadcastMessage(row, true);
     }, true);
     button(english() ? "Cancel" : "إلغاء", close);
     overlay.addEventListener("click", event => { if (event.target === overlay) close(); });
