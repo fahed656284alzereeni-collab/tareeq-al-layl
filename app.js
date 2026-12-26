@@ -7379,16 +7379,11 @@ async function deleteMessageForEveryone(message, item, menu, toggle) {
 }
 
 function normalizeMessageLineBreaks(value) {
-  return String(value ?? "").replace(/\
-/g, "
-").replace(/\r
-?/g, "
-");
+  return String(value ?? "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
 }
 function parsePollMessageBody(body) {
   const raw = normalizeMessageLineBreaks(body);
-  const match = raw.match(/(?:^|
-)MERSAL_POLL:([0-9a-f-]{36})\s*$/i);
+  const match = raw.match(/(?:^|\n)MERSAL_POLL:([0-9a-f-]{36})\s*$/i);
   if (!match) return null;
   return { pollId: match[1], preview: raw.slice(0, match.index).trim() };
 }
