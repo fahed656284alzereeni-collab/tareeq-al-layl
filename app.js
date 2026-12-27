@@ -4110,7 +4110,8 @@ addProfileLinkButton.addEventListener("click", async () => {
   } catch (error) { announce("تعذر حفظ الرابط. " + (error.message || ""), "error"); }
   finally { addProfileLinkButton.disabled = false; }
 });
-\nopenProfileSettingsButton.addEventListener("click", async () => {
+
+openProfileSettingsButton.addEventListener("click", async () => {
   settingsHome.hidden = true; accountSettingsView.hidden = true; generalSettingsView.hidden = true; privacySettingsView.hidden = true; chatsSettingsView.hidden = true;
   profileSettingsView.hidden = false;
   try { await Promise.all([loadOwnProfile(),renderOwnProfileLinks()]); displayNameInput.focus(); }
