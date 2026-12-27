@@ -102,7 +102,7 @@ const mersalTranslations = {
   "مكالمة مرئية":"Video call",
   "مكالمة جماعية":"Group call",
   "محادثة فردية":"Private chat",
-  "ملاحظاتي":"Message yourself",
+  "مراسلة نفسك":"Message yourself",
   "محادثة مع نفسك":"Chat with yourself",
   "مكتملة":"Completed",
   "فائتة":"Missed",
