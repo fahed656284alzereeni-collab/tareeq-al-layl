@@ -1,6 +1,6 @@
 const SUPABASE_URL = "https://nnsleztgbqeuqavkhrpw.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_0V7aL9rnFz5hFjKoPhz2ig_mSbxBK-T";
-const MODEL = process.env.MERSAL_AI_MODEL || "gpt-6.3-astra";
+const MODEL = process.env.MERSAL_AI_MODEL || "openai/gpt-4.1-mini";
 const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 8;
 const requestWindows = globalThis.__mersalAIRequestWindows || (globalThis.__mersalAIRequestWindows = new Map());
@@ -58,7 +58,8 @@ export default async function handler(request, response) {
     response.setHeader("Allow", "POST, OPTIONS");
     return response.status(405).json({ code: "method-not-allowed" });
   }
-  if (!process.env.OPENAI_API_KEY) return response.status(503).json({ code: "ai-not-configured" });
+  const gatewayToken = process.env.VERCEL_OIDC_TOKEN || process.env.AI_GATEWAY_API_KEY;
+  if (!gatewayToken) return response.status(503).json({ code: "gateway-auth-not-configured" });
 
   try {
     const user = await authenticate(request);
@@ -85,10 +86,10 @@ export default async function handler(request, response) {
       return response.status(400).json({ code: "last-message-must-be-user" });
     }
 
-    const upstream = await fetch("https://api.openai.com/v1/responses", {
+    const upstream = await fetch("https://ai-gateway.vercel.sh/v1/responses", {
       method: "POST",
       headers: {
-        "Authorization": "Bearer " + process.env.OPENAI_API_KEY,
+        "Authorization": "Bearer " + gatewayToken,
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
@@ -101,8 +102,16 @@ export default async function handler(request, response) {
     });
     const data = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      console.error("Mersal AI provider request failed:", upstream.status, data?.error?.code || "provider-error");
-      return response.status(502).json({ code: "ai-provider-error" });
+      const gatewayCode = String(data?.error?.code || data?.error?.type || "gateway-request-failed");
+      console.error("Mersal AI Gateway request failed:", upstream.status, gatewayCode);
+      const safeStatus = [401, 402, 403, 429, 503].includes(upstream.status) ? upstream.status : 502;
+      const safeCode = upstream.status === 402 ? "gateway-insufficient-credits"
+        : upstream.status === 403 ? "gateway-payment-verification-required"
+        : upstream.status === 429 ? "gateway-rate-limit"
+        : upstream.status === 401 ? "gateway-auth-failed"
+        : upstream.status === 503 ? "gateway-unavailable"
+        : "gateway-request-failed";
+      return response.status(safeStatus).json({ code: safeCode });
     }
     const reply = extractText(data);
     if (!reply) return response.status(502).json({ code: "empty-ai-response" });
