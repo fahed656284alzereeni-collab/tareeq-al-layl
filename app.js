@@ -1540,6 +1540,8 @@ settingsAboutInput.addEventListener("input", () => {
 updateSettingsAboutCount();
 updateProfileSaveButton();
 const conversationInfoAbout = $("#conversation-info-about");
+const conversationInfoLinksRow = $("#conversation-info-links-row");
+const conversationInfoLinks = $("#conversation-info-links");
 const conversationInfoPhoto = $("#conversation-info-photo");
 const conversationInfoPhotoRow = $("#conversation-info-photo-row");
 const individualConversationInfoList=$("#individual-conversation-info-list");
@@ -3623,7 +3625,8 @@ function getPrivacyExclusionState(settingKey) {
     last_seen:{list:lastSeenExclusionsList,selected:selectedLastSeenExclusions,stored:storedLastSeenExclusions},
     group_add:{list:groupAddExclusionsList,selected:selectedGroupAddExclusions,stored:storedGroupAddExclusions},
     profile_photo:{list:profilePhotoExclusionsList,selected:selectedProfilePhotoExclusions,stored:storedProfilePhotoExclusions},
-    about:{list:aboutExclusionsList,selected:selectedAboutExclusions,stored:storedAboutExclusions}
+    about:{list:aboutExclusionsList,selected:selectedAboutExclusions,stored:storedAboutExclusions},
+    links:{list:linksExclusionsList,selected:selectedLinksExclusions,stored:storedLinksExclusions}
   };
   if(!map[settingKey])throw new Error("إعداد الخصوصية غير معروف.");
   return map[settingKey];
@@ -3635,7 +3638,7 @@ async function renderPrivacyExclusionChoices(settingKey, openPicker=true) {
   stored.clear(); for(const row of data||[])stored.add(row.excluded_user_id);
   selected.clear(); for(const id of stored)selected.add(id);
   if(openPicker){
-    await renderChoiceList(list,selected,({last_seen:"استثناءات آخر ظهور",group_add:"استثناءات إضافتك إلى المجموعات",profile_photo:"استثناءات صورة ملفك الشخصي",about:"استثناءات النبذة",links:"استثناءات رؤية الروابط"})[settingKey],({last_seen:privacyLastSeenSelect,group_add:privacyGroupAddSelect,profile_photo:privacyProfilePhotoSelect,about:privacyAboutSelect})[settingKey]);
+    await renderChoiceList(list,selected,({last_seen:"استثناءات آخر ظهور",group_add:"استثناءات إضافتك إلى المجموعات",profile_photo:"استثناءات صورة ملفك الشخصي",about:"استثناءات النبذة",links:"استثناءات رؤية الروابط"})[settingKey],({last_seen:privacyLastSeenSelect,group_add:privacyGroupAddSelect,profile_photo:privacyProfilePhotoSelect,about:privacyAboutSelect,links:privacyLinksSelect})[settingKey]);
     activePrivacyPicker.key=settingKey;
     updatePrivacySaveButtons();
   }
@@ -3659,7 +3662,7 @@ async function savePrivacyExclusionChoices(settingKey) {
   stored.clear(); for(const id of selected)stored.add(id);
   if(settingKey==="last_seen"){await refreshVisiblePresence().catch(()=>{});renderPeople();}
   if(settingKey==="profile_photo"){await Promise.all([loadPeople(),loadConversations()]);}
-  if(settingKey==="about"&&activePartner)await updateConversationInfo();
+  if((settingKey==="about"||settingKey==="links")&&activePartner)await updateConversationInfo();
   announce("تم حفظ الاستثناءات.");
   closePrivacyContactPicker(false);
   } finally {
@@ -4016,7 +4019,7 @@ for(const control of [privacyLastSeenSelect,privacyOnlineSelect,privacyReadRecei
 saveLastSeenExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("last_seen").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
 saveGroupAddExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("group_add").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
 saveProfilePhotoExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("profile_photo").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
-saveAboutExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("about").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
+saveAboutExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("about").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));\nsaveLinksExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("links").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
 saveStatusExclusionsButton.addEventListener("click",()=>{void saveStatusExclusions();});
 closePrivacyContactPickerButton.addEventListener("click",()=>closePrivacyContactPicker(true));
 savePrivacyContactPickerButton.addEventListener("click",()=>{
@@ -4029,10 +4032,83 @@ backGeneralSettingsButton.addEventListener("click", () => {
   settingsHome.hidden = false;
   openGeneralSettingsButton.focus();
 });
-openProfileSettingsButton.addEventListener("click", async () => {
+
+const profileLinkLabelInput = $("#profile-link-label");
+const profileLinkUrlInput = $("#profile-link-url");
+const addProfileLinkButton = $("#add-profile-link");
+const profileLinksList = $("#profile-links-list");
+let editingProfileLinkId = null;
+async function renderOwnProfileLinks() {
+  if (!currentUser) return;
+  const owner = currentUser.id;
+  const { data, error } = await supabase.from("profile_links").select("id,label,url,sort_order").eq("user_id", owner).order("sort_order").order("created_at");
+  if (owner !== currentUser?.id) return;
+  if (error) throw error;
+  profileLinksList.replaceChildren();
+  if (!(data || []).length) {
+    profileLinksList.append(safeText("li","empty-item","لا توجد روابط مضافة."));
+    return;
+  }
+  for (const link of data) {
+    const li = document.createElement("li");
+    const label = document.createElement("span");
+    label.textContent = link.label || link.url;
+    const edit = document.createElement("button");
+    edit.type = "button"; edit.className = "quiet-button"; edit.textContent = "تعديل";
+    edit.addEventListener("click", () => {
+      editingProfileLinkId = link.id;
+      profileLinkLabelInput.value = link.label || "";
+      profileLinkUrlInput.value = link.url;
+      addProfileLinkButton.textContent = "حفظ الرابط";
+      profileLinkLabelInput.focus();
+    });
+    const remove = document.createElement("button");
+    remove.type = "button"; remove.className = "quiet-button"; remove.textContent = "حذف الرابط";
+    remove.addEventListener("click", async () => {
+      try {
+        const result = await supabase.from("profile_links").delete().eq("id", link.id).eq("user_id", owner);
+        if (result.error) throw result.error;
+        if (owner !== currentUser?.id) return;
+        announce("تم حذف الرابط.");
+        await renderOwnProfileLinks();
+      } catch (error) { announce("تعذر حذف الرابط. " + (error.message || ""), "error"); }
+    });
+    li.append(label,edit,remove);
+    profileLinksList.append(li);
+  }
+}
+addProfileLinkButton.addEventListener("click", async () => {
+  const owner = currentUser?.id;
+  if (!owner) return;
+  const label = profileLinkLabelInput.value.trim();
+  const rawUrl = profileLinkUrlInput.value.trim();
+  if (!rawUrl) { announce("أدخل الرابط أولًا.","error"); profileLinkUrlInput.focus(); return; }
+  let url;
+  try {
+    const parsed = new URL(rawUrl);
+    if (!["http:","https:"].includes(parsed.protocol) || !parsed.hostname) throw new Error();
+    url = parsed.href;
+  } catch { announce("اكتب رابطًا صحيحًا يبدأ بـ https:// أو http://","error"); profileLinkUrlInput.focus(); return; }
+  addProfileLinkButton.disabled = true;
+  try {
+    const payload = { user_id:owner,label,url,sort_order:0 };
+    const result = editingProfileLinkId
+      ? await supabase.from("profile_links").update({label,url}).eq("id",editingProfileLinkId).eq("user_id",owner)
+      : await supabase.from("profile_links").insert(payload);
+    if (result.error) throw result.error;
+    if (owner !== currentUser?.id) return;
+    editingProfileLinkId = null;
+    profileLinkLabelInput.value = ""; profileLinkUrlInput.value = "";
+    addProfileLinkButton.textContent = "إضافة رابط";
+    announce("تم حفظ الرابط.");
+    await renderOwnProfileLinks();
+  } catch (error) { announce("تعذر حفظ الرابط. " + (error.message || ""), "error"); }
+  finally { addProfileLinkButton.disabled = false; }
+});
+\nopenProfileSettingsButton.addEventListener("click", async () => {
   settingsHome.hidden = true; accountSettingsView.hidden = true; generalSettingsView.hidden = true; privacySettingsView.hidden = true; chatsSettingsView.hidden = true;
   profileSettingsView.hidden = false;
-  try { await loadOwnProfile(); displayNameInput.focus(); }
+  try { await Promise.all([loadOwnProfile(),renderOwnProfileLinks()]); displayNameInput.focus(); }
   catch (error) { announce("تعذر تحميل الملف الشخصي: " + error.message, "error"); }
 });
 backProfileSettingsButton.addEventListener("click", () => {
@@ -6158,6 +6234,8 @@ async function updateConversationInfo() {
   // Clear context-specific values immediately so the previous conversation cannot
   // remain visible while the next conversation's private/group data is loading.
   if (conversationInfoAbout) setConversationInfoValue(conversationInfoAbout, "—");
+  if (conversationInfoLinksRow) conversationInfoLinksRow.hidden = true;
+  if (conversationInfoLinks) conversationInfoLinks.replaceChildren();
   if (conversationInfoUsernameRow) conversationInfoUsernameRow.hidden = true;
   if (conversationInfoUsername) setConversationInfoValue(conversationInfoUsername, "—");
   if (conversationInfoStatus) setConversationInfoValue(conversationInfoStatus, "—");
@@ -6266,6 +6344,24 @@ async function updateConversationInfo() {
     const joinedAt = joinDateResult.error ? null : joinDateResult.data;
     setConversationInfoValue(conversationInfoJoined, joinedAt ? new Date(joinedAt).toLocaleDateString(localStorage.getItem("mersal-language")==="en"?"en-US":"ar-JO", { dateStyle: "long" }) : "غير متوفر");
     setConversationInfoValue(conversationInfoAbout, partnerProfile?.about || "لا توجد نبذة متاحة.");
+    const linksResult = await supabase.rpc("get_visible_profile_links", { p_user_id: partner.id });
+    if (!isCurrent()) return;
+    if (!linksResult.error && Array.isArray(linksResult.data) && linksResult.data.length) {
+      conversationInfoLinks.replaceChildren();
+      for (const link of linksResult.data) {
+        const li = document.createElement("li");
+        const a = document.createElement("a");
+        a.href = link.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = link.label?.trim() || (() => { try { return new URL(link.url).hostname; } catch { return link.url; } })();
+        a.setAttribute("aria-label", (link.label?.trim() || link.url) + "، رابط خارجي");
+        li.append(a);
+        conversationInfoLinks.append(li);
+      }
+      conversationInfoLinksRow.hidden = false;
+    } else if (linksResult.error) console.warn("تعذر تحميل روابط الملف الشخصي:", linksResult.error.message);
+
     if (partnerProfile?.avatar_url) {
       conversationInfoPhoto.src = partnerProfile.avatar_url;
       conversationInfoPhoto.alt = "الصورة الشخصية لـ " + displayName(partner);
