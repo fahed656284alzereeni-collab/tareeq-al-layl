@@ -1243,7 +1243,7 @@ const mersalTranslations = {
 };
 const mersalOriginalText = new WeakMap();
 const mersalOriginalAttributes = new WeakMap();
-const mersalSkipTranslation = "#status-list,#people-list,#group-people-list,#group-add-people,#scheduled-messages-list,#conversation-search-results,#conversation-info-name,#group-info-name,#group-member-options-name,#message-schedule-preview,#replying-to-text,[data-no-translate]";
+const mersalSkipTranslation = "#status-list,#people-list,#group-people-list,#group-add-people,#scheduled-messages-list,#conversation-search-results,#conversation-info-name,#conversation-info-username,#group-info-name,#group-member-options-name,#message-schedule-preview,#replying-to-text,[data-no-translate]";
 function mersalShouldSkip(node) {
   const parent=node.parentElement;
   return !parent||Boolean(parent.closest(mersalSkipTranslation));
@@ -1846,6 +1846,8 @@ const backToChatsButton = $("#back-to-chats");
 const conversationInfoPanel = $("#conversation-info");
 const closeConversationInfoButton = $("#close-conversation-info");
 const conversationInfoName = $("#conversation-info-name");
+const conversationInfoUsernameRow = $("#conversation-info-username-row");
+const conversationInfoUsername = $("#conversation-info-username");
 const chatPartnerName = $("#chat-partner-name");
 const chatPartnerAccessible = $("#chat-partner-accessible");
 const chatPartnerPresence = $("#chat-partner-presence");
@@ -6125,6 +6127,8 @@ async function updateConversationInfo() {
   // Clear context-specific values immediately so the previous conversation cannot
   // remain visible while the next conversation's private/group data is loading.
   if (conversationInfoAbout) setConversationInfoValue(conversationInfoAbout, "—");
+  if (conversationInfoUsernameRow) conversationInfoUsernameRow.hidden = true;
+  if (conversationInfoUsername) setConversationInfoValue(conversationInfoUsername, "—");
   if (conversationInfoStatus) setConversationInfoValue(conversationInfoStatus, "—");
   if (conversationInfoPhoto) {
     conversationInfoPhoto.removeAttribute("src");
@@ -6220,6 +6224,12 @@ async function updateConversationInfo() {
     if (visibleProfile.error) console.warn("تعذر تحميل بيانات الحساب:", visibleProfile.error.message);
     const partnerProfile = await resolveProfileAvatar(visibleProfile.data?.[0]);
     if (!isCurrent()) return;
+    const usernameResult = await supabase.rpc("get_conversation_username", { p_user_id: partner.id });
+    if (!isCurrent()) return;
+    if (!usernameResult.error && usernameResult.data) {
+      setConversationInfoValue(conversationInfoUsername, "@" + usernameResult.data);
+      conversationInfoUsernameRow.hidden = false;
+    } else if (usernameResult.error) console.warn("تعذر تحميل اسم المستخدم للمحادثة:", usernameResult.error.message);
     const joinDateResult = await supabase.rpc("get_profile_join_date", { p_user_id: partner.id });
     if (!isCurrent()) return;
     const joinedAt = joinDateResult.error ? null : joinDateResult.data;
