@@ -1274,6 +1274,8 @@ const mersalTranslations = {
   "جارٍ تجهيز Mersal AI…":"Preparing Mersal AI…",
   "Mersal AI يكتب…":"Mersal AI is typing…",
   "تعذر الاتصال بـ Mersal AI. حاول مرة أخرى.":"Could not connect to Mersal AI. Please try again.",
+  "تم إرسال رسائل كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مجددًا.":"Too many messages in a short time. Wait a moment and try again.",
+  "المحادثة طويلة جدًا. ابدأ محادثة جديدة للمتابعة.":"This conversation is too long. Start a new chat to continue.",
   "خدمة Mersal AI غير مهيأة بعد.":"Mersal AI is not configured yet.",
   "أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI.":"You are not signed in. Sign in to use Mersal AI.",
   "لا يمكن إرسال رسالة فارغة.":"You cannot send an empty message.",
@@ -4908,6 +4910,8 @@ mersalAIForm?.addEventListener("submit",async event=>{
     if(!response.ok){
       if(response.status===503&&result.code==="ai-not-configured")throw new Error("ai-not-configured");
       if(response.status===401)throw new Error("not-authenticated");
+      if(response.status===429)throw new Error("rate-limit");
+      if(response.status===413)throw new Error("conversation-too-long");
       throw new Error("request-failed");
     }
     const reply=String(result.reply||"").trim();
@@ -4919,7 +4923,7 @@ mersalAIForm?.addEventListener("submit",async event=>{
     appendMersalAIMessage("assistant",reply);
   }catch(error){
     pending.remove();
-    const message=error.message==="ai-not-configured"?"خدمة Mersal AI غير مهيأة بعد.":error.message==="not-authenticated"?"أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI.":"تعذر الاتصال بـ Mersal AI. حاول مرة أخرى.";
+    const message=error.message==="ai-not-configured"?"خدمة Mersal AI غير مهيأة بعد.":error.message==="not-authenticated"?"أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI.":error.message==="rate-limit"?"تم إرسال رسائل كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مجددًا.":error.message==="conversation-too-long"?"المحادثة طويلة جدًا. ابدأ محادثة جديدة للمتابعة.":"تعذر الاتصال بـ Mersal AI. حاول مرة أخرى.";
     mersalAIStatus.textContent=message;
   }finally{
     mersalAISend.disabled=false;mersalAIInput.disabled=false;
