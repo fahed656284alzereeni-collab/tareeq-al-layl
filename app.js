@@ -4340,31 +4340,54 @@ async function loadPeople() {
 }
 
 let usernameSearchTimer, usernameSearchSequence=0;
-async function searchPeopleByUsername(){
- const term=peopleSearch.value.trim().replace(/^@/,"").toLowerCase(),seq=++usernameSearchSequence,owner=currentUser?.id;
- if(!owner||!/^[a-z0-9_]{3,30}$/.test(term))return;
- const found=await supabase.rpc("find_user_by_username",{p_username:term});
- if(seq!==usernameSearchSequence||owner!==currentUser?.id||found.error)return;
- const id=found.data?.[0]?.user_id;
- if(!id||id===owner||people.some(p=>p.id===id))return;
- const visible=await supabase.rpc("get_visible_profiles",{p_user_ids:[id]});
- if(seq!==usernameSearchSequence||owner!==currentUser?.id||visible.error||!visible.data?.length)return;
- const [person]=await resolveProfileAvatars(visible.data);
- if(seq!==usernameSearchSequence||owner!==currentUser?.id)return;
- people.push({...person,username:term});renderPeople();
+let newChatSearchResults=[];
+async function searchPeople(){
+ const raw=peopleSearch.value.trim(),term=raw.replace(/^@/,"").toLowerCase(),seq=++usernameSearchSequence,owner=currentUser?.id;
+ newChatSearchResults=[];
+ if(!owner||term.length<2){renderPeople();return;}
+ const isCurrent=()=>seq===usernameSearchSequence&&owner===currentUser?.id&&peopleSearch.value.trim()===raw;
+ const results=[];
+ if(!raw.startsWith("@")){
+  const matches=await supabase.from("profiles").select("id,display_name").neq("id",owner).ilike("display_name",`%${term.replace(/[\\%_]/g,"\\$&")}%`).order("display_name",{ascending:true}).limit(30);
+  if(!isCurrent())return;
+  if(!matches.error&&matches.data?.length){
+   const visible=await supabase.rpc("get_visible_profiles",{p_user_ids:matches.data.map(p=>p.id)});
+   if(!isCurrent())return;
+   if(!visible.error){
+    const visibleMap=new Map((visible.data||[]).map(p=>[p.id,p]));
+    for(const profile of matches.data){const allowed=visibleMap.get(profile.id);if(allowed)results.push({...profile,...allowed});}
+   }
+  }
+ }
+ if(/^[a-z0-9_]{3,30}$/.test(term)){
+  const found=await supabase.rpc("find_user_by_username",{p_username:term});
+  if(!isCurrent())return;
+  const id=found.data?.[0]?.user_id;
+  if(!found.error&&id&&id!==owner&&!results.some(p=>p.id===id)){
+   const visible=await supabase.rpc("get_visible_profiles",{p_user_ids:[id]});
+   if(!isCurrent())return;
+   if(!visible.error&&visible.data?.length){
+    const [person]=await resolveProfileAvatars(visible.data);
+    if(person)results.push({...person,username:term});
+   }
+  }
+ }
+ if(!isCurrent())return;
+ newChatSearchResults=await resolveProfileAvatars(results);
+ if(!isCurrent())return;
+ renderPeople();
 }
 function renderPeople(){
- const term=peopleSearch.value.trim().toLocaleLowerCase(),handle=term.replace(/^@/,"");peopleList.replaceChildren();
- const filtered=people.filter(p=>displayName(p).toLocaleLowerCase().includes(term)||p.username===handle);
- if(!filtered.length){peopleList.append(safeText("li","empty-item","لا يوجد أشخاص بهذا الاسم أو اسم المستخدم."));return;}
- for(const person of filtered){
+ const raw=peopleSearch.value.trim(),term=raw.toLocaleLowerCase();peopleList.replaceChildren();
+ if(term.length<2){peopleList.append(safeText("li","empty-item","اكتب اسم الشخص أو اسم المستخدم للبحث."));return;}
+ if(!newChatSearchResults.length){peopleList.append(safeText("li","empty-item","لا يوجد أشخاص بهذا الاسم أو اسم المستخدم."));return;}
+ for(const person of newChatSearchResults){
   const item=document.createElement("li"),button=document.createElement("button");
   button.type="button";button.className="person-button";appendProfileAvatar(button,person);
   button.append(safeText("span","person-button-name",displayName(person)));
   if(person.username)button.append(safeText("span","person-button-username","@"+person.username));
   if(onlineUserIds.has(person.id))button.append(safeText("span","person-button-presence","متصل الآن"));
   button.addEventListener("click",()=>{closeNewChat();void openConversation(person);});item.append(button);peopleList.append(item);
- }
 }
 function renderGroupPeople(){
  const term=groupPeopleSearch.value.trim().toLocaleLowerCase();groupPeopleList.replaceChildren();
@@ -4656,7 +4679,7 @@ selfChatButton?.addEventListener("click", async ()=>{
 });
 newPrivateChatButton.addEventListener("click",()=>{newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=false;groupChatView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";usernameSearchSequence++;renderPeople();peopleSearch.focus();});
 newGroupChatButton.addEventListener("click",()=>{selectedGroupMembers.clear();if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=true;groupChatView.hidden=false;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
-peopleSearch.addEventListener("input",()=>{renderPeople();clearTimeout(usernameSearchTimer);usernameSearchSequence++;usernameSearchTimer=setTimeout(()=>{void searchPeopleByUsername().catch(console.error);},350);});groupPeopleSearch.addEventListener("input",renderGroupPeople);
+peopleSearch.addEventListener("input",()=>{clearTimeout(usernameSearchTimer);usernameSearchSequence++;newChatSearchResults=[];renderPeople();usernameSearchTimer=setTimeout(()=>{void searchPeople().catch(error=>console.warn("تعذر البحث عن الأشخاص:",error));},300);});groupPeopleSearch.addEventListener("input",renderGroupPeople);
 newGroupPhotoChooseButton.addEventListener("click",()=>newGroupPhotoInput.click());
 newGroupPhotoInput.addEventListener("change",()=>{
  const file=newGroupPhotoInput.files?.[0];if(!file)return;
