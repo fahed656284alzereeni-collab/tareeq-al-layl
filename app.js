@@ -4913,6 +4913,7 @@ mersalAIForm?.addEventListener("submit",async event=>{
     const reply=String(result.reply||"").trim();
     if(!reply)throw new Error("request-failed");
     pending.remove();
+    mersalAIStatus.textContent="";
     history.push({role:"assistant",content:reply});
     saveMersalAIHistory(history);
     appendMersalAIMessage("assistant",reply);
@@ -4922,7 +4923,6 @@ mersalAIForm?.addEventListener("submit",async event=>{
     mersalAIStatus.textContent=message;
   }finally{
     mersalAISend.disabled=false;mersalAIInput.disabled=false;
-    if(!mersalAIStatus.textContent)mersalAIStatus.textContent="";
     if(currentUser?.id===owner)mersalAIInput.focus();
   }
 });
