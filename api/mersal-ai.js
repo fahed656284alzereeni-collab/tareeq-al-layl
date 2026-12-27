@@ -87,7 +87,7 @@ export default async function handler(request, response) {
       return response.status(400).json({ code: "last-message-must-be-user" });
     }
 
-    const upstream = await fetch("https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(cloudflareAccountId) + "/ai/run/" + encodeURIComponent(MODEL)", {
+    const upstream = await fetch("https://api.cloudflare.com/client/v4/accounts/" + encodeURIComponent(cloudflareAccountId) + "/ai/run/" + encodeURIComponent(MODEL), {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + cloudflareApiToken,
