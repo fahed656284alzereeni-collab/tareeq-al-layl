@@ -6166,7 +6166,8 @@ async function updateConversationInfo() {
   groupAddMembersButton.hidden = !(isAdmin || (isGroup && groupAddPermission === "everyone"));
   if (groupSettingsOpenButton) groupSettingsOpenButton.hidden = !isGroup;
   if(groupMoreOptionsOpenButton)groupMoreOptionsOpenButton.hidden=!isGroup;
-  blockPersonButton.hidden = isGroup;
+  const isSelfConversation = !isGroup && conversation.user_one === currentUser?.id && conversation.user_two === currentUser?.id;
+  blockPersonButton.hidden = isGroup || isSelfConversation;
   conversationDeleteButton.hidden = false;
   conversationInfoNameLabel.textContent = isGroup ? "اسم المجموعة" : "اسم الشخص";
   if(conversationInfoNameRow)conversationInfoNameRow.hidden=isGroup;
