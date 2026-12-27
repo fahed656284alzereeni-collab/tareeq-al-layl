@@ -224,6 +224,16 @@
               <p id="settings-about-count" class="settings-help" aria-label="عدد أحرف النبذة">0 / 200 حرف</p>
             </section>
           </form>
+          <section id="profile-links-editor" class="settings-section">
+            <p class="settings-section-title">روابطي</p>
+            <p class="settings-help">أضف أي رابط تريد مشاركته في معلومات محادثاتك الفردية.</p>
+            <label for="profile-link-label">اسم الرابط (اختياري)</label>
+            <input id="profile-link-label" type="text" maxlength="60" placeholder="مثال: موقعي">
+            <label for="profile-link-url">الرابط</label>
+            <input id="profile-link-url" type="url" inputmode="url" maxlength="2048" placeholder="https://example.com" dir="ltr">
+            <button id="add-profile-link" type="button" class="quiet-button">إضافة رابط</button>
+            <ul id="profile-links-list" class="privacy-people-list" aria-label="روابطي"></ul>
+          </section>
         </div>
         <div id="account-settings-view" hidden>
           <button id="back-settings-home" type="button" class="quiet-button settings-back">رجوع إلى الإعدادات</button>
@@ -314,6 +324,15 @@
             <div id="profile-photo-exclusions-area" hidden>
               <ul id="profile-photo-exclusions-list" class="privacy-people-list" aria-label="استثناءات صورة الملف الشخصي"></ul>
               <button id="save-profile-photo-exclusions" type="button" class="primary-button" disabled>حفظ الاستثناءات</button>
+            </div>
+            <label for="privacy-links">من يستطيع رؤية روابطي</label>
+            <select id="privacy-links">
+              <option value="everyone">الجميع</option><option value="contacts">جهات اتصالي</option>
+              <option value="contacts_except">جهات اتصالي باستثناء أشخاص</option><option value="nobody">لا أحد</option>
+            </select>
+            <div id="links-exclusions-area" hidden>
+              <ul id="links-exclusions-list" class="privacy-people-list" aria-label="استثناءات رؤية الروابط"></ul>
+              <button id="save-links-exclusions" type="button" class="primary-button" disabled>حفظ الاستثناءات</button>
             </div>
             <label for="privacy-about">من يستطيع رؤية نبذتك</label>
             <select id="privacy-about">
@@ -677,6 +696,7 @@
               <p class="conversation-info-section-title">معلومات الحساب</p>
               <div id="conversation-info-photo-row"><span class="conversation-info-label">الصورة الشخصية</span><img id="conversation-info-photo" class="conversation-info-photo" alt="" hidden></div>
               <div ><span class="conversation-info-label">النبذة</span><span class="conversation-info-value" id="conversation-info-about">—</span></div>
+              <div id="conversation-info-links-row" hidden><span class="conversation-info-label">الروابط</span><ul id="conversation-info-links" class="privacy-people-list" aria-label="روابط المستخدم"></ul></div>
               <div id="conversation-info-status-row"><span class="conversation-info-label">الحالة</span><span class="conversation-info-value" id="conversation-info-status">—</span></div>
               <div id="conversation-info-joined-row"><span class="conversation-info-label">تاريخ الانضمام إلى مرسال</span><span class="conversation-info-value" id="conversation-info-joined">—</span></div>
             </div>
