@@ -4644,9 +4644,12 @@ selfChatButton?.addEventListener("click", async ()=>{
     }
     if (!data || currentUser?.id !== userId) return;
     const profile = people.find(person => person.id === userId) || {id:userId,display_name:"ملاحظاتي"};
+    // Close the new-chat overlay before selecting the conversation. Closing it
+    // restores bottom navigation, so doing it afterward would reveal the tabs
+    // over a chat that should remain full-screen.
+    closeNewChat();
     await selectConversation(data,{...profile,display_name:"ملاحظاتي"});
     await loadConversations();
-    closeNewChat();
   } catch(error) {
     announce("تعذر فتح محادثتك مع نفسك: " + (error.message || "حاول مرة أخرى."), "error");
   } finally { selfChatButton.disabled = false; }
