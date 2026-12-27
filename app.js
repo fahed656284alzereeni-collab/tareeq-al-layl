@@ -3603,14 +3603,16 @@ function updatePrivacySaveButtons() {
     last_seen: privacySelectionChanged(selectedLastSeenExclusions, storedLastSeenExclusions),
     group_add: privacySelectionChanged(selectedGroupAddExclusions, storedGroupAddExclusions),
     profile_photo: privacySelectionChanged(selectedProfilePhotoExclusions, storedProfilePhotoExclusions),
-    about: privacySelectionChanged(selectedAboutExclusions, storedAboutExclusions),\n    links: privacySelectionChanged(selectedLinksExclusions, storedLinksExclusions),
+    about: privacySelectionChanged(selectedAboutExclusions, storedAboutExclusions),
+    links: privacySelectionChanged(selectedLinksExclusions, storedLinksExclusions),
     status: privacySelectionChanged(selectedStatusExclusions, storedStatusExclusions)
   };
   for (const [key, button] of Object.entries({
     last_seen: saveLastSeenExclusionsButton,
     group_add: saveGroupAddExclusionsButton,
     profile_photo: saveProfilePhotoExclusionsButton,
-    about: saveAboutExclusionsButton,\n    links: saveLinksExclusionsButton,
+    about: saveAboutExclusionsButton,
+    links: saveLinksExclusionsButton,
     status: saveStatusExclusionsButton
   })) {
     if (button) button.disabled = !states[key] || privacySaveInProgress.has(key);
@@ -3993,12 +3995,14 @@ for(const control of [privacyLastSeenSelect,privacyOnlineSelect,privacyReadRecei
       if(control===privacyLastSeenSelect && privacyLastSeenSelect.value==="contacts_except")await renderPrivacyExclusionChoices("last_seen");
       if(control===privacyGroupAddSelect && privacyGroupAddSelect.value==="contacts_except")await renderPrivacyExclusionChoices("group_add");
       if(control===privacyProfilePhotoSelect && privacyProfilePhotoSelect.value==="contacts_except")await renderPrivacyExclusionChoices("profile_photo");
-      if(control===privacyAboutSelect && privacyAboutSelect.value==="contacts_except")await renderPrivacyExclusionChoices("about");\n      if(control===privacyLinksSelect && privacyLinksSelect.value==="contacts_except")await renderPrivacyExclusionChoices("links");
+      if(control===privacyAboutSelect && privacyAboutSelect.value==="contacts_except")await renderPrivacyExclusionChoices("about");
+      if(control===privacyLinksSelect && privacyLinksSelect.value==="contacts_except")await renderPrivacyExclusionChoices("links");
       if(control===privacyStatusSelect && ["contacts_except","only_share"].includes(privacyStatusSelect.value))await renderStatusAudienceChoices();
     }catch(error){
       privacyLastSeenSelect.value=privacySettings.last_seen_visibility;
       privacyOnlineSelect.value=["everyone","same_as_last_seen"].includes(privacySettings.online_visibility)?privacySettings.online_visibility:"same_as_last_seen";
-      privacyReadReceiptsInput.checked=privacySettings.read_receipts_enabled;\n      privacyLinksSelect.value=privacySettings.links_visibility||"everyone";
+      privacyReadReceiptsInput.checked=privacySettings.read_receipts_enabled;
+      privacyLinksSelect.value=privacySettings.links_visibility||"everyone";
       privacyGroupAddSelect.value=privacySettings.group_add_visibility;
       privacyHidePreviewInput.checked=privacySettings.hide_notification_preview;
       privacyStatusSelect.value=privacySettings.status_visibility;
@@ -4019,7 +4023,8 @@ for(const control of [privacyLastSeenSelect,privacyOnlineSelect,privacyReadRecei
 saveLastSeenExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("last_seen").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
 saveGroupAddExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("group_add").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
 saveProfilePhotoExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("profile_photo").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
-saveAboutExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("about").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));\nsaveLinksExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("links").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
+saveAboutExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("about").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
+saveLinksExclusionsButton.addEventListener("click",()=>void savePrivacyExclusionChoices("links").catch(error=>announce("تعذر الحفظ: "+error.message,"error")));
 saveStatusExclusionsButton.addEventListener("click",()=>{void saveStatusExclusions();});
 closePrivacyContactPickerButton.addEventListener("click",()=>closePrivacyContactPicker(true));
 savePrivacyContactPickerButton.addEventListener("click",()=>{
