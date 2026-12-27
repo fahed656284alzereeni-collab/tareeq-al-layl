@@ -5487,6 +5487,12 @@ async function selectConversation(conversation, person) {
   closeGroupMoreOptions();
   activeConversation = conversation;
   activePartner = person;
+  // A self-chat is a personal notes space, so calling controls do not apply.
+  const isSelfConversation = !conversation.is_group &&
+    conversation.user_one === currentUser?.id &&
+    conversation.user_two === currentUser?.id;
+  if (voiceCallButton) voiceCallButton.hidden = isSelfConversation;
+  if (videoCallButton) videoCallButton.hidden = isSelfConversation;
   activeGroupMemberCount = null;
   chatPartnerName.textContent = displayName(person);
   chatPartnerAccessible.setAttribute("aria-label", chatPartnerName.textContent);
