@@ -1262,6 +1262,21 @@ const mersalTranslations = {
   "تعذر حذف الرابط.":"Could not delete the link.",
   "لا توجد روابط مضافة.":"No links added.",
   "لم يضف هذا المستخدم روابط.":"This user has not added any links.",
+  "Mersal AI، موثّق، تم التحقق منه، مساعدك الذكي من مرسال":"Mersal AI, verified, official Mersal assistant",
+  "موثّق · تم التحقق منه":"Verified · Official",
+  "مساعدك الذكي من مرسال":"Your smart assistant from Mersal",
+  "Mersal AI":"Mersal AI",
+  "محادثة Mersal AI":"Mersal AI chat",
+  "مرحبًا! أنا Mersal AI، مساعدك الذكي من مرسال. كيف أقدر أساعدك؟":"Hello! I'm Mersal AI, your smart assistant from Mersal. How can I help?",
+  "تُرسل رسائلك إلى OpenAI لمعالجتها والرد عليها. لا تشارك معلومات حساسة.":"Your messages are sent to OpenAI for processing. Do not share sensitive information.",
+  "اكتب رسالتك إلى Mersal AI":"Write a message to Mersal AI",
+  "إرسال رسالة إلى Mersal AI":"Send a message to Mersal AI",
+  "جارٍ تجهيز Mersal AI…":"Preparing Mersal AI…",
+  "Mersal AI يكتب…":"Mersal AI is typing…",
+  "تعذر الاتصال بـ Mersal AI. حاول مرة أخرى.":"Could not connect to Mersal AI. Please try again.",
+  "خدمة Mersal AI غير مهيأة بعد.":"Mersal AI is not configured yet.",
+  "أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI.":"You are not signed in. Sign in to use Mersal AI.",
+  "لا يمكن إرسال رسالة فارغة.":"You cannot send an empty message.",
 };
 const mersalOriginalText = new WeakMap();
 const mersalOriginalAttributes = new WeakMap();
@@ -1587,6 +1602,7 @@ const pushNotificationsHelp = $("#push-notifications-help");
 let settingsReturnFocus = null;
 const newChatButton=$("#new-chat-button"),newChatPanel=$("#new-chat-panel"),closeNewChatButton=$("#close-new-chat");
 const privateChatView=$("#private-chat-view"),groupChatView=$("#group-chat-view"),groupNameInput=$("#group-name");
+const mersalAIView=$("#mersal-ai-view"),mersalAIOpenButton=$("#mersal-ai-open"),mersalAIMessages=$("#mersal-ai-messages"),mersalAIForm=$("#mersal-ai-form"),mersalAIInput=$("#mersal-ai-input"),mersalAISend=$("#mersal-ai-send"),mersalAIStatus=$("#mersal-ai-status");
 const newGroupDescriptionInput=$("#new-group-description"),newGroupPhotoInput=$("#new-group-photo-input"),newGroupPhotoPreview=$("#new-group-photo-preview"),newGroupPhotoChooseButton=$("#new-group-photo-choose"),newGroupPhotoRemoveButton=$("#new-group-photo-remove");
 let selectedGroupCreationPhoto=null,newGroupPhotoPreviewUrl=null;
 const groupPeopleSearch=$("#group-people-search"),groupPeopleList=$("#group-people-list"),createGroupButton=$("#create-group-button");
@@ -4785,9 +4801,9 @@ saveBroadcastListButton.addEventListener("click", async () => {
   }
 });
 function setNewChatNavigationHidden(hidden){const nav=document.querySelector("#bottom-navigation");if(!nav)return;if(hidden){nav.hidden=true;nav.setAttribute("aria-hidden","true");nav.inert=true;}else{nav.removeAttribute("aria-hidden");nav.inert=false;nav.hidden=!currentUser;}}
-function openNewChat(){setNewChatNavigationHidden(true);closeNewChatButton.textContent="إغلاق";newChatPanel.classList.remove("new-chat-subview");newChatReturnFocus=newChatButton;newChatPanel.hidden=false;privateChatView.hidden=true;groupChatView.hidden=true;newPrivateChatButton.hidden=false;newGroupChatButton.hidden=false;newBroadcastListButton.hidden=false;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=false;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=false;closeNewChatButton.focus();}
+function openNewChat(){setNewChatNavigationHidden(true);closeNewChatButton.textContent="إغلاق";newChatPanel.classList.remove("new-chat-subview");newChatReturnFocus=newChatButton;newChatPanel.hidden=false;privateChatView.hidden=true;groupChatView.hidden=true;if(mersalAIView)mersalAIView.hidden=true;newPrivateChatButton.hidden=false;newGroupChatButton.hidden=false;newBroadcastListButton.hidden=false;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=false;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=false;closeNewChatButton.focus();}
 function closeNewChat(){newChatPanel.hidden=true;setNewChatNavigationHidden(false);if(newChatReturnFocus?.isConnected)newChatReturnFocus.focus();}
-newChatButton.addEventListener("click",openNewChat);closeNewChatButton.addEventListener("click",()=>{if(!privateChatView.hidden||!groupChatView.hidden)openNewChat();else closeNewChat();});
+newChatButton.addEventListener("click",openNewChat);closeNewChatButton.addEventListener("click",()=>{if(!privateChatView.hidden||!groupChatView.hidden||(mersalAIView&&!mersalAIView.hidden))openNewChat();else closeNewChat();});
 newChatPanel.addEventListener("keydown",e=>{if(e.key==="Escape")closeNewChat();});
 selfChatButton?.addEventListener("click", async ()=>{
   if (!currentUser) return;
@@ -4818,8 +4834,104 @@ selfChatButton?.addEventListener("click", async ()=>{
     announce("تعذر فتح محادثتك مع نفسك: " + (error.message || "حاول مرة أخرى."), "error");
   } finally { selfChatButton.disabled = false; }
 });
-newPrivateChatButton.addEventListener("click",()=>{newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=false;groupChatView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";usernameSearchSequence++;renderPeople();peopleSearch.focus();});
-newGroupChatButton.addEventListener("click",()=>{if(!currentUser)return;selectedGroupMembers.clear();groupPeopleSearch.value="";groupPeopleResults=[];groupPeopleSearchSequence++;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=true;groupChatView.hidden=false;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
+
+const MERSAL_AI_HISTORY_KEY_PREFIX="mersal-ai-history-v1:";
+function readMersalAIHistory(){
+  if(!currentUser?.id)return [];
+  try{
+    const stored=JSON.parse(localStorage.getItem(MERSAL_AI_HISTORY_KEY_PREFIX+currentUser.id)||"[]");
+    return Array.isArray(stored)?stored.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").slice(-30):[];
+  }catch{return [];}
+}
+function saveMersalAIHistory(history){
+  if(!currentUser?.id)return;
+  try{localStorage.setItem(MERSAL_AI_HISTORY_KEY_PREFIX+currentUser.id,JSON.stringify(history.slice(-30)));}catch{}
+}
+function appendMersalAIMessage(role,content){
+  const item=document.createElement("div");
+  item.className="mersal-ai-message "+(role==="user"?"is-user":"is-assistant");
+  const name=document.createElement("span");
+  name.className="mersal-ai-message-author";
+  name.textContent=role==="user"?(localStorage.getItem("mersal-language")==="en"?"You":"أنت"):"Mersal AI";
+  const body=document.createElement("p");
+  body.className="mersal-ai-message-content";
+  body.textContent=content;
+  item.append(name,body);
+  mersalAIMessages.append(item);
+  mersalAIMessages.scrollTop=mersalAIMessages.scrollHeight;
+  return item;
+}
+function renderMersalAIHistory(){
+  if(!mersalAIMessages)return;
+  mersalAIMessages.replaceChildren();
+  const history=readMersalAIHistory();
+  if(!history.length){
+    const welcome=document.createElement("p");
+    welcome.className="mersal-ai-welcome";
+    welcome.textContent=localStorage.getItem("mersal-language")==="en"?"Hello! I'm Mersal AI, your smart assistant from Mersal. How can I help?":"مرحبًا! أنا Mersal AI، مساعدك الذكي من مرسال. كيف أقدر أساعدك؟";
+    mersalAIMessages.append(welcome);
+  }else history.forEach(item=>appendMersalAIMessage(item.role,item.content));
+}
+mersalAIOpenButton?.addEventListener("click",()=>{
+  if(!currentUser){announce("أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI.","error");return;}
+  newChatPanel.classList.add("new-chat-subview");
+  closeNewChatButton.textContent="رجوع";
+  privateChatView.hidden=true;groupChatView.hidden=true;mersalAIView.hidden=false;
+  newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;
+  if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;
+  if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;
+  renderMersalAIHistory();
+  mersalAIInput.focus();
+});
+mersalAIForm?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const text=mersalAIInput.value.trim(),owner=currentUser?.id;
+  if(!text){announce("لا يمكن إرسال رسالة فارغة.","error");return;}
+  if(!owner||!mersalAIView||mersalAIView.hidden)return;
+  const history=readMersalAIHistory();
+  history.push({role:"user",content:text});
+  saveMersalAIHistory(history);
+  appendMersalAIMessage("user",text);
+  mersalAIInput.value="";
+  mersalAISend.disabled=true;
+  mersalAIInput.disabled=true;
+  mersalAIStatus.textContent="Mersal AI يكتب…";
+  const pending=appendMersalAIMessage("assistant", "…");
+  pending.classList.add("is-pending");
+  try{
+    const {data,error}=await supabase.auth.getSession();
+    if(error)throw error;
+    const accessToken=data?.session?.access_token;
+    if(!accessToken)throw new Error("not-authenticated");
+    const response=await fetch("/api/mersal-ai",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},body:JSON.stringify({messages:history.slice(-16)})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok){
+      if(response.status===503&&result.code==="ai-not-configured")throw new Error("ai-not-configured");
+      if(response.status===401)throw new Error("not-authenticated");
+      throw new Error("request-failed");
+    }
+    const reply=String(result.reply||"").trim();
+    if(!reply)throw new Error("request-failed");
+    pending.remove();
+    history.push({role:"assistant",content:reply});
+    saveMersalAIHistory(history);
+    appendMersalAIMessage("assistant",reply);
+  }catch(error){
+    pending.remove();
+    const message=error.message==="ai-not-configured"?"خدمة Mersal AI غير مهيأة بعد.":error.message==="not-authenticated"?"أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI.":"تعذر الاتصال بـ Mersal AI. حاول مرة أخرى.";
+    mersalAIStatus.textContent=message;
+  }finally{
+    mersalAISend.disabled=false;mersalAIInput.disabled=false;
+    if(!mersalAIStatus.textContent)mersalAIStatus.textContent="";
+    if(currentUser?.id===owner)mersalAIInput.focus();
+  }
+});
+mersalAIInput?.addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();if(!mersalAISend.disabled)mersalAIForm.requestSubmit();}
+});
+
+newPrivateChatButton.addEventListener("click",()=>{newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=false;groupChatView.hidden=true;if(mersalAIView)mersalAIView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";usernameSearchSequence++;renderPeople();peopleSearch.focus();});
+newGroupChatButton.addEventListener("click",()=>{if(!currentUser)return;selectedGroupMembers.clear();groupPeopleSearch.value="";groupPeopleResults=[];groupPeopleSearchSequence++;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=true;groupChatView.hidden=false;if(mersalAIView)mersalAIView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
 peopleSearch.addEventListener("input",()=>{clearTimeout(usernameSearchTimer);usernameSearchSequence++;newChatSearchResults=[];renderPeople();usernameSearchTimer=setTimeout(()=>{void searchPeople().catch(error=>console.warn("تعذر البحث عن الأشخاص:",error));},300);});groupPeopleSearch.addEventListener("input",()=>{clearTimeout(groupPeopleSearchTimer);groupPeopleSearchSequence++;groupPeopleResults=[];renderGroupPeople();groupPeopleSearchTimer=setTimeout(()=>{void searchGroupPeople().catch(error=>console.warn("تعذر البحث عن أعضاء المجموعة:",error));},300);});
 newGroupPhotoChooseButton.addEventListener("click",()=>newGroupPhotoInput.click());
 newGroupPhotoInput.addEventListener("change",()=>{
