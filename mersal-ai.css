@@ -1,0 +1,32 @@
+/* Mersal AI: verified assistant entry and accessible private chat */
+.mersal-ai-entry{
+  display:flex;align-items:center;gap:13px;width:100%;min-height:78px;margin:0 0 14px;padding:13px 15px;
+  border:1px solid rgba(36,132,235,.42);border-radius:16px;background:linear-gradient(135deg,rgba(25,111,207,.13),rgba(25,111,207,.035));
+  color:var(--mx-text);text-align:start;cursor:pointer;
+}
+.mersal-ai-entry:focus-visible{outline:3px solid #2387ed;outline-offset:3px}
+.mersal-ai-entry-mark{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border-radius:50%;background:#1769d2;color:#fff;font-size:28px}
+.mersal-ai-entry-copy{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:3px}
+.mersal-ai-entry-name{font-size:16px;font-weight:800;direction:ltr;unicode-bidi:embed}
+.mersal-ai-entry-check{display:inline-grid;place-items:center;width:17px;height:17px;margin-inline-start:3px;border-radius:50%;background:#1685e8;color:#fff;font-size:12px;vertical-align:2px}
+.mersal-ai-entry-verified{color:#1685e8;font-size:13px;font-weight:750}
+.mersal-ai-entry-description{color:var(--mx-muted,var(--mx-text));font-size:12px;opacity:.82}
+.mersal-ai-entry-arrow{font-size:28px;color:#1685e8;line-height:1}
+.mersal-ai-view{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 150px);height:calc(100dvh - 150px)}
+.mersal-ai-messages{display:flex;flex:1;flex-direction:column;gap:12px;min-height:180px;overflow-y:auto;overscroll-behavior:contain;padding:12px 2px}
+.mersal-ai-welcome{align-self:flex-start;max-width:90%;padding:13px 15px;border:1px solid var(--mx-line);border-radius:16px;background:var(--mx-panel);color:var(--mx-text);line-height:1.7}
+.mersal-ai-message{display:flex;flex-direction:column;gap:5px;max-width:90%;padding:11px 14px;border-radius:16px}
+.mersal-ai-message.is-user{align-self:flex-end;background:rgba(22,133,232,.14);border:1px solid rgba(22,133,232,.25)}
+.mersal-ai-message.is-assistant{align-self:flex-start;background:var(--mx-panel);border:1px solid var(--mx-line);color:var(--mx-text)}
+.mersal-ai-message-author{font-size:11px;font-weight:800;opacity:.75}
+.mersal-ai-message-content{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.mersal-ai-message.is-pending .mersal-ai-message-content{opacity:.65}
+.mersal-ai-privacy-note,.mersal-ai-status{margin:0;color:var(--mx-muted,var(--mx-text));font-size:12px;line-height:1.5}
+.mersal-ai-form{display:flex;align-items:flex-end;gap:9px;padding-top:8px;border-top:1px solid var(--mx-line)}
+.mersal-ai-form textarea{flex:1;min-height:48px;max-height:140px;resize:vertical;padding:12px;border-radius:14px}
+.mersal-ai-form button{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:0;border-radius:50%;background:#1769d2;color:#fff;font-size:22px}
+.mersal-ai-form button:disabled{opacity:.55}
+.mersal-ai-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+#new-chat-panel .new-chat-card:has(#mersal-ai-view:not([hidden])){height:100dvh;min-height:100dvh}
+#mersal-ai-view:not([hidden]){flex:1}
+@media(min-width:700px){.mersal-ai-view{min-height:520px;height:calc(100dvh - 190px)}}
