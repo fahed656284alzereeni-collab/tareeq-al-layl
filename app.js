@@ -4388,6 +4388,7 @@ function renderPeople(){
   if(person.username)button.append(safeText("span","person-button-username","@"+person.username));
   if(onlineUserIds.has(person.id))button.append(safeText("span","person-button-presence","متصل الآن"));
   button.addEventListener("click",()=>{closeNewChat();void openConversation(person);});item.append(button);peopleList.append(item);
+ }
 }
 let groupPeopleSearchTimer,groupPeopleSearchSequence=0,groupPeopleResults=[];
 async function searchGroupPeople(){
