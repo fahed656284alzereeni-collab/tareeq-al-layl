@@ -901,6 +901,7 @@ const mersalTranslations = {
   "صلاحيات المجموعة": "Group permissions",
   "إعدادات المجموعة": "Group settings",
   "إدارة المجموعة": "Group management",
+  "إدارة المحادثة": "Chat management",
   "المزيد من الخيارات": "More options",
   "إغلاق المزيد من الخيارات": "Close more options",
   "تعذر تحميل المزيد من خيارات المجموعة: ": "Could not load more group options: ",
