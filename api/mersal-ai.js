@@ -70,12 +70,15 @@ export default async function handler(request, response) {
     if (!messages.length || messages.length > 16) return response.status(400).json({ code: "invalid-messages" });
 
     const safeMessages = [];
+    let totalCharacters = 0;
     for (const message of messages) {
       if (!message || !["user", "assistant"].includes(message.role) || typeof message.content !== "string") {
         return response.status(400).json({ code: "invalid-message" });
       }
       const content = message.content.trim();
       if (!content || content.length > 6000) return response.status(400).json({ code: "invalid-message-length" });
+      totalCharacters += content.length;
+      if (totalCharacters > 20000) return response.status(413).json({ code: "conversation-too-long" });
       safeMessages.push({ role: message.role, content });
     }
     if (safeMessages[safeMessages.length - 1].role !== "user") {
