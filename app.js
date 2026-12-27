@@ -1240,6 +1240,28 @@ const mersalTranslations = {
   "تعذر حفظ اسم المستخدم. حاول مرة أخرى.": "Could not save the username. Try again.",
   "إضافة المحددين": "Add selected",
   "الإشعارات ":"Notifications ",
+
+  "روابطي":"My links",
+  "أضف أي رابط تريد مشاركته في معلومات محادثاتك الفردية.":"Add any link you want to share in your private chat info.",
+  "اسم الرابط (اختياري)":"Link name (optional)",
+  "الرابط":"URL",
+  "إضافة رابط":"Add link",
+  "حفظ الرابط":"Save link",
+  "تعديل":"Edit",
+  "حذف الرابط":"Delete link",
+  "من يستطيع رؤية روابطي":"Who can see my links",
+  "استثناءات رؤية الروابط":"Link visibility exclusions",
+  "حفظ الاستثناءات":"Save exclusions",
+  "الروابط":"Links",
+  "روابط المستخدم":"User links",
+  "اكتب رابطًا صحيحًا يبدأ بـ https:// أو http://":"Enter a valid link starting with https:// or http://",
+  "أدخل الرابط أولًا.":"Enter a URL first.",
+  "تم حفظ الرابط.":"Link saved.",
+  "تم حذف الرابط.":"Link deleted.",
+  "تعذر حفظ الرابط.":"Could not save the link.",
+  "تعذر حذف الرابط.":"Could not delete the link.",
+  "لا توجد روابط مضافة.":"No links added.",
+  "لم يضف هذا المستخدم روابط.":"This user has not added any links.",
 };
 const mersalOriginalText = new WeakMap();
 const mersalOriginalAttributes = new WeakMap();
@@ -1474,6 +1496,10 @@ const privacyHidePreviewInput = $("#privacy-hide-preview");
 const privacyStatusSelect = $("#privacy-status");
 const privacyProfilePhotoSelect = $("#privacy-profile-photo");
 const privacyAboutSelect = $("#privacy-about");
+const privacyLinksSelect = $("#privacy-links");
+const linksExclusionsArea = $("#links-exclusions-area");
+const linksExclusionsList = $("#links-exclusions-list");
+const saveLinksExclusionsButton = $("#save-links-exclusions");
 const profilePhotoExclusionsArea = $("#profile-photo-exclusions-area");
 const profilePhotoExclusionsList = $("#profile-photo-exclusions-list");
 const saveProfilePhotoExclusionsButton = $("#save-profile-photo-exclusions");
@@ -1541,6 +1567,8 @@ let selectedProfilePhotoExclusions = new Set();
 let storedProfilePhotoExclusions = new Set();
 let selectedAboutExclusions = new Set();
 let storedAboutExclusions = new Set();
+let selectedLinksExclusions = new Set();
+let storedLinksExclusions = new Set();
 let presenceDetails = new Map();
 let presenceDataLoaded = false;
 let presenceRefreshTimer = null;
@@ -3473,6 +3501,8 @@ async function loadPrivacySettings() {
   privacyStatusSelect.value = privacySettings.status_visibility;
   privacyProfilePhotoSelect.value = privacySettings.profile_photo_visibility || "everyone";
   privacyAboutSelect.value = privacySettings.about_visibility || "everyone";
+  privacyLinksSelect.value = privacySettings.links_visibility || "everyone";
+  linksExclusionsArea.hidden = privacyLinksSelect.value !== "contacts_except";
   profilePhotoExclusionsArea.hidden = privacySettings.profile_photo_visibility !== "contacts_except";
   aboutExclusionsArea.hidden = privacySettings.about_visibility !== "contacts_except";
   lastSeenExclusionsArea.hidden = privacySettings.last_seen_visibility !== "contacts_except";
@@ -3481,7 +3511,7 @@ async function loadPrivacySettings() {
   statusAudienceHelp.textContent = privacySettings.status_visibility === "only_share"
     ? "حدد الأشخاص الذين سيتمكنون من مشاهدة حالاتك فقط."
     : "حدد الأشخاص الذين لن يتمكنوا من مشاهدة حالاتك.";
-  await Promise.all([renderPrivacyExclusionChoices("last_seen",false), renderPrivacyExclusionChoices("group_add",false), renderPrivacyExclusionChoices("profile_photo",false), renderPrivacyExclusionChoices("about",false), renderStatusAudienceChoices(false)]);
+  await Promise.all([renderPrivacyExclusionChoices("last_seen",false), renderPrivacyExclusionChoices("group_add",false), renderPrivacyExclusionChoices("profile_photo",false), renderPrivacyExclusionChoices("about",false), renderPrivacyExclusionChoices("links",false), renderStatusAudienceChoices(false)]);
   if (!isCurrent()) return;
   if (notifications.length) renderNotifications();
   updatePrivacySaveButtons();
@@ -3492,7 +3522,7 @@ async function savePrivacySettings() {
     online_visibility:privacyOnlineSelect.value, read_receipts_enabled:privacyReadReceiptsInput.checked,
     group_add_visibility:privacyGroupAddSelect.value, hide_notification_preview:privacyHidePreviewInput.checked,
     status_visibility:privacyStatusSelect.value, profile_photo_visibility:privacyProfilePhotoSelect.value,
-    about_visibility:privacyAboutSelect.value, who_can_message:privacyWhoCanMessageSelect.value,
+    about_visibility:privacyAboutSelect.value, links_visibility:privacyLinksSelect.value, who_can_message:privacyWhoCanMessageSelect.value,
     message_expiry:privacyMessageExpirySelect.value, updated_at:new Date().toISOString() };
   const { error } = await supabase.from("privacy_settings").upsert(next,{onConflict:"user_id"});
   if (error) throw error;
@@ -3502,6 +3532,7 @@ async function savePrivacySettings() {
   groupAddExclusionsArea.hidden = next.group_add_visibility !== "contacts_except";
   profilePhotoExclusionsArea.hidden = next.profile_photo_visibility !== "contacts_except";
   aboutExclusionsArea.hidden = next.about_visibility !== "contacts_except";
+  linksExclusionsArea.hidden = next.links_visibility !== "contacts_except";
   statusExclusionsArea.hidden = !["contacts_except","only_share"].includes(next.status_visibility);
   statusAudienceHelp.textContent = next.status_visibility === "only_share"
     ? "حدد الأشخاص الذين سيتمكنون من مشاهدة حالاتك فقط."
@@ -3570,14 +3601,14 @@ function updatePrivacySaveButtons() {
     last_seen: privacySelectionChanged(selectedLastSeenExclusions, storedLastSeenExclusions),
     group_add: privacySelectionChanged(selectedGroupAddExclusions, storedGroupAddExclusions),
     profile_photo: privacySelectionChanged(selectedProfilePhotoExclusions, storedProfilePhotoExclusions),
-    about: privacySelectionChanged(selectedAboutExclusions, storedAboutExclusions),
+    about: privacySelectionChanged(selectedAboutExclusions, storedAboutExclusions),\n    links: privacySelectionChanged(selectedLinksExclusions, storedLinksExclusions),
     status: privacySelectionChanged(selectedStatusExclusions, storedStatusExclusions)
   };
   for (const [key, button] of Object.entries({
     last_seen: saveLastSeenExclusionsButton,
     group_add: saveGroupAddExclusionsButton,
     profile_photo: saveProfilePhotoExclusionsButton,
-    about: saveAboutExclusionsButton,
+    about: saveAboutExclusionsButton,\n    links: saveLinksExclusionsButton,
     status: saveStatusExclusionsButton
   })) {
     if (button) button.disabled = !states[key] || privacySaveInProgress.has(key);
@@ -3604,7 +3635,7 @@ async function renderPrivacyExclusionChoices(settingKey, openPicker=true) {
   stored.clear(); for(const row of data||[])stored.add(row.excluded_user_id);
   selected.clear(); for(const id of stored)selected.add(id);
   if(openPicker){
-    await renderChoiceList(list,selected,({last_seen:"استثناءات آخر ظهور",group_add:"استثناءات إضافتك إلى المجموعات",profile_photo:"استثناءات صورة ملفك الشخصي",about:"استثناءات النبذة"})[settingKey],({last_seen:privacyLastSeenSelect,group_add:privacyGroupAddSelect,profile_photo:privacyProfilePhotoSelect,about:privacyAboutSelect})[settingKey]);
+    await renderChoiceList(list,selected,({last_seen:"استثناءات آخر ظهور",group_add:"استثناءات إضافتك إلى المجموعات",profile_photo:"استثناءات صورة ملفك الشخصي",about:"استثناءات النبذة",links:"استثناءات رؤية الروابط"})[settingKey],({last_seen:privacyLastSeenSelect,group_add:privacyGroupAddSelect,profile_photo:privacyProfilePhotoSelect,about:privacyAboutSelect})[settingKey]);
     activePrivacyPicker.key=settingKey;
     updatePrivacySaveButtons();
   }
@@ -3952,19 +3983,19 @@ openBlockedUsersButton.addEventListener("click", async () => {
   catch(error){announce("تعذر تحميل قائمة الأشخاص المحظورين: "+(error.message||"حاول مرة أخرى."),"error");}
 });
 backBlockedUsersButton.addEventListener("click",()=>{blockedUsersView.hidden=true;privacySettingsView.hidden=false;openBlockedUsersButton.focus();});
-for(const control of [privacyLastSeenSelect,privacyOnlineSelect,privacyReadReceiptsInput,privacyGroupAddSelect,privacyHidePreviewInput,privacyStatusSelect,privacyProfilePhotoSelect,privacyAboutSelect,privacyWhoCanMessageSelect,privacyMessageExpirySelect]){
+for(const control of [privacyLastSeenSelect,privacyOnlineSelect,privacyReadReceiptsInput,privacyGroupAddSelect,privacyHidePreviewInput,privacyStatusSelect,privacyProfilePhotoSelect,privacyAboutSelect,privacyLinksSelect,privacyWhoCanMessageSelect,privacyMessageExpirySelect]){
   control.addEventListener("change",async()=>{
     try{
       await savePrivacySettings();
       if(control===privacyLastSeenSelect && privacyLastSeenSelect.value==="contacts_except")await renderPrivacyExclusionChoices("last_seen");
       if(control===privacyGroupAddSelect && privacyGroupAddSelect.value==="contacts_except")await renderPrivacyExclusionChoices("group_add");
       if(control===privacyProfilePhotoSelect && privacyProfilePhotoSelect.value==="contacts_except")await renderPrivacyExclusionChoices("profile_photo");
-      if(control===privacyAboutSelect && privacyAboutSelect.value==="contacts_except")await renderPrivacyExclusionChoices("about");
+      if(control===privacyAboutSelect && privacyAboutSelect.value==="contacts_except")await renderPrivacyExclusionChoices("about");\n      if(control===privacyLinksSelect && privacyLinksSelect.value==="contacts_except")await renderPrivacyExclusionChoices("links");
       if(control===privacyStatusSelect && ["contacts_except","only_share"].includes(privacyStatusSelect.value))await renderStatusAudienceChoices();
     }catch(error){
       privacyLastSeenSelect.value=privacySettings.last_seen_visibility;
       privacyOnlineSelect.value=["everyone","same_as_last_seen"].includes(privacySettings.online_visibility)?privacySettings.online_visibility:"same_as_last_seen";
-      privacyReadReceiptsInput.checked=privacySettings.read_receipts_enabled;
+      privacyReadReceiptsInput.checked=privacySettings.read_receipts_enabled;\n      privacyLinksSelect.value=privacySettings.links_visibility||"everyone";
       privacyGroupAddSelect.value=privacySettings.group_add_visibility;
       privacyHidePreviewInput.checked=privacySettings.hide_notification_preview;
       privacyStatusSelect.value=privacySettings.status_visibility;
