@@ -4389,11 +4389,32 @@ function renderPeople(){
   if(onlineUserIds.has(person.id))button.append(safeText("span","person-button-presence","متصل الآن"));
   button.addEventListener("click",()=>{closeNewChat();void openConversation(person);});item.append(button);peopleList.append(item);
 }
+let groupPeopleSearchTimer,groupPeopleSearchSequence=0,groupPeopleResults=[];
+async function searchGroupPeople(){
+ const raw=groupPeopleSearch.value.trim(),term=raw.toLocaleLowerCase(),seq=++groupPeopleSearchSequence,owner=currentUser?.id;
+ groupPeopleResults=[];
+ if(!owner||term.length<2){renderGroupPeople();return;}
+ const matches=await supabase.from("profiles").select("id,display_name").neq("id",owner)
+  .ilike("display_name",`%${term.replace(/[\\%_]/g,"\\$&")}%`)
+  .order("display_name",{ascending:true}).limit(30);
+ if(seq!==groupPeopleSearchSequence||owner!==currentUser?.id||groupPeopleSearch.value.trim()!==raw)return;
+ if(matches.error)throw matches.error;
+ const ids=(matches.data||[]).map(p=>p.id);
+ if(ids.length){
+  const visible=await supabase.rpc("get_visible_profiles",{p_user_ids:ids});
+  if(seq!==groupPeopleSearchSequence||owner!==currentUser?.id||groupPeopleSearch.value.trim()!==raw)return;
+  if(visible.error)throw visible.error;
+  const visibleMap=new Map((visible.data||[]).map(p=>[p.id,p]));
+  groupPeopleResults=await resolveProfileAvatars((matches.data||[]).filter(p=>visibleMap.has(p.id)).map(p=>({...p,...visibleMap.get(p.id)})));
+ }
+ if(seq!==groupPeopleSearchSequence||owner!==currentUser?.id||groupPeopleSearch.value.trim()!==raw)return;
+ renderGroupPeople();
+}
 function renderGroupPeople(){
- const term=groupPeopleSearch.value.trim().toLocaleLowerCase();groupPeopleList.replaceChildren();
- const filtered=people.filter(p=>displayName(p).toLocaleLowerCase().includes(term));
- if(!filtered.length){groupPeopleList.append(safeText("li","empty-item","لا يوجد أشخاص بهذا الاسم."));return;}
- for(const person of filtered){
+ const term=groupPeopleSearch.value.trim();groupPeopleList.replaceChildren();
+ if(term.length<2){groupPeopleList.append(safeText("li","empty-item","اكتب اسم الشخص للبحث."));return;}
+ if(!groupPeopleResults.length){groupPeopleList.append(safeText("li","empty-item","لا يوجد أشخاص بهذا الاسم."));return;}
+ for(const person of groupPeopleResults){
    const item=document.createElement("li"),label=document.createElement("label");
    label.className="group-person-choice";
    const cb=document.createElement("input");cb.type="checkbox";cb.checked=selectedGroupMembers.has(person.id);
@@ -4678,8 +4699,8 @@ selfChatButton?.addEventListener("click", async ()=>{
   } finally { selfChatButton.disabled = false; }
 });
 newPrivateChatButton.addEventListener("click",()=>{newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=false;groupChatView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";usernameSearchSequence++;renderPeople();peopleSearch.focus();});
-newGroupChatButton.addEventListener("click",async()=>{if(!people.length)await loadPeople();if(!currentUser)return;selectedGroupMembers.clear();if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=true;groupChatView.hidden=false;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
-peopleSearch.addEventListener("input",()=>{clearTimeout(usernameSearchTimer);usernameSearchSequence++;newChatSearchResults=[];renderPeople();usernameSearchTimer=setTimeout(()=>{void searchPeople().catch(error=>console.warn("تعذر البحث عن الأشخاص:",error));},300);});groupPeopleSearch.addEventListener("input",renderGroupPeople);
+newGroupChatButton.addEventListener("click",()=>{if(!currentUser)return;selectedGroupMembers.clear();groupPeopleSearch.value="";groupPeopleResults=[];groupPeopleSearchSequence++;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=true;groupChatView.hidden=false;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
+peopleSearch.addEventListener("input",()=>{clearTimeout(usernameSearchTimer);usernameSearchSequence++;newChatSearchResults=[];renderPeople();usernameSearchTimer=setTimeout(()=>{void searchPeople().catch(error=>console.warn("تعذر البحث عن الأشخاص:",error));},300);});groupPeopleSearch.addEventListener("input",()=>{clearTimeout(groupPeopleSearchTimer);groupPeopleSearchSequence++;groupPeopleResults=[];renderGroupPeople();groupPeopleSearchTimer=setTimeout(()=>{void searchGroupPeople().catch(error=>console.warn("تعذر البحث عن أعضاء المجموعة:",error));},300);});
 newGroupPhotoChooseButton.addEventListener("click",()=>newGroupPhotoInput.click());
 newGroupPhotoInput.addEventListener("change",()=>{
  const file=newGroupPhotoInput.files?.[0];if(!file)return;
