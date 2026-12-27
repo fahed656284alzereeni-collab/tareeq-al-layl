@@ -4437,6 +4437,10 @@ function renderBroadcastPeople() {
   const english = document.documentElement.lang === "en";
   const term = broadcastPeopleSearch.value.trim().toLocaleLowerCase();
   broadcastPeopleList.replaceChildren();
+  if (term.length < 2) {
+    broadcastPeopleList.append(safeText("li", "empty-item", english ? "Enter a person's name to search." : "اكتب اسم الشخص للبحث."));
+    return;
+  }
   const filtered = people.filter(person => displayName(person).toLocaleLowerCase().includes(term));
   if (!filtered.length) {
     broadcastPeopleList.append(safeText("li", "empty-item", english ? "No people found." : "لا يوجد أشخاص بهذا الاسم."));
