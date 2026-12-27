@@ -1557,7 +1557,7 @@ const statusExclusionsList = $("#status-exclusions-list");
 const statusAudienceHelp = $("#status-audience-help");
 const saveStatusExclusionsButton = $("#save-status-exclusions");
 const blockedUsersList = $("#blocked-users-list");
-let privacySettings = { last_seen_visibility:"contacts", online_visibility:"everyone", read_receipts_enabled:true, group_add_visibility:"everyone", status_visibility:"contacts", hide_notification_preview:false, profile_photo_visibility:"everyone", about_visibility:"everyone" };
+let privacySettings = { last_seen_visibility:"contacts", online_visibility:"everyone", read_receipts_enabled:true, group_add_visibility:"everyone", status_visibility:"contacts", hide_notification_preview:false, profile_photo_visibility:"everyone", about_visibility:"everyone", links_visibility:"everyone" };
 let privacySettingsLoaded = false;
 let selectedStatusExclusions = new Set();
 let storedStatusExclusions = new Set();
@@ -9457,7 +9457,8 @@ for(const [button,label] of [[nameEntry,"الاسم"],[usernameEntry,"اسم ا�
 profileForm.before(nameEntry,usernameEntry,usernameForm);
 let profileEditor=null;
 function showProfileEditor(editor){
- profileEditor=editor;nameEntry.hidden=usernameEntry.hidden=photoEntry.hidden=aboutEntry.hidden=!!editor;
+ profileEditor=editor;
+ const linksEditor=document.querySelector("#profile-links-editor"); if(linksEditor)linksEditor.hidden=!!editor;nameEntry.hidden=usernameEntry.hidden=photoEntry.hidden=aboutEntry.hidden=!!editor;
  photoEditor.hidden=editor!=="photo";aboutEditor.hidden=editor!=="about";
  photoSection.hidden=editor!=="photo";aboutSection.hidden=editor!=="about";
  usernameForm.hidden=editor!=="username";nameField.hidden=editor!=="name";
