@@ -102,6 +102,8 @@ const mersalTranslations = {
   "مكالمة مرئية":"Video call",
   "مكالمة جماعية":"Group call",
   "محادثة فردية":"Private chat",
+  "ملاحظاتي":"Message yourself",
+  "محادثة مع نفسك":"Chat with yourself",
   "مكتملة":"Completed",
   "فائتة":"Missed",
   "مرفوضة":"Declined",
@@ -1559,6 +1561,7 @@ const newGroupDescriptionInput=$("#new-group-description"),newGroupPhotoInput=$(
 let selectedGroupCreationPhoto=null,newGroupPhotoPreviewUrl=null;
 const groupPeopleSearch=$("#group-people-search"),groupPeopleList=$("#group-people-list"),createGroupButton=$("#create-group-button");
 const newPrivateChatButton=$("#new-private-chat"),newGroupChatButton=$("#new-group-chat");
+const selfChatButton=$("#self-chat-button");
 const newBroadcastListButton=$("#new-broadcast-list");
 const createChannelFromNewChatButton=$("#create-channel-from-new-chat");
 const createCommunityFromNewChatButton=$("#create-community-from-new-chat");
@@ -4622,6 +4625,32 @@ function openNewChat(){setNewChatNavigationHidden(true);closeNewChatButton.textC
 function closeNewChat(){newChatPanel.hidden=true;setNewChatNavigationHidden(false);if(newChatReturnFocus?.isConnected)newChatReturnFocus.focus();}
 newChatButton.addEventListener("click",openNewChat);closeNewChatButton.addEventListener("click",()=>{if(!privateChatView.hidden||!groupChatView.hidden)openNewChat();else closeNewChat();});
 newChatPanel.addEventListener("keydown",e=>{if(e.key==="Escape")closeNewChat();});
+selfChatButton?.addEventListener("click", async ()=>{
+  if (!currentUser) return;
+  selfChatButton.disabled = true;
+  try {
+    const userId = currentUser.id;
+    let {data,error} = await supabase.from("conversations").select("id,user_one,user_two,last_message_at,message_expiry").eq("user_one",userId).eq("user_two",userId).eq("is_group",false).maybeSingle();
+    if (error) throw error;
+    if (!data) {
+      const created = await supabase.from("conversations").insert({user_one:userId,user_two:userId,is_group:false}).select("id,user_one,user_two,last_message_at,message_expiry").single();
+      if (created.error && created.error.code !== "23505") throw created.error;
+      data = created.data;
+      if (!data) {
+        const retry = await supabase.from("conversations").select("id,user_one,user_two,last_message_at,message_expiry").eq("user_one",userId).eq("user_two",userId).eq("is_group",false).single();
+        if (retry.error) throw retry.error;
+        data = retry.data;
+      }
+    }
+    if (!data || currentUser?.id !== userId) return;
+    const profile = people.find(person => person.id === userId) || {id:userId,display_name:"ملاحظاتي"};
+    await selectConversation(data,{...profile,display_name:"ملاحظاتي"});
+    await loadConversations();
+    closeNewChat();
+  } catch(error) {
+    announce("تعذر فتح محادثتك مع نفسك: " + (error.message || "حاول مرة أخرى."), "error");
+  } finally { selfChatButton.disabled = false; }
+});
 newPrivateChatButton.addEventListener("click",()=>{newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=false;groupChatView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";usernameSearchSequence++;renderPeople();peopleSearch.focus();});
 newGroupChatButton.addEventListener("click",()=>{selectedGroupMembers.clear();if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=true;groupChatView.hidden=false;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
 peopleSearch.addEventListener("input",()=>{renderPeople();clearTimeout(usernameSearchTimer);usernameSearchSequence++;usernameSearchTimer=setTimeout(()=>{void searchPeopleByUsername().catch(console.error);},350);});groupPeopleSearch.addEventListener("input",renderGroupPeople);
@@ -5185,13 +5214,16 @@ async function loadConversations() {
   conversationList.replaceChildren();
   for (const conversation of loadedConversations) {
     const partnerId = conversation.user_one === userId ? conversation.user_two : conversation.user_one;
+    const isSelfChat = !conversation.is_group && conversation.user_one === userId && conversation.user_two === userId;
     const person = conversation.is_group ? {id:partnerId,display_name:conversation.group_name||"مجموعة"} : (profileMap.get(partnerId) || { id: partnerId, display_name: "مستخدم مرسال" });
+    if (isSelfChat) person.display_name = "ملاحظاتي";
     const item = document.createElement("li");
     const button = document.createElement("button");
     button.type = "button";
     button.className = "conversation-button";
     button.dataset.partnerId = partnerId;
     if(conversation.is_group)appendGroupAvatar(button,conversation);else appendProfileAvatar(button,person);
+    if (isSelfChat) button.setAttribute("aria-label", localStorage.getItem("mersal-language") === "en" ? "Message yourself" : "ملاحظاتي");
     const personNameNode=safeText("span", "conversation-person-name", displayName(person));personNameNode.setAttribute("data-no-translate","");button.append(personNameNode);
     const latestMessage = latestMessageByConversation.get(conversation.id);
     const unreadCount = unreadCountByConversation.get(conversation.id) || 0;
@@ -5209,7 +5241,7 @@ async function loadConversations() {
       ". آخر رسالة: " + lastMessageText +
       (unreadCount ? ". لديك " + unreadCount + " رسائل غير مقروءة" : ". لا توجد رسائل غير مقروءة");
     button.setAttribute("aria-label", accessibleConversationLabel);button.setAttribute("data-no-translate-aria-label","");
-    const isOnline = onlineUserIds.has(partnerId);
+    const isOnline = !isSelfChat && onlineUserIds.has(partnerId);
     if (isOnline) {
       const presence = safeText("span", "conversation-presence is-online", "متصل الآن");
       button.append(presence);
