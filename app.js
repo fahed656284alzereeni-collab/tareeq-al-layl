@@ -5257,6 +5257,7 @@ function renderCallsList() {
   callsList.replaceChildren();
   const query = (callsSearchInput?.value || "").trim().toLocaleLowerCase();
   const entries = conversations.filter(conversation => {
+    if (conversation.user_one === currentUser?.id && conversation.user_two === currentUser?.id) return false;
     const partnerId = conversation.user_one === currentUser?.id ? conversation.user_two : conversation.user_one;
     const person = callsProfileCache.get(partnerId) || people.find(item => item.id === partnerId);
     const name = conversation.is_group ? (conversation.group_name || "مجموعة") : (person ? displayName(person) : "مستخدم مرسال");
