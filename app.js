@@ -4908,7 +4908,11 @@ mersalAIForm?.addEventListener("submit",async event=>{
     const response=await fetch("/api/mersal-ai",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},body:JSON.stringify({messages:history.slice(-16)})});
     const result=await response.json().catch(()=>({}));
     if(!response.ok){
-      if(response.status===503&&result.code==="ai-not-configured")throw new Error("ai-not-configured");
+      if(response.status===503&&result.code==="gateway-auth-not-configured")throw new Error("gateway-auth-not-configured");
+      if(response.status===402)throw new Error("gateway-insufficient-credits");
+      if(response.status===403)throw new Error("gateway-payment-verification-required");
+      if(response.status===503)throw new Error("gateway-unavailable");
+      if(response.status===401&&result.code==="gateway-auth-failed")throw new Error("gateway-auth-failed");
       if(response.status===401)throw new Error("not-authenticated");
       if(response.status===429)throw new Error("rate-limit");
       if(response.status===413)throw new Error("conversation-too-long");
@@ -4923,7 +4927,8 @@ mersalAIForm?.addEventListener("submit",async event=>{
     appendMersalAIMessage("assistant",reply);
   }catch(error){
     pending.remove();
-    const message=error.message==="ai-not-configured"?"خدمة Mersal AI غير مهيأة بعد.":error.message==="not-authenticated"?"أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI.":error.message==="rate-limit"?"تم إرسال رسائل كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مجددًا.":error.message==="conversation-too-long"?"المحادثة طويلة جدًا. ابدأ محادثة جديدة للمتابعة.":"تعذر الاتصال بـ Mersal AI. حاول مرة أخرى.";
+    const isEnglish=localStorage.getItem("mersal-language")==="en";
+    const message=error.message==="gateway-auth-not-configured"?(isEnglish?"Mersal AI Gateway authentication is not available for this deployment yet.":"مصادقة Vercel AI Gateway غير متاحة لهذا النشر بعد."):error.message==="gateway-insufficient-credits"?(isEnglish?"Vercel AI Gateway has no available credits.":"رصيد Vercel AI Gateway غير كافٍ حاليًا."):error.message==="gateway-payment-verification-required"?(isEnglish?"Vercel requires payment-method verification before AI Gateway can be used.":"تحتاج Vercel إلى التحقق من وسيلة الدفع قبل استخدام AI Gateway."):error.message==="gateway-auth-failed"?(isEnglish?"Vercel AI Gateway authentication failed.":"فشلت مصادقة Vercel AI Gateway."):error.message==="gateway-unavailable"?(isEnglish?"Vercel AI Gateway is temporarily unavailable. Try again shortly.":"خدمة Vercel AI Gateway غير متاحة مؤقتًا. حاول بعد قليل."):error.message==="not-authenticated"?(isEnglish?"You are signed out. Sign in to use Mersal AI.":"أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI."):error.message==="rate-limit"?(isEnglish?"Too many messages were sent. Wait a moment and try again.":"تم إرسال رسائل كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مجددًا."):error.message==="conversation-too-long"?(isEnglish?"This conversation is too long. Start a new one to continue.":"المحادثة طويلة جدًا. ابدأ محادثة جديدة للمتابعة."):(isEnglish?"Could not connect to Mersal AI. Please try again.":"تعذر الاتصال بـ Mersal AI. حاول مرة أخرى.");
     mersalAIStatus.textContent=message;
   }finally{
     mersalAISend.disabled=false;mersalAIInput.disabled=false;
