@@ -1142,8 +1142,8 @@ const mersalTranslations = {
   "قد نقيّد الحساب الذي يُستخدم للإساءة أو الإضرار بالتطبيق أو بالمستخدمين. ويمكنك حذف حسابك من قسم الحساب في الإعدادات.":"We may restrict accounts used to abuse or harm the app or its users. You can delete your account from the Account section in Settings.",
   "إذا كان لديك سؤال أو مشكلة، تواصل معنا من قسم المساعدة والدعم داخل مرسال.":"If you have a question or a problem, contact us through Help & Support in Mersal.",
   "العودة إلى مرسال":"Back to Mersal",
-  "فتح باستخدام مصادقة الجهاز": "Unlock with device authentication",
-  "فتح مرسال بالرمز": "Unlock Mersal with passcode",
+
+
   "إعادة المحاولة": "Try again",
   "نسخ تفاصيل الخطأ": "Copy error details",
   "الحساب": "Account",
@@ -1157,7 +1157,7 @@ const mersalTranslations = {
   "تسجيل الخروج": "Log out",
   "حذف الحساب": "Delete account",
   "حفظ الاستثناءات": "Save exclusions",
-  "إيقاف قفل مرسال": "Turn off Mersal lock",
+
   "رجوع إلى الخصوصية": "Back to privacy",
   "إرسال طلب مساعدة جديد": "Send a new support request",
   "طلباتي السابقة ومتابعتها": "My requests and tracking",
@@ -3031,7 +3031,6 @@ async function handleSession(session, authEvent = "UNKNOWN") {
   supportAdminButton.hidden = !isMersalDeveloper();
   authPanel.hidden = true;
   workspace.hidden = false;
-  if (isAppLockEnabled()) lockAppIfRequired(true);
   bottomNavigation.hidden = false;
   setActiveBottomTab("home");
   account.textContent = "";
@@ -9315,237 +9314,8 @@ messageForm.addEventListener("submit", async (event) => {
 
 
 
-const removeAppPinButton = $("#remove-privacy-app-pin");
-const appPinFeedback = $("#privacy-app-lock-feedback");
-const appLockOverlay = $("#mersal-app-lock");
-const appLockPinInput = $("#mersal-app-lock-pin");
-const appLockSubmit = $("#mersal-app-lock-submit");
-const appLockFeedback = $("#mersal-app-lock-feedback");
-const appLockDelaySelect = $("#privacy-app-lock-delay");
-
-const registerDeviceUnlockButton = $("#register-device-unlock");
-const appLockDeviceButton = $("#mersal-app-lock-device");
-const appLockUsePinButton = $("#mersal-app-lock-use-pin");
-const APP_PIN_KEY = "mersal-device-pin-v1";
-const APP_LOCK_DELAY_KEY = "mersal-device-lock-delay-v1";
-const APP_LOCK_BACKGROUND_KEY = "mersal-device-lock-background-v1";
-const APP_LOCK_METHOD_KEY = "mersal-device-lock-method-v1";
-const APP_DEVICE_CREDENTIAL_KEY = "mersal-device-credential-v1";
-const APP_RP_ID = location.hostname;
-function getAppLockDelay() {
-  const value = Number(localStorage.getItem(APP_LOCK_DELAY_KEY) ?? "0");
-  return [0, 60000, 300000, 900000].includes(value) ? value : 0;
-}
-function getAppLockMethod() {
-  return localStorage.getItem(APP_LOCK_METHOD_KEY) === "device" && localStorage.getItem(APP_DEVICE_CREDENTIAL_KEY) ? "device" : "pin";
-}
-function bytesToBase64Url(bytes) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-function base64UrlToBytes(value) {
-  const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((value.length + 3) % 4);
-  return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
-}
-function randomChallenge() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return bytesToBase64Url(bytes);
-}
-function derEcdsaToRaw(signature) {
-  const bytes = new Uint8Array(signature);
-  if (bytes[0] !== 0x30) throw new Error("صيغة توقيع المصادقة غير مدعومة.");
-  let offset = 2;
-  if (bytes[1] & 0x80) offset += (bytes[1] & 0x7f);
-  if (bytes[offset++] !== 0x02) throw new Error("تعذر قراءة توقيع المصادقة.");
-  const rLength = bytes[offset++];
-  let r = bytes.slice(offset, offset + rLength);
-  offset += rLength;
-  if (bytes[offset++] !== 0x02) throw new Error("تعذر قراءة توقيع المصادقة.");
-  const sLength = bytes[offset++];
-  let s = bytes.slice(offset, offset + sLength);
-  while (r.length > 32 && r[0] === 0) r = r.slice(1);
-  while (s.length > 32 && s[0] === 0) s = s.slice(1);
-  if (r.length > 32 || s.length > 32) throw new Error("حجم توقيع المصادقة غير صالح.");
-  const raw = new Uint8Array(64);
-  raw.set(r, 32 - r.length);
-  raw.set(s, 64 - s.length);
-  return raw;
-}
-function isAppLockEnabled() { return Boolean(localStorage.getItem(APP_DEVICE_CREDENTIAL_KEY) && getAppLockMethod() === "device") || Boolean(localStorage.getItem(APP_PIN_KEY)); }
-async function isDeviceUnlockAvailable() {
-  try {
-    return Boolean(window.isSecureContext && window.PublicKeyCredential &&
-      await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
-  } catch { return false; }
-}
-async function refreshAppLockMethodOptions() {
-  const available = await isDeviceUnlockAvailable();
-  if (registerDeviceUnlockButton) registerDeviceUnlockButton.hidden = !available;
-}
-if (appLockDelaySelect) appLockDelaySelect.value = String(getAppLockDelay());
-appLockDelaySelect?.addEventListener("change", () => {
-  const delay = Number(appLockDelaySelect.value);
-  if (![0, 60000, 300000, 900000].includes(delay)) return;
-  localStorage.setItem(APP_LOCK_DELAY_KEY, String(delay));
-  appPinFeedback.textContent = "تم حفظ مدة قفل مرسال على هذا الجهاز.";
-});
-async function digestAppPin(pin, salt) {
-  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:210000,hash:"SHA-256"},material,256);
-  return [...new Uint8Array(bits)].map(value => value.toString(16).padStart(2,"0")).join("");
-}
-async function registerDeviceUnlock() {
-  if (!await isDeviceUnlockAvailable()) {
-    appPinFeedback.textContent = "مصادقة الجهاز غير متاحة في هذا المتصفح أو على هذا الجهاز.";
-    return;
-  }
-  registerDeviceUnlockButton.disabled = true;
-  try {
-    const challenge = randomChallenge();
-    const credential = await navigator.credentials.create({
-      publicKey: {
-        challenge: base64UrlToBytes(challenge),
-        rp: { name: "مرسال", id: APP_RP_ID },
-        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "mersal-device", displayName: "مرسال" },
-        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
-        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
-        timeout: 60000,
-        attestation: "none"
-      }
-    });
-    const publicKey = credential?.response?.getPublicKey?.();
-    const algorithm = credential?.response?.getPublicKeyAlgorithm?.();
-    if (!credential || !publicKey || algorithm !== -7) throw new Error("هذا الجهاز لا يوفر مفتاح مصادقة متوافقًا مع مرسال.");
-    const stored = {
-      id: bytesToBase64Url(new Uint8Array(credential.rawId)),
-      publicKey: bytesToBase64Url(new Uint8Array(publicKey)),
-      algorithm,
-      rpId: APP_RP_ID
-    };
-    localStorage.setItem(APP_DEVICE_CREDENTIAL_KEY, JSON.stringify(stored));
-    localStorage.setItem(APP_LOCK_METHOD_KEY, "device");
-    localStorage.removeItem(APP_PIN_KEY);
-    await refreshAppLockMethodOptions();
-
-    appPinFeedback.textContent = "تم إعداد مصادقة الجهاز وإزالة رمز مرسال. قد يطلب نظام جهازك رمز الجهاز.";
-  } catch (error) {
-    console.warn("Mersal device authentication setup failed:", error);
-    appPinFeedback.textContent = error?.name === "NotAllowedError" ? "تم إلغاء إعداد مصادقة الجهاز أو لم يكتمل." : (error?.message || "تعذر إعداد مصادقة الجهاز.");
-  } finally {
-    registerDeviceUnlockButton.disabled = false;
-  }
-}
-function removeAppPin() {
-  localStorage.removeItem(APP_PIN_KEY);
-  localStorage.removeItem(APP_LOCK_BACKGROUND_KEY);
-  localStorage.removeItem(APP_DEVICE_CREDENTIAL_KEY);
-  localStorage.removeItem(APP_LOCK_METHOD_KEY);
-
-  appPinFeedback.textContent = "تم إيقاف قفل مرسال على هذا الجهاز.";
-  appLockOverlay.hidden = true;
-
-}
-async function verifyDeviceUnlock() {
-  const saved = JSON.parse(localStorage.getItem(APP_DEVICE_CREDENTIAL_KEY) || "null");
-  if (!saved || saved.rpId !== APP_RP_ID) throw new Error("مصادقة الجهاز غير مُعدة لهذا النطاق.");
-  const challenge = randomChallenge();
-  const credential = await navigator.credentials.get({
-    publicKey: {
-      challenge: base64UrlToBytes(challenge),
-      rpId: APP_RP_ID,
-      allowCredentials: [{ type: "public-key", id: base64UrlToBytes(saved.id) }],
-      userVerification: "required",
-      timeout: 60000
-    }
-  });
-  if (!credential || bytesToBase64Url(new Uint8Array(credential.rawId)) !== saved.id) throw new Error("لم يتم التعرف على بيانات مصادقة هذا الجهاز.");
-  const clientData = JSON.parse(new TextDecoder().decode(credential.response.clientDataJSON));
-  if (clientData.type !== "webauthn.get" || clientData.challenge !== challenge || clientData.origin !== location.origin) throw new Error("فشل التحقق من طلب مصادقة الجهاز.");
-  const authData = new Uint8Array(credential.response.authenticatorData);
-  const expectedRpHash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(APP_RP_ID)));
-  if (authData.length < 37 || authData.slice(0,32).some((byte,index) => byte !== expectedRpHash[index]) || !(authData[32] & 0x04)) {
-    throw new Error("لم يؤكد الجهاز تحقق المستخدم.");
-  }
-  const clientDataHash = new Uint8Array(await crypto.subtle.digest("SHA-256", credential.response.clientDataJSON));
-  const signed = new Uint8Array(authData.length + clientDataHash.length);
-  signed.set(authData);
-  signed.set(clientDataHash, authData.length);
-  const key = await crypto.subtle.importKey("spki", base64UrlToBytes(saved.publicKey), {name:"ECDSA",namedCurve:"P-256"}, false, ["verify"]);
-  const valid = await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"}, key, derEcdsaToRaw(credential.response.signature), signed);
-  if (!valid) throw new Error("تعذر التحقق من توقيع مصادقة الجهاز.");
-  return true;
-}
-function completeAppUnlock() {
-  appLockPinInput.value = "";
-  appLockFeedback.textContent = "";
-  appLockOverlay.hidden = true;
-  localStorage.removeItem(APP_LOCK_BACKGROUND_KEY);
-}
-async function unlockApp() {
-  if (!localStorage.getItem(APP_PIN_KEY)) { appLockOverlay.hidden = true; return true; }
-  const entered = appLockPinInput.value.trim();
-  if (!/^\d{6}$/.test(entered)) { appLockFeedback.textContent = "أدخل رمز PIN الاحتياطي المكون من 6 أرقام."; return false; }
-  const saved = JSON.parse(localStorage.getItem(APP_PIN_KEY) || "null");
-  const hash = await digestAppPin(entered, saved.salt);
-  if (hash !== saved.hash) { appLockFeedback.textContent = "الرمز غير صحيح."; appLockPinInput.value = ""; appLockPinInput.focus(); return false; }
-  completeAppUnlock();
-  return true;
-}
-async function unlockWithDevice() {
-  appLockDeviceButton.disabled = true;
-  try {
-    await verifyDeviceUnlock();
-    localStorage.removeItem(APP_PIN_KEY);
-    completeAppUnlock();
-  } catch (error) {
-    appLockFeedback.textContent = error?.name === "NotAllowedError" ? "لم تكتمل مصادقة الجهاز. حاول مجددًا." : (error?.message || "تعذر فتح مرسال بمصادقة الجهاز. حاول مجددًا.");
-  } finally {
-    appLockDeviceButton.disabled = false;
-  }
-}
-function lockAppIfRequired(force = false) {
-  if (!isAppLockEnabled()) return;
-  const backgroundAt = Number(localStorage.getItem(APP_LOCK_BACKGROUND_KEY) || "0");
-  const shouldLock = force || !backgroundAt || Date.now() - backgroundAt >= getAppLockDelay();
-  if (shouldLock) {
-    appLockOverlay.hidden = false;
-    const deviceMode = getAppLockMethod() === "device";
-    appLockDeviceButton.hidden = !deviceMode;
-    appLockUsePinButton.hidden = true;
-    appLockPinInput.hidden = deviceMode;
-    if (appLockPinInput.previousElementSibling) appLockPinInput.previousElementSibling.hidden = deviceMode;
-    appLockSubmit.hidden = deviceMode;
-    if (document.visibilityState !== "hidden") {
-      if (deviceMode) appLockDeviceButton.focus();
-      else appLockPinInput?.focus();
-    }
-  }
-}
-registerDeviceUnlockButton?.addEventListener("click", () => void registerDeviceUnlock());
-removeAppPinButton?.addEventListener("click", removeAppPin);
-appLockSubmit?.addEventListener("click", () => void unlockApp());
-appLockDeviceButton?.addEventListener("click", () => void unlockWithDevice());
-appLockUsePinButton?.addEventListener("click", () => {
-  appLockDeviceButton.hidden = true;
-  appLockUsePinButton.hidden = true;
-  appLockPinInput.hidden = false;
-  appLockSubmit.hidden = false;
-  appLockPinInput.focus();
-});
-appLockPinInput?.addEventListener("keydown", event => { if (event.key === "Enter") void unlockApp(); });
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden" && isAppLockEnabled()) {
-    localStorage.setItem(APP_LOCK_BACKGROUND_KEY, String(Date.now()));
-    if (getAppLockDelay() === 0) appLockOverlay.hidden = true;
-  } else if (document.visibilityState === "visible") {
-    lockAppIfRequired(false);
-  }
-});
-window.addEventListener("pageshow", () => {
-  if (isAppLockEnabled() && currentUser) lockAppIfRequired(false);
-});
-void refreshAppLockMethodOptions();
+// Retire legacy device-lock settings without blocking existing installations.
+for (const key of ["mersal-device-pin-v1", "mersal-device-lock-delay-v1", "mersal-device-lock-background-v1", "mersal-device-lock-method-v1", "mersal-device-credential-v1"]) localStorage.removeItem(key);
 // All session-dependent UI and handlers are now initialized. Process the earliest
 // captured auth event immediately; future auth events go straight to the queue.
 authHandlingReady = true;
