@@ -233,10 +233,10 @@ export function initMersalPosts({ supabase, getCurrentUser, announce, safeText }
       commentsButton.setAttribute("aria-controls", "public-post-comments-" + post.id);
       actions.append(likeButton, commentsButton);
       if (post.author_id === user?.id) {
-        actions.append(makeButton(t("تعديل", "Edit"), "quiet-button", () => showEditForm(article, post)));
-        actions.append(makeButton(t("حذف", "Delete"), "danger-button", () => { void deletePost(post); }));
+        actions.append(makeButton(t("تعديل", "Edit"), "quiet-button", () => showEditForm(article, post), t("تعديل منشور ", "Edit post by ") + name));
+        actions.append(makeButton(t("حذف", "Delete"), "danger-button", () => { void deletePost(post); }, t("حذف منشور ", "Delete post by ") + name));
       } else {
-        actions.append(makeButton(t("إبلاغ", "Report"), "quiet-button", () => { void reportPost(post); }));
+        actions.append(makeButton(t("إبلاغ", "Report"), "quiet-button", () => { void reportPost(post); }, t("الإبلاغ عن منشور ", "Report post by ") + name));
       }
       article.append(actions);
       item.append(article);
