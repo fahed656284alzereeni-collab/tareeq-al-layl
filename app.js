@@ -7305,6 +7305,7 @@ chatPartnerAccessible.addEventListener("click", async () => {
   if (status.textContent) status.textContent = "";
   restoreConversationInfo();
   conversationInfoLinksPanel.hidden = true;
+  restoreConversationInfo();
   conversationInfoPanel.hidden = false;
   const chatHeader = chatView.querySelector(".chat-header");
   if (chatHeader) {
@@ -7316,6 +7317,7 @@ chatPartnerAccessible.addEventListener("click", async () => {
   closeConversationInfoButton.focus();
 });
 closeConversationInfoButton.addEventListener("click", () => {
+  restoreConversationInfo();
   conversationInfoPanel.hidden = true;
   document.body.classList.remove("conversation-info-fullscreen");
   const chatHeader = chatView.querySelector(".chat-header");
