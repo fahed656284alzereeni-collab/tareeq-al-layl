@@ -1336,6 +1336,47 @@ function mersalTranslateTree(root=document) {
   let node;while((node=walker.nextNode()))mersalTranslateTextNode(node,language);
   if(root.querySelectorAll)root.querySelectorAll("*").forEach(element=>mersalTranslateAttributes(element,language));
 }
+// Merge helper copy into the related control's accessible name so VoiceOver
+// reaches the control once, while the explanatory copy remains visible on screen.
+function mergeAdjacentHelpIntoControlNames(root=document) {
+  const helpNodes = root.querySelectorAll?.(".settings-help") || [];
+  for (const help of helpNodes) {
+    if (help.hidden || help.getAttribute("aria-live") || help.dataset.mersalMergedLanguage === (document.documentElement.lang || "ar")) continue;
+    const previous = help.previousElementSibling;
+    if (!previous) continue;
+    let control = null;
+    let labelText = "";
+    if (previous.matches("button")) {
+      control = previous;
+      labelText = previous.innerText || previous.textContent || "";
+    } else if (previous.matches("label")) {
+      const field = previous.querySelector("input,select,textarea");
+      if (field) {
+        control = field;
+        labelText = previous.innerText || previous.textContent || "";
+      }
+    } else if (previous.matches("input,select,textarea")) {
+      control = previous;
+      const label = previous.previousElementSibling;
+      if (label?.matches("label")) labelText = label.innerText || label.textContent || "";
+      else labelText = previous.getAttribute("aria-label") || previous.getAttribute("placeholder") || "";
+    }
+    const description = help.innerText || help.textContent || "";
+    labelText = labelText.replace(/\\s+/g, " ").trim();
+    const cleanDescription = description.replace(/\\s+/g, " ").trim();
+    if (!control || !labelText || !cleanDescription) continue;
+    control.setAttribute("aria-label", labelText + "، " + cleanDescription);
+    control.setAttribute("data-no-translate-aria-label", "true");
+    if (help.id && control.getAttribute("aria-describedby")) {
+      const ids = control.getAttribute("aria-describedby").split(/\\s+/).filter(id => id && id !== help.id);
+      if (ids.length) control.setAttribute("aria-describedby", ids.join(" "));
+      else control.removeAttribute("aria-describedby");
+    }
+    help.setAttribute("aria-hidden", "true");
+    help.dataset.mersalMergedHelp = "true";
+    help.dataset.mersalMergedLanguage = document.documentElement.lang || "ar";
+  }
+}
 function applyMersalLanguage(language, persist=true) {
   const chosen=language==="en"?"en":"ar";
   if(persist)localStorage.setItem("mersal-language",chosen);
@@ -1343,6 +1384,7 @@ function applyMersalLanguage(language, persist=true) {
   document.documentElement.dir=chosen==="ar"?"rtl":"ltr";
   document.documentElement.dataset.language=chosen;
   mersalTranslateTree();
+  mergeAdjacentHelpIntoControlNames();
   updateBottomTabAccessiblePositions(chosen);
   document.querySelectorAll(".message-poll[data-poll-id]").forEach(host => {
     const focused = document.activeElement?.closest?.(".message-poll") === host;
@@ -1360,6 +1402,7 @@ const mersalLanguageObserver=new MutationObserver(records=>{
     else for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE)mersalTranslateTree(node);
     if(record.type==="attributes"&&record.target.nodeType===Node.ELEMENT_NODE)mersalTranslateAttributes(record.target,language);
   }
+  mergeAdjacentHelpIntoControlNames();
 });
 mersalLanguageObserver.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","aria-description","placeholder","title","alt"]});
 const authPanel = $("#auth-panel");
