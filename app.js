@@ -1561,8 +1561,10 @@ const conversationInfoLinksRow = $("#conversation-info-links-row");
 const conversationInfoLinks = $("#conversation-info-links");
 const conversationInfoLinksPanel = $("#conversation-info-links-panel");
 const backConversationInfoLinks = $("#back-conversation-info-links");
-conversationInfoLinksRow?.addEventListener("click", () => { [...conversationInfoPanel.children].forEach(el => { if (el !== conversationInfoLinksPanel) el.hidden = true; }); conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = localStorage.getItem("mersal-language")==="en" ? "Back to chat info" : "رجوع إلى معلومات المحادثة"; backConversationInfoLinks.focus(); });
-backConversationInfoLinks?.addEventListener("click", async () => { conversationInfoLinksPanel.hidden = true; await updateConversationInfo(); closeConversationInfoButton.focus(); });
+let conversationInfoVisibility = null;
+function restoreConversationInfo() { if (!conversationInfoVisibility) return; conversationInfoLinksPanel.hidden = true; conversationInfoVisibility.forEach(([el, hidden]) => { el.hidden = hidden; }); conversationInfoVisibility = null; }
+conversationInfoLinksRow?.addEventListener("click", () => { conversationInfoVisibility = [...conversationInfoPanel.children].filter(el => el !== conversationInfoLinksPanel).map(el => [el, el.hidden]); conversationInfoVisibility.forEach(([el]) => { el.hidden = true; }); conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = localStorage.getItem("mersal-language")==="en" ? "Back to chat info" : "رجوع إلى معلومات المحادثة"; backConversationInfoLinks.focus(); });
+backConversationInfoLinks?.addEventListener("click", () => { restoreConversationInfo(); conversationInfoLinksRow.focus(); });
 const conversationInfoPhoto = $("#conversation-info-photo");
 const conversationInfoPhotoRow = $("#conversation-info-photo-row");
 const individualConversationInfoList=$("#individual-conversation-info-list");
@@ -7301,8 +7303,8 @@ backToChatsButton.addEventListener("click", async () => {
 chatPartnerAccessible.addEventListener("click", async () => {
   if (!activeConversation) return;
   if (status.textContent) status.textContent = "";
+  restoreConversationInfo();
   conversationInfoLinksPanel.hidden = true;
-  [...conversationInfoPanel.children].forEach(el => { if (el !== conversationInfoLinksPanel) el.hidden = false; });
   conversationInfoPanel.hidden = false;
   const chatHeader = chatView.querySelector(".chat-header");
   if (chatHeader) {
