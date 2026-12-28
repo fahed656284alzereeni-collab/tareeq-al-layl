@@ -1625,8 +1625,8 @@ const conversationInfoLinks = $("#conversation-info-links");
 const conversationInfoLinksPanel = $("#conversation-info-links-panel");
 const backConversationInfoLinks = $("#back-conversation-info-links");
 let conversationInfoVisibility = null;
-function restoreConversationInfo() { conversationInfoLinksPanel.hidden = true; if (!conversationInfoVisibility) return; conversationInfoVisibility.forEach(([el, hidden]) => { el.hidden = hidden; }); conversationInfoVisibility = null; }
-conversationInfoLinksRow?.addEventListener("click", () => { const section = conversationInfoLinksRow.closest("#individual-conversation-info-list"); if (!section || !backConversationInfoLinks) return; restoreConversationInfo(); conversationInfoVisibility = [[section, section.hidden]]; section.hidden = true; conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = document.documentElement.lang === "en" ? "Back to conversation info" : "رجوع إلى معلومات المحادثة"; backConversationInfoLinks.focus(); });
+function restoreConversationInfo() { if (!conversationInfoVisibility) return; conversationInfoLinksPanel.hidden = true; conversationInfoVisibility.forEach(([el, hidden]) => { el.hidden = hidden; }); conversationInfoVisibility = null; }
+conversationInfoLinksRow?.addEventListener("click", () => { const section = conversationInfoLinksRow.parentElement; if (!section || !backConversationInfoLinks) return; restoreConversationInfo(); conversationInfoVisibility = [...section.children].filter(el => el !== conversationInfoLinksPanel).map(el => [el, el.hidden]); conversationInfoVisibility.forEach(([el]) => { el.hidden = true; }); conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = document.documentElement.lang === "en" ? "Back" : "رجوع"; backConversationInfoLinks.focus(); });
 backConversationInfoLinks?.addEventListener("click", () => { restoreConversationInfo(); conversationInfoLinksRow.focus(); });
 const conversationInfoPhoto = $("#conversation-info-photo");
 const conversationInfoPhotoRow = $("#conversation-info-photo-row");
