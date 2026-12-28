@@ -213,6 +213,12 @@ assert.match(app, /tab\.setAttribute\("aria-posinset", String\(index \+ 1\)\)/, 
 assert.ok(app.includes('tab.setAttribute("aria-label", `${label}، ${index + 1} من ${total}`);'), "Every primary tab, including public posts, must announce its position");
 assert.ok(channels.includes('panel.removeAttribute("aria-label")') && communities.includes('panel.removeAttribute("aria-label")'),
   "Tab panels must use their existing aria-labelledby relationship without a duplicate label");
+assert.match(posts, /likeButton\.setAttribute\("aria-pressed", String\(isLiked\)\)/, "Public post likes must expose their selected state to VoiceOver");
+assert.match(posts, /commentsButton\.setAttribute\("aria-expanded", "false"\)/, "Public post comments toggles must expose their collapsed state");
+assert.match(posts, /toggleButton\?\.setAttribute\("aria-expanded", "true"\)/, "Opening public post comments must update the expanded state");
+assert.match(posts, /toggleButton\?\.setAttribute\("aria-expanded", "false"\)/, "Closing public post comments must update the collapsed state");
+assert.match(posts, /Edit post by |تعديل منشور /, "Post edit actions must identify the post author contextually");
+assert.match(posts, /Delete post by |حذف منشور /, "Post delete actions must identify the post author contextually");
 assert.ok(communities.includes('setAttr(postsList, "aria-label", "منشورات المجتمع", "Community posts")'),
   "Community posts must not be announced as advertisements");
 assert.doesNotMatch(app, /setAttribute\("role",\s*"group"\)/, "Avoid redundant VoiceOver group announcements on generic content");
