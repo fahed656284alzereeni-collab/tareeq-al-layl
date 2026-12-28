@@ -1377,6 +1377,26 @@ function mergeAdjacentHelpIntoControlNames(root=document) {
     help.dataset.mersalMergedLanguage = document.documentElement.lang || "ar";
   }
 }
+// Present each information label/value pair as one VoiceOver stop.
+// Keep the visual label and value intact for sighted users.
+function mergeConversationInfoRowsForVoiceOver(root = document) {
+  const rows = root.querySelectorAll?.("#conversation-info .conversation-info-list > div, #conversation-info .group-info-profile > div, #conversation-info .group-info-profile > p") || [];
+  for (const row of rows) {
+    if (row.hidden || row.closest("[hidden]") || row.matches(".group-info-actions, .group-info-photo-row")) continue;
+    const label = row.querySelector(":scope > .conversation-info-label");
+    const value = row.querySelector(":scope > .conversation-info-value");
+    if (!label || !value) continue;
+    const labelText = label.textContent.trim();
+    const valueText = value.textContent.trim();
+    if (!labelText || !valueText) continue;
+    row.setAttribute("role", "text");
+    row.setAttribute("aria-label", labelText + ": " + valueText);
+    row.dataset.noTranslateAriaLabel = "true";
+    label.setAttribute("aria-hidden", "true");
+    value.setAttribute("aria-hidden", "true");
+  }
+}
+
 function applyMersalLanguage(language, persist=true) {
   const chosen=language==="en"?"en":"ar";
   if(persist)localStorage.setItem("mersal-language",chosen);
@@ -1606,7 +1626,7 @@ const conversationInfoLinksPanel = $("#conversation-info-links-panel");
 const backConversationInfoLinks = $("#back-conversation-info-links");
 let conversationInfoVisibility = null;
 function restoreConversationInfo() { if (!conversationInfoVisibility) return; conversationInfoLinksPanel.hidden = true; conversationInfoVisibility.forEach(([el, hidden]) => { el.hidden = hidden; }); conversationInfoVisibility = null; }
-conversationInfoLinksRow?.addEventListener("click", () => { const section = conversationInfoLinksRow.parentElement; if (!section || !backConversationInfoLinks) return; restoreConversationInfo(); conversationInfoVisibility = [...section.children].filter(el => el !== conversationInfoLinksPanel).map(el => [el, el.hidden]); conversationInfoVisibility.forEach(([el]) => { el.hidden = true; }); conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = document.documentElement.lang === "en" ? "Back to chat info" : "رجوع إلى معلومات المحادثة"; backConversationInfoLinks.focus(); });
+conversationInfoLinksRow?.addEventListener("click", () => { const section = conversationInfoLinksRow.parentElement; if (!section || !backConversationInfoLinks) return; restoreConversationInfo(); conversationInfoVisibility = [...section.children].filter(el => el !== conversationInfoLinksPanel).map(el => [el, el.hidden]); conversationInfoVisibility.forEach(([el]) => { el.hidden = true; }); conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = document.documentElement.lang === "en" ? "Back" : "رجوع"; backConversationInfoLinks.focus(); });
 backConversationInfoLinks?.addEventListener("click", () => { restoreConversationInfo(); conversationInfoLinksRow.focus(); });
 const conversationInfoPhoto = $("#conversation-info-photo");
 const conversationInfoPhotoRow = $("#conversation-info-photo-row");
@@ -7356,6 +7376,7 @@ chatPartnerAccessible.addEventListener("click", async () => {
   }
   document.body.classList.add("conversation-info-fullscreen");
   await updateConversationInfo();
+  mergeConversationInfoRowsForVoiceOver(conversationInfoPanel);
   closeConversationInfoButton.focus();
 });
 closeConversationInfoButton.addEventListener("click", () => {
