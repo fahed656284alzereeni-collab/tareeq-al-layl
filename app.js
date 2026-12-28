@@ -2048,7 +2048,6 @@ function syncConversationExpiryLanguage() {
     : "يمكنك اختيار عدد الساعات أو الأيام. الحد الأقصى 8760 ساعة أو 365 يومًا.";
   if (conversationExpirySettingsPanel) conversationExpirySettingsPanel.setAttribute("aria-label", english ? "Disappearing messages" : "الرسائل ذاتية الاختفاء");
   if (openConversationExpirySettingsButton) openConversationExpirySettingsButton.textContent = english ? "Disappearing messages" : "الرسائل ذاتية الاختفاء";
-  if (backConversationExpirySettingsButton) backConversationExpirySettingsButton.textContent = english ? "Back to conversation info" : "رجوع إلى معلومات المحادثة";
   if (conversationMessageExpirySelect) {
     const labels = english
       ? {inherit:"Use general privacy setting",off:"Off","24_hours":"After 24 hours","7_days":"After 7 days","30_days":"After 30 days"}
