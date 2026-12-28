@@ -1329,7 +1329,7 @@ function mersalTranslateAttributes(element, language) {
   }
 }
 function mersalTranslateTree(root=document) {
-  const language=localStorage.getItem("mersal-language")==="en"?"en":"ar";
+  const language=document.documentElement.lang === "en"?"en":"ar";
   if(root.nodeType===Node.TEXT_NODE){mersalTranslateTextNode(root,language);return;}
   if(root.nodeType===Node.ELEMENT_NODE)mersalTranslateAttributes(root,language);
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -1354,7 +1354,7 @@ function applyMersalLanguage(language, persist=true) {
 }
 applyMersalLanguage(localStorage.getItem("mersal-language")||"ar",false);
 const mersalLanguageObserver=new MutationObserver(records=>{
-  const language=localStorage.getItem("mersal-language")==="en"?"en":"ar";
+  const language=document.documentElement.lang === "en"?"en":"ar";
   for(const record of records){
     if(record.type==="characterData")mersalTranslateTextNode(record.target,language);
     else for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE)mersalTranslateTree(node);
@@ -1563,7 +1563,7 @@ const conversationInfoLinksPanel = $("#conversation-info-links-panel");
 const backConversationInfoLinks = $("#back-conversation-info-links");
 let conversationInfoVisibility = null;
 function restoreConversationInfo() { if (!conversationInfoVisibility) return; conversationInfoLinksPanel.hidden = true; conversationInfoVisibility.forEach(([el, hidden]) => { el.hidden = hidden; }); conversationInfoVisibility = null; }
-conversationInfoLinksRow?.addEventListener("click", () => { const section = conversationInfoLinksRow.parentElement; if (!section || !backConversationInfoLinks) return; restoreConversationInfo(); conversationInfoVisibility = [...section.children].filter(el => el !== conversationInfoLinksPanel).map(el => [el, el.hidden]); conversationInfoVisibility.forEach(([el]) => { el.hidden = true; }); conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = localStorage.getItem("mersal-language")==="en" ? "Back to chat info" : "رجوع إلى معلومات المحادثة"; backConversationInfoLinks.focus(); });
+conversationInfoLinksRow?.addEventListener("click", () => { const section = conversationInfoLinksRow.parentElement; if (!section || !backConversationInfoLinks) return; restoreConversationInfo(); conversationInfoVisibility = [...section.children].filter(el => el !== conversationInfoLinksPanel).map(el => [el, el.hidden]); conversationInfoVisibility.forEach(([el]) => { el.hidden = true; }); conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = document.documentElement.lang === "en" ? "Back to chat info" : "رجوع إلى معلومات المحادثة"; backConversationInfoLinks.focus(); });
 backConversationInfoLinks?.addEventListener("click", () => { restoreConversationInfo(); conversationInfoLinksRow.focus(); });
 const conversationInfoPhoto = $("#conversation-info-photo");
 const conversationInfoPhotoRow = $("#conversation-info-photo-row");
@@ -2321,7 +2321,7 @@ let attachmentViewerReturnFocus = null;
 function trapDialogTabKey(event, dialog) {
   if (event.key !== "Tab") return;
   const focusable = [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
-    .filter(element => !element.hidden && element.getAttribute("aria-hidden") !== "true" && element.getClientRects().length);
+    .filter(element => !element.closest('[hidden],[aria-hidden="true"],[inert]') && element.getClientRects().length);
   if (!focusable.length) {
     event.preventDefault();
     dialog.focus();
@@ -2339,7 +2339,7 @@ function trapDialogTabKey(event, dialog) {
 function keepDialogFocusInside(dialog, event) {
   if (event.key !== "Tab") return;
   const focusable = [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
-    .filter(element => !element.hidden && element.getAttribute("aria-hidden") !== "true" && element.getClientRects().length);
+    .filter(element => !element.closest('[hidden],[aria-hidden="true"],[inert]') && element.getClientRects().length);
   if (!focusable.length) {
     event.preventDefault();
     if (!dialog.hasAttribute("tabindex")) dialog.setAttribute("tabindex", "-1");
@@ -2378,7 +2378,7 @@ document.addEventListener("focusin", event => {
   const activeDialog = getTopModalDialog();
   if (!activeDialog || activeDialog.contains(event.target)) return;
   const focusable = [...activeDialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
-    .filter(element => !element.hidden && element.getAttribute("aria-hidden") !== "true" && element.getClientRects().length);
+    .filter(element => !element.closest('[hidden],[aria-hidden="true"],[inert]') && element.getClientRects().length);
   (focusable[0] || activeDialog).focus();
 }, true);
 function closeAttachmentViewer() {
@@ -4083,7 +4083,7 @@ async function renderOwnProfileLinks() {
     const label = document.createElement("span");
     label.textContent = link.label || link.url;
     const edit = document.createElement("button");
-    edit.type = "button"; edit.className = "quiet-button"; edit.textContent = "تعديل"; edit.setAttribute("aria-label", (localStorage.getItem("mersal-language")==="en" ? "Edit link: " : "تعديل الرابط: ") + (link.label || link.url));
+    edit.type = "button"; edit.className = "quiet-button"; edit.textContent = "تعديل"; edit.setAttribute("aria-label", (document.documentElement.lang === "en" ? "Edit link: " : "تعديل الرابط: ") + (link.label || link.url));
     edit.addEventListener("click", () => {
       editingProfileLinkId = link.id;
       profileLinkLabelInput.value = link.label || "";
@@ -4092,7 +4092,7 @@ async function renderOwnProfileLinks() {
       profileLinkLabelInput.focus();
     });
     const remove = document.createElement("button");
-    remove.type = "button"; remove.className = "quiet-button"; remove.textContent = "حذف الرابط"; remove.setAttribute("aria-label", (localStorage.getItem("mersal-language")==="en" ? "Delete link: " : "حذف الرابط: ") + (link.label || link.url));
+    remove.type = "button"; remove.className = "quiet-button"; remove.textContent = "حذف الرابط"; remove.setAttribute("aria-label", (document.documentElement.lang === "en" ? "Delete link: " : "حذف الرابط: ") + (link.label || link.url));
     remove.addEventListener("click", async () => {
       try {
         const result = await supabase.from("profile_links").delete().eq("id", link.id).eq("user_id", owner);
@@ -4860,7 +4860,7 @@ function appendMersalAIMessage(role,content){
   item.className="mersal-ai-message "+(role==="user"?"is-user":"is-assistant");
   const name=document.createElement("span");
   name.className="mersal-ai-message-author";
-  name.textContent=role==="user"?(localStorage.getItem("mersal-language")==="en"?"You":"أنت"):"Mersal AI";
+  name.textContent=role==="user"?(document.documentElement.lang === "en"?"You":"أنت"):"Mersal AI";
   const body=document.createElement("p");
   body.className="mersal-ai-message-content";
   body.textContent=content;
@@ -4876,7 +4876,7 @@ function renderMersalAIHistory(){
   if(!history.length){
     const welcome=document.createElement("p");
     welcome.className="mersal-ai-welcome";
-    welcome.textContent=localStorage.getItem("mersal-language")==="en"?"Hello! I'm Mersal AI, your smart assistant from Mersal. How can I help?":"مرحبًا! أنا Mersal AI، مساعدك الذكي من مرسال. كيف أقدر أساعدك؟";
+    welcome.textContent=document.documentElement.lang === "en"?"Hello! I'm Mersal AI, your smart assistant from Mersal. How can I help?":"مرحبًا! أنا Mersal AI، مساعدك الذكي من مرسال. كيف أقدر أساعدك؟";
     mersalAIMessages.append(welcome);
   }else history.forEach(item=>appendMersalAIMessage(item.role,item.content));
 }
@@ -4932,7 +4932,7 @@ mersalAIForm?.addEventListener("submit",async event=>{
     appendMersalAIMessage("assistant",reply);
   }catch(error){
     pending.remove();
-    const isEnglish=localStorage.getItem("mersal-language")==="en";
+    const isEnglish=document.documentElement.lang === "en";
     const message=error.message==="cloudflare-ai-not-configured"?(isEnglish?"Cloudflare Workers AI credentials are not configured for this deployment yet.":"بيانات ربط Cloudflare Workers AI غير مضبوطة لهذا النشر بعد."):error.message==="cloudflare-auth-failed"?(isEnglish?"Cloudflare AI authentication failed. Check the API token and account ID.":"فشلت مصادقة Cloudflare AI. تحقق من رمز API ومعرّف الحساب."):error.message==="cloudflare-rate-limit"?(isEnglish?"The free Cloudflare AI usage limit has been reached. Try again later.":"تم بلوغ حد الاستخدام المجاني لـ Cloudflare AI. حاول لاحقًا."):error.message==="cloudflare-ai-unavailable"?(isEnglish?"Cloudflare AI is temporarily unavailable. Try again shortly.":"خدمة Cloudflare AI غير متاحة مؤقتًا. حاول بعد قليل."):error.message==="not-authenticated"?(isEnglish?"You are signed out. Sign in to use Mersal AI.":"أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI."):error.message==="rate-limit"?(isEnglish?"Too many messages were sent. Wait a moment and try again.":"تم إرسال رسائل كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مجددًا."):error.message==="conversation-too-long"?(isEnglish?"This conversation is too long. Start a new one to continue.":"المحادثة طويلة جدًا. ابدأ محادثة جديدة للمتابعة."):(isEnglish?"Could not connect to Mersal AI. Please try again.":"تعذر الاتصال بـ Mersal AI. حاول مرة أخرى.");
     mersalAIStatus.textContent=message;
   }finally{
@@ -6474,7 +6474,7 @@ async function updateConversationInfo() {
     const joinDateResult = await supabase.rpc("get_profile_join_date", { p_user_id: partner.id });
     if (!isCurrent()) return;
     const joinedAt = joinDateResult.error ? null : joinDateResult.data;
-    setConversationInfoValue(conversationInfoJoined, joinedAt ? new Date(joinedAt).toLocaleDateString(localStorage.getItem("mersal-language")==="en"?"en-US":"ar-JO", { dateStyle: "long" }) : "غير متوفر");
+    setConversationInfoValue(conversationInfoJoined, joinedAt ? new Date(joinedAt).toLocaleDateString(document.documentElement.lang === "en"?"en-US":"ar-JO", { dateStyle: "long" }) : "غير متوفر");
     setConversationInfoValue(conversationInfoAbout, partnerProfile?.about || "لا توجد نبذة متاحة.");
     const linksResult = await supabase.rpc("get_visible_profile_links", { p_user_id: partner.id });
     if (!isCurrent()) return;
@@ -6487,7 +6487,7 @@ async function updateConversationInfo() {
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         a.textContent = link.label?.trim() || (() => { try { return new URL(link.url).hostname; } catch { return link.url; } })();
-        a.setAttribute("aria-label", (link.label?.trim() || link.url) + (localStorage.getItem("mersal-language")==="en" ? ", external link" : "، رابط خارجي"));
+        a.setAttribute("aria-label", (link.label?.trim() || link.url) + (document.documentElement.lang === "en" ? ", external link" : "، رابط خارجي"));
         li.append(a);
         conversationInfoLinks.append(li);
       }
@@ -6530,7 +6530,7 @@ async function updateConversationInfo() {
   updateConversationMessageExpirySaveButton();
 
   const createdAt = conversation.created_at;
-  setConversationInfoValue(conversationInfoCreated, createdAt ? new Date(createdAt).toLocaleDateString(localStorage.getItem("mersal-language")==="en"?"en-US":"ar-JO", { dateStyle: "long" }) : "غير متوفر");
+  setConversationInfoValue(conversationInfoCreated, createdAt ? new Date(createdAt).toLocaleDateString(document.documentElement.lang === "en"?"en-US":"ar-JO", { dateStyle: "long" }) : "غير متوفر");
   setConversationInfoValue(conversationInfoCount, "جارٍ التحميل…");
   conversationSearchArea.hidden = true;
   conversationSearchInput.value = "";
@@ -6592,7 +6592,7 @@ async function updateConversationInfo() {
   ]);
   if (!isCurrent()) return;
   if (error) setConversationInfoValue(conversationInfoCount, "تعذر تحميل العدد");
-  else setConversationInfoValue(conversationInfoCount, new Intl.NumberFormat(localStorage.getItem("mersal-language")==="en"?"en-US":"ar-JO").format(count || 0));
+  else setConversationInfoValue(conversationInfoCount, new Intl.NumberFormat(document.documentElement.lang === "en"?"en-US":"ar-JO").format(count || 0));
   if (preferenceError) {
     activeConversationMuted = false;
     announce("تعذر تحميل إعداد الإشعارات لهذه المحادثة.", "error");
@@ -6881,7 +6881,7 @@ async function loadGroupManagement(expectedConversationId = activeConversation?.
   activeGroupMemberIds=new Set(displayMembers.map(member=>member.user_id));
   if (activeConversation?.id === expectedConversationId) {
     activeGroupMemberCount = displayMembers.length;
-    if(groupMemberCountLabel)groupMemberCountLabel.textContent=new Intl.NumberFormat(localStorage.getItem("mersal-language")==="en"?"en-US":"ar-JO").format(displayMembers.length);
+    if(groupMemberCountLabel)groupMemberCountLabel.textContent=new Intl.NumberFormat(document.documentElement.lang === "en"?"en-US":"ar-JO").format(displayMembers.length);
     updateGroupHeaderAccessibleLabel();
   }
   const ids=[...activeGroupMemberIds];let profiles=[];
@@ -6897,7 +6897,7 @@ async function loadGroupManagement(expectedConversationId = activeConversation?.
     const memberName=safeText("span","group-member-display-name",name);
     memberName.setAttribute("data-no-translate","");
     memberButton.append(memberName);
-    if(isSelf)memberButton.append(document.createTextNode(localStorage.getItem("mersal-language")==="en"?" (You)":" (أنت)"));
+    if(isSelf)memberButton.append(document.createTextNode(document.documentElement.lang === "en"?" (You)":" (أنت)"));
     const english = localStorage.getItem("mersal-language") === "en";
     memberButton.setAttribute("aria-label", name + (isSelf ? (english ? ", you" : "، أنت") : "") + (english ? ", " : "، ") + (english ? (isGroupOwner ? "Group creator" : member.role === "admin" ? "Admin" : "Member") : roleLabel));
     memberButton.addEventListener("click",()=>openGroupMemberOptions(member.user_id,name,roleLabel,member.role,isGroupOwner,permissions,memberButton));
