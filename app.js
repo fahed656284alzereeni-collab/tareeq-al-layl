@@ -9444,9 +9444,9 @@ const photoEditor=document.createElement("section");photoEditor.className="setti
 const aboutEditor=document.createElement("form");aboutEditor.className="profile-settings-form";aboutEditor.hidden=true;aboutEditor.append(aboutSection);
 const aboutSave=document.createElement("button");aboutSave.id="save-profile-about";aboutSave.type="submit";aboutSave.className="primary-button";aboutSave.textContent="حفظ النبذة";aboutEditor.append(aboutSave);
 profileForm.after(photoEditor,aboutEditor);
-const photoEntry=document.createElement("button"),aboutEntry=document.createElement("button");
-for(const [button,label] of [[photoEntry,"الصورة الشخصية"],[aboutEntry,"النبذة"]]){button.type="button";button.className="settings-menu-button";button.textContent=label;}
-profileForm.before(photoEntry,aboutEntry);
+const photoEntry=document.createElement("button"),aboutEntry=document.createElement("button"),linksEntry=document.createElement("button");
+for(const [button,label] of [[photoEntry,"الصورة الشخصية"],[aboutEntry,"النبذة"],[linksEntry,"روابطي"]]){button.type="button";button.className="settings-menu-button";button.textContent=label;}
+profileForm.before(photoEntry,aboutEntry,linksEntry);
 aboutEditor.addEventListener("submit",async e=>{e.preventDefault();if(!currentUser)return;profileAboutSaveInProgress=true;updateProfileSaveButton();try{const owner=currentUser.id;const about=settingsAboutInput.value.trim();if(about.length>200){announce("النبذة يجب ألا تتجاوز 200 حرفًا.","error");return;}const {error}=await supabase.from("profiles").update({about,updated_at:new Date().toISOString()}).eq("id",owner);if(error)throw error;if(owner!==currentUser?.id)return;profileSavedAbout=about;await Promise.allSettled([loadPeople(),loadConversations()]);announce("تم حفظ النبذة.","success");}catch(error){announce("تعذر حفظ النبذة: "+(error.message||"حاول مرة أخرى."),"error");}finally{profileAboutSaveInProgress=false;updateProfileSaveButton();}});
 const nameLabel=profileForm.querySelector('label[for="settings-display-name"]');
 const nameField=document.createElement("div");nameField.className="profile-settings-form";nameLabel.before(nameField);nameField.append(nameLabel,displayNameInput);
@@ -9459,21 +9459,22 @@ profileForm.before(nameEntry,usernameEntry,usernameForm);
 let profileEditor=null;
 function showProfileEditor(editor){
  profileEditor=editor;
- const linksEditor=document.querySelector("#profile-links-editor"); if(linksEditor)linksEditor.hidden=!!editor;nameEntry.hidden=usernameEntry.hidden=photoEntry.hidden=aboutEntry.hidden=!!editor;
+ const linksEditor=document.querySelector("#profile-links-editor"); if(linksEditor)linksEditor.hidden=editor!=="links";nameEntry.hidden=usernameEntry.hidden=photoEntry.hidden=aboutEntry.hidden=linksEntry.hidden=!!editor;
  photoEditor.hidden=editor!=="photo";aboutEditor.hidden=editor!=="about";
  photoSection.hidden=editor!=="photo";aboutSection.hidden=editor!=="about";
  usernameForm.hidden=editor!=="username";nameField.hidden=editor!=="name";
  for(const child of profileForm.children)if(child!==nameField)child.hidden=!!editor;
- profileForm.hidden=editor==="username";
+ profileForm.hidden=editor==="username"||editor==="links";
  displayNameInput.required=editor==="name";
  if(editor==="photo")chooseProfilePhotoButton.focus();else if(editor==="about")settingsAboutInput.focus();else if(editor==="name")displayNameInput.focus();else if(editor==="username"){usernameInput.disabled=true;usernameSave.disabled=true;void loadOwnUsername().then(()=>usernameInput.focus());}
- else nameEntry.focus();
+ else if(editor==="links")linksEntry.focus();else nameEntry.focus();
 }
 showProfileEditor(null);
 nameEntry.addEventListener("click",()=>showProfileEditor("name"));
 photoEntry.addEventListener("click",()=>showProfileEditor("photo"));
 aboutEntry.addEventListener("click",()=>showProfileEditor("about"));
 usernameEntry.addEventListener("click",()=>showProfileEditor("username"));
+linksEntry.addEventListener("click",()=>{showProfileEditor("links");void renderOwnProfileLinks().catch(error=>announce("تعذر تحميل الروابط: "+error.message,"error"));});
 nameSave.addEventListener("click",()=>{if(displayNameInput.reportValidity())settingsForm.requestSubmit();});
 profileBack.addEventListener("click",e=>{if(profileEditor){e.stopImmediatePropagation();profileSettingsView.hidden=false;settingsHome.hidden=true;showProfileEditor(null);}},true);
 document.querySelector("#open-profile-settings").addEventListener("click",()=>{if(!profileEditor)nameEntry.focus();});
