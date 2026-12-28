@@ -1142,8 +1142,8 @@ const mersalTranslations = {
   "قد نقيّد الحساب الذي يُستخدم للإساءة أو الإضرار بالتطبيق أو بالمستخدمين. ويمكنك حذف حسابك من قسم الحساب في الإعدادات.":"We may restrict accounts used to abuse or harm the app or its users. You can delete your account from the Account section in Settings.",
   "إذا كان لديك سؤال أو مشكلة، تواصل معنا من قسم المساعدة والدعم داخل مرسال.":"If you have a question or a problem, contact us through Help & Support in Mersal.",
   "العودة إلى مرسال":"Back to Mersal",
-  "فتح باستخدام مصادقة الجهاز": "Unlock with device authentication",
-  "فتح مرسال بالرمز": "Unlock Mersal with passcode",
+
+
   "إعادة المحاولة": "Try again",
   "نسخ تفاصيل الخطأ": "Copy error details",
   "الحساب": "Account",
@@ -1157,7 +1157,7 @@ const mersalTranslations = {
   "تسجيل الخروج": "Log out",
   "حذف الحساب": "Delete account",
   "حفظ الاستثناءات": "Save exclusions",
-  "إيقاف قفل مرسال": "Turn off Mersal lock",
+
   "رجوع إلى الخصوصية": "Back to privacy",
   "إرسال طلب مساعدة جديد": "Send a new support request",
   "طلباتي السابقة ومتابعتها": "My requests and tracking",
@@ -1262,6 +1262,23 @@ const mersalTranslations = {
   "تعذر حذف الرابط.":"Could not delete the link.",
   "لا توجد روابط مضافة.":"No links added.",
   "لم يضف هذا المستخدم روابط.":"This user has not added any links.",
+  "Mersal AI، موثّق، تم التحقق منه، مساعدك الذكي من مرسال":"Mersal AI, verified, official Mersal assistant",
+  "موثّق · تم التحقق منه":"Verified · Official",
+  "مساعدك الذكي من مرسال":"Your smart assistant from Mersal",
+  "Mersal AI":"Mersal AI",
+  "محادثة Mersal AI":"Mersal AI chat",
+  "مرحبًا! أنا Mersal AI، مساعدك الذكي من مرسال. كيف أقدر أساعدك؟":"Hello! I'm Mersal AI, your smart assistant from Mersal. How can I help?",
+  "تُرسل رسائلك إلى OpenAI لمعالجتها والرد عليها. لا تشارك معلومات حساسة.":"Your messages are sent to OpenAI for processing. Do not share sensitive information.",
+  "اكتب رسالتك إلى Mersal AI":"Write a message to Mersal AI",
+  "إرسال رسالة إلى Mersal AI":"Send a message to Mersal AI",
+  "جارٍ تجهيز Mersal AI…":"Preparing Mersal AI…",
+  "Mersal AI يكتب…":"Mersal AI is typing…",
+  "تعذر الاتصال بـ Mersal AI. حاول مرة أخرى.":"Could not connect to Mersal AI. Please try again.",
+  "تم إرسال رسائل كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مجددًا.":"Too many messages in a short time. Wait a moment and try again.",
+  "المحادثة طويلة جدًا. ابدأ محادثة جديدة للمتابعة.":"This conversation is too long. Start a new chat to continue.",
+  "خدمة Mersal AI غير مهيأة بعد.":"Mersal AI is not configured yet.",
+  "أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI.":"You are not signed in. Sign in to use Mersal AI.",
+  "لا يمكن إرسال رسالة فارغة.":"You cannot send an empty message.",
 };
 const mersalOriginalText = new WeakMap();
 const mersalOriginalAttributes = new WeakMap();
@@ -1312,7 +1329,7 @@ function mersalTranslateAttributes(element, language) {
   }
 }
 function mersalTranslateTree(root=document) {
-  const language=localStorage.getItem("mersal-language")==="en"?"en":"ar";
+  const language=document.documentElement.lang === "en"?"en":"ar";
   if(root.nodeType===Node.TEXT_NODE){mersalTranslateTextNode(root,language);return;}
   if(root.nodeType===Node.ELEMENT_NODE)mersalTranslateAttributes(root,language);
   const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -1337,7 +1354,7 @@ function applyMersalLanguage(language, persist=true) {
 }
 applyMersalLanguage(localStorage.getItem("mersal-language")||"ar",false);
 const mersalLanguageObserver=new MutationObserver(records=>{
-  const language=localStorage.getItem("mersal-language")==="en"?"en":"ar";
+  const language=document.documentElement.lang === "en"?"en":"ar";
   for(const record of records){
     if(record.type==="characterData")mersalTranslateTextNode(record.target,language);
     else for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE)mersalTranslateTree(node);
@@ -1542,6 +1559,12 @@ updateProfileSaveButton();
 const conversationInfoAbout = $("#conversation-info-about");
 const conversationInfoLinksRow = $("#conversation-info-links-row");
 const conversationInfoLinks = $("#conversation-info-links");
+const conversationInfoLinksPanel = $("#conversation-info-links-panel");
+const backConversationInfoLinks = $("#back-conversation-info-links");
+let conversationInfoVisibility = null;
+function restoreConversationInfo() { if (!conversationInfoVisibility) return; conversationInfoLinksPanel.hidden = true; conversationInfoVisibility.forEach(([el, hidden]) => { el.hidden = hidden; }); conversationInfoVisibility = null; }
+conversationInfoLinksRow?.addEventListener("click", () => { const section = conversationInfoLinksRow.parentElement; if (!section || !backConversationInfoLinks) return; restoreConversationInfo(); conversationInfoVisibility = [...section.children].filter(el => el !== conversationInfoLinksPanel).map(el => [el, el.hidden]); conversationInfoVisibility.forEach(([el]) => { el.hidden = true; }); conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = document.documentElement.lang === "en" ? "Back to chat info" : "رجوع إلى معلومات المحادثة"; backConversationInfoLinks.focus(); });
+backConversationInfoLinks?.addEventListener("click", () => { restoreConversationInfo(); conversationInfoLinksRow.focus(); });
 const conversationInfoPhoto = $("#conversation-info-photo");
 const conversationInfoPhotoRow = $("#conversation-info-photo-row");
 const individualConversationInfoList=$("#individual-conversation-info-list");
@@ -1587,6 +1610,7 @@ const pushNotificationsHelp = $("#push-notifications-help");
 let settingsReturnFocus = null;
 const newChatButton=$("#new-chat-button"),newChatPanel=$("#new-chat-panel"),closeNewChatButton=$("#close-new-chat");
 const privateChatView=$("#private-chat-view"),groupChatView=$("#group-chat-view"),groupNameInput=$("#group-name");
+const mersalAIView=$("#mersal-ai-view"),mersalAIOpenButton=$("#mersal-ai-open"),mersalAIMessages=$("#mersal-ai-messages"),mersalAIForm=$("#mersal-ai-form"),mersalAIInput=$("#mersal-ai-input"),mersalAISend=$("#mersal-ai-send"),mersalAIStatus=$("#mersal-ai-status");
 const newGroupDescriptionInput=$("#new-group-description"),newGroupPhotoInput=$("#new-group-photo-input"),newGroupPhotoPreview=$("#new-group-photo-preview"),newGroupPhotoChooseButton=$("#new-group-photo-choose"),newGroupPhotoRemoveButton=$("#new-group-photo-remove");
 let selectedGroupCreationPhoto=null,newGroupPhotoPreviewUrl=null;
 const groupPeopleSearch=$("#group-people-search"),groupPeopleList=$("#group-people-list"),createGroupButton=$("#create-group-button");
@@ -2297,7 +2321,7 @@ let attachmentViewerReturnFocus = null;
 function trapDialogTabKey(event, dialog) {
   if (event.key !== "Tab") return;
   const focusable = [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
-    .filter(element => !element.hidden && element.getAttribute("aria-hidden") !== "true" && element.getClientRects().length);
+    .filter(element => !element.closest('[hidden],[aria-hidden="true"],[inert]') && element.getClientRects().length);
   if (!focusable.length) {
     event.preventDefault();
     dialog.focus();
@@ -2315,7 +2339,7 @@ function trapDialogTabKey(event, dialog) {
 function keepDialogFocusInside(dialog, event) {
   if (event.key !== "Tab") return;
   const focusable = [...dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
-    .filter(element => !element.hidden && element.getAttribute("aria-hidden") !== "true" && element.getClientRects().length);
+    .filter(element => !element.closest('[hidden],[aria-hidden="true"],[inert]') && element.getClientRects().length);
   if (!focusable.length) {
     event.preventDefault();
     if (!dialog.hasAttribute("tabindex")) dialog.setAttribute("tabindex", "-1");
@@ -2354,7 +2378,7 @@ document.addEventListener("focusin", event => {
   const activeDialog = getTopModalDialog();
   if (!activeDialog || activeDialog.contains(event.target)) return;
   const focusable = [...activeDialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
-    .filter(element => !element.hidden && element.getAttribute("aria-hidden") !== "true" && element.getClientRects().length);
+    .filter(element => !element.closest('[hidden],[aria-hidden="true"],[inert]') && element.getClientRects().length);
   (focusable[0] || activeDialog).focus();
 }, true);
 function closeAttachmentViewer() {
@@ -3007,7 +3031,6 @@ async function handleSession(session, authEvent = "UNKNOWN") {
   supportAdminButton.hidden = !isMersalDeveloper();
   authPanel.hidden = true;
   workspace.hidden = false;
-  if (isAppLockEnabled()) lockAppIfRequired(true);
   bottomNavigation.hidden = false;
   setActiveBottomTab("home");
   account.textContent = "";
@@ -4059,7 +4082,7 @@ async function renderOwnProfileLinks() {
     const label = document.createElement("span");
     label.textContent = link.label || link.url;
     const edit = document.createElement("button");
-    edit.type = "button"; edit.className = "quiet-button"; edit.textContent = "تعديل";
+    edit.type = "button"; edit.className = "quiet-button"; edit.textContent = "تعديل"; edit.setAttribute("aria-label", (document.documentElement.lang === "en" ? "Edit link: " : "تعديل الرابط: ") + (link.label || link.url));
     edit.addEventListener("click", () => {
       editingProfileLinkId = link.id;
       profileLinkLabelInput.value = link.label || "";
@@ -4068,7 +4091,7 @@ async function renderOwnProfileLinks() {
       profileLinkLabelInput.focus();
     });
     const remove = document.createElement("button");
-    remove.type = "button"; remove.className = "quiet-button"; remove.textContent = "حذف الرابط";
+    remove.type = "button"; remove.className = "quiet-button"; remove.textContent = "حذف الرابط"; remove.setAttribute("aria-label", (document.documentElement.lang === "en" ? "Delete link: " : "حذف الرابط: ") + (link.label || link.url));
     remove.addEventListener("click", async () => {
       try {
         const result = await supabase.from("profile_links").delete().eq("id", link.id).eq("user_id", owner);
@@ -4785,9 +4808,9 @@ saveBroadcastListButton.addEventListener("click", async () => {
   }
 });
 function setNewChatNavigationHidden(hidden){const nav=document.querySelector("#bottom-navigation");if(!nav)return;if(hidden){nav.hidden=true;nav.setAttribute("aria-hidden","true");nav.inert=true;}else{nav.removeAttribute("aria-hidden");nav.inert=false;nav.hidden=!currentUser;}}
-function openNewChat(){setNewChatNavigationHidden(true);closeNewChatButton.textContent="إغلاق";newChatPanel.classList.remove("new-chat-subview");newChatReturnFocus=newChatButton;newChatPanel.hidden=false;privateChatView.hidden=true;groupChatView.hidden=true;newPrivateChatButton.hidden=false;newGroupChatButton.hidden=false;newBroadcastListButton.hidden=false;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=false;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=false;closeNewChatButton.focus();}
+function openNewChat(){setNewChatNavigationHidden(true);closeNewChatButton.textContent="إغلاق";newChatPanel.classList.remove("new-chat-subview");newChatReturnFocus=newChatButton;newChatPanel.hidden=false;privateChatView.hidden=true;groupChatView.hidden=true;if(mersalAIView)mersalAIView.hidden=true;newPrivateChatButton.hidden=false;newGroupChatButton.hidden=false;newBroadcastListButton.hidden=false;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=false;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=false;closeNewChatButton.focus();}
 function closeNewChat(){newChatPanel.hidden=true;setNewChatNavigationHidden(false);if(newChatReturnFocus?.isConnected)newChatReturnFocus.focus();}
-newChatButton.addEventListener("click",openNewChat);closeNewChatButton.addEventListener("click",()=>{if(!privateChatView.hidden||!groupChatView.hidden)openNewChat();else closeNewChat();});
+newChatButton.addEventListener("click",openNewChat);closeNewChatButton.addEventListener("click",()=>{if(!privateChatView.hidden||!groupChatView.hidden||(mersalAIView&&!mersalAIView.hidden))openNewChat();else closeNewChat();});
 newChatPanel.addEventListener("keydown",e=>{if(e.key==="Escape")closeNewChat();});
 selfChatButton?.addEventListener("click", async ()=>{
   if (!currentUser) return;
@@ -4818,8 +4841,110 @@ selfChatButton?.addEventListener("click", async ()=>{
     announce("تعذر فتح محادثتك مع نفسك: " + (error.message || "حاول مرة أخرى."), "error");
   } finally { selfChatButton.disabled = false; }
 });
-newPrivateChatButton.addEventListener("click",()=>{newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=false;groupChatView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";usernameSearchSequence++;renderPeople();peopleSearch.focus();});
-newGroupChatButton.addEventListener("click",()=>{if(!currentUser)return;selectedGroupMembers.clear();groupPeopleSearch.value="";groupPeopleResults=[];groupPeopleSearchSequence++;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=true;groupChatView.hidden=false;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
+
+const MERSAL_AI_HISTORY_KEY_PREFIX="mersal-ai-history-v1:";
+function readMersalAIHistory(){
+  if(!currentUser?.id)return [];
+  try{
+    const stored=JSON.parse(localStorage.getItem(MERSAL_AI_HISTORY_KEY_PREFIX+currentUser.id)||"[]");
+    return Array.isArray(stored)?stored.filter(item=>item&&["user","assistant"].includes(item.role)&&typeof item.content==="string").slice(-30):[];
+  }catch{return [];}
+}
+function saveMersalAIHistory(history){
+  if(!currentUser?.id)return;
+  try{localStorage.setItem(MERSAL_AI_HISTORY_KEY_PREFIX+currentUser.id,JSON.stringify(history.slice(-30)));}catch{}
+}
+function appendMersalAIMessage(role,content){
+  const item=document.createElement("div");
+  item.className="mersal-ai-message "+(role==="user"?"is-user":"is-assistant");
+  const name=document.createElement("span");
+  name.className="mersal-ai-message-author";
+  name.textContent=role==="user"?(document.documentElement.lang === "en"?"You":"أنت"):"Mersal AI";
+  const body=document.createElement("p");
+  body.className="mersal-ai-message-content";
+  body.textContent=content;
+  item.append(name,body);
+  mersalAIMessages.append(item);
+  mersalAIMessages.scrollTop=mersalAIMessages.scrollHeight;
+  return item;
+}
+function renderMersalAIHistory(){
+  if(!mersalAIMessages)return;
+  mersalAIMessages.replaceChildren();
+  const history=readMersalAIHistory();
+  if(!history.length){
+    const welcome=document.createElement("p");
+    welcome.className="mersal-ai-welcome";
+    welcome.textContent=document.documentElement.lang === "en"?"Hello! I'm Mersal AI, your smart assistant from Mersal. How can I help?":"مرحبًا! أنا Mersal AI، مساعدك الذكي من مرسال. كيف أقدر أساعدك؟";
+    mersalAIMessages.append(welcome);
+  }else history.forEach(item=>appendMersalAIMessage(item.role,item.content));
+}
+mersalAIOpenButton?.addEventListener("click",()=>{
+  if(!currentUser){announce("أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI.","error");return;}
+  newChatPanel.classList.add("new-chat-subview");
+  closeNewChatButton.textContent="رجوع";
+  privateChatView.hidden=true;groupChatView.hidden=true;mersalAIView.hidden=false;
+  newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;
+  if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;
+  if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;
+  renderMersalAIHistory();
+  mersalAIInput.focus();
+});
+mersalAIForm?.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const text=mersalAIInput.value.trim(),owner=currentUser?.id;
+  if(!text){announce("لا يمكن إرسال رسالة فارغة.","error");return;}
+  if(!owner||!mersalAIView||mersalAIView.hidden)return;
+  const history=readMersalAIHistory();
+  history.push({role:"user",content:text});
+  saveMersalAIHistory(history);
+  appendMersalAIMessage("user",text);
+  mersalAIInput.value="";
+  mersalAISend.disabled=true;
+  mersalAIInput.disabled=true;
+  mersalAIStatus.textContent="Mersal AI يكتب…";
+  const pending=appendMersalAIMessage("assistant", "…");
+  pending.classList.add("is-pending");
+  try{
+    const {data,error}=await supabase.auth.getSession();
+    if(error)throw error;
+    const accessToken=data?.session?.access_token;
+    if(!accessToken)throw new Error("not-authenticated");
+    const response=await fetch("/api/mersal-ai",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+accessToken},body:JSON.stringify({messages:history.slice(-16)})});
+    const result=await response.json().catch(()=>({}));
+    if(!response.ok){
+      if(response.status===503&&result.code==="cloudflare-ai-not-configured")throw new Error("cloudflare-ai-not-configured");
+      if((response.status===401||response.status===403)&&result.code==="cloudflare-auth-failed")throw new Error("cloudflare-auth-failed");
+      if(response.status===429&&result.code==="cloudflare-rate-limit")throw new Error("cloudflare-rate-limit");
+      if(response.status===503&&result.code==="cloudflare-ai-unavailable")throw new Error("cloudflare-ai-unavailable");
+      if(response.status===401)throw new Error("not-authenticated");
+      if(response.status===429)throw new Error("rate-limit");
+      if(response.status===413)throw new Error("conversation-too-long");
+      throw new Error("request-failed");
+    }
+    const reply=String(result.reply||"").trim();
+    if(!reply)throw new Error("request-failed");
+    pending.remove();
+    mersalAIStatus.textContent="";
+    history.push({role:"assistant",content:reply});
+    saveMersalAIHistory(history);
+    appendMersalAIMessage("assistant",reply);
+  }catch(error){
+    pending.remove();
+    const isEnglish=document.documentElement.lang === "en";
+    const message=error.message==="cloudflare-ai-not-configured"?(isEnglish?"Cloudflare Workers AI credentials are not configured for this deployment yet.":"بيانات ربط Cloudflare Workers AI غير مضبوطة لهذا النشر بعد."):error.message==="cloudflare-auth-failed"?(isEnglish?"Cloudflare AI authentication failed. Check the API token and account ID.":"فشلت مصادقة Cloudflare AI. تحقق من رمز API ومعرّف الحساب."):error.message==="cloudflare-rate-limit"?(isEnglish?"The free Cloudflare AI usage limit has been reached. Try again later.":"تم بلوغ حد الاستخدام المجاني لـ Cloudflare AI. حاول لاحقًا."):error.message==="cloudflare-ai-unavailable"?(isEnglish?"Cloudflare AI is temporarily unavailable. Try again shortly.":"خدمة Cloudflare AI غير متاحة مؤقتًا. حاول بعد قليل."):error.message==="not-authenticated"?(isEnglish?"You are signed out. Sign in to use Mersal AI.":"أنت غير مسجل الدخول. سجّل الدخول لاستخدام Mersal AI."):error.message==="rate-limit"?(isEnglish?"Too many messages were sent. Wait a moment and try again.":"تم إرسال رسائل كثيرة خلال وقت قصير. انتظر قليلًا ثم حاول مجددًا."):error.message==="conversation-too-long"?(isEnglish?"This conversation is too long. Start a new one to continue.":"المحادثة طويلة جدًا. ابدأ محادثة جديدة للمتابعة."):(isEnglish?"Could not connect to Mersal AI. Please try again.":"تعذر الاتصال بـ Mersal AI. حاول مرة أخرى.");
+    mersalAIStatus.textContent=message;
+  }finally{
+    mersalAISend.disabled=false;mersalAIInput.disabled=false;
+    if(currentUser?.id===owner)mersalAIInput.focus();
+  }
+});
+mersalAIInput?.addEventListener("keydown",event=>{
+  if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();if(!mersalAISend.disabled)mersalAIForm.requestSubmit();}
+});
+
+newPrivateChatButton.addEventListener("click",()=>{newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=false;groupChatView.hidden=true;if(mersalAIView)mersalAIView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;peopleSearch.value="";usernameSearchSequence++;renderPeople();peopleSearch.focus();});
+newGroupChatButton.addEventListener("click",()=>{if(!currentUser)return;selectedGroupMembers.clear();groupPeopleSearch.value="";groupPeopleResults=[];groupPeopleSearchSequence++;if(createChannelFromNewChatButton)createChannelFromNewChatButton.hidden=true;if(createCommunityFromNewChatButton)createCommunityFromNewChatButton.hidden=true;groupNameInput.value="";newGroupDescriptionInput.value="";groupPeopleSearch.value="";selectedGroupCreationPhoto=null;newGroupPhotoInput.value="";if(newGroupPhotoPreviewUrl){URL.revokeObjectURL(newGroupPhotoPreviewUrl);newGroupPhotoPreviewUrl=null;}newGroupPhotoPreview.removeAttribute("src");newGroupPhotoPreview.hidden=true;newGroupPhotoRemoveButton.hidden=true;newChatPanel.classList.add("new-chat-subview");closeNewChatButton.textContent="رجوع";privateChatView.hidden=true;groupChatView.hidden=false;if(mersalAIView)mersalAIView.hidden=true;newPrivateChatButton.hidden=true;newGroupChatButton.hidden=true;newBroadcastListButton.hidden=true;renderGroupPeople();groupNameInput.focus();});
 peopleSearch.addEventListener("input",()=>{clearTimeout(usernameSearchTimer);usernameSearchSequence++;newChatSearchResults=[];renderPeople();usernameSearchTimer=setTimeout(()=>{void searchPeople().catch(error=>console.warn("تعذر البحث عن الأشخاص:",error));},300);});groupPeopleSearch.addEventListener("input",()=>{clearTimeout(groupPeopleSearchTimer);groupPeopleSearchSequence++;groupPeopleResults=[];renderGroupPeople();groupPeopleSearchTimer=setTimeout(()=>{void searchGroupPeople().catch(error=>console.warn("تعذر البحث عن أعضاء المجموعة:",error));},300);});
 newGroupPhotoChooseButton.addEventListener("click",()=>newGroupPhotoInput.click());
 newGroupPhotoInput.addEventListener("change",()=>{
@@ -6348,7 +6473,7 @@ async function updateConversationInfo() {
     const joinDateResult = await supabase.rpc("get_profile_join_date", { p_user_id: partner.id });
     if (!isCurrent()) return;
     const joinedAt = joinDateResult.error ? null : joinDateResult.data;
-    setConversationInfoValue(conversationInfoJoined, joinedAt ? new Date(joinedAt).toLocaleDateString(localStorage.getItem("mersal-language")==="en"?"en-US":"ar-JO", { dateStyle: "long" }) : "غير متوفر");
+    setConversationInfoValue(conversationInfoJoined, joinedAt ? new Date(joinedAt).toLocaleDateString(document.documentElement.lang === "en"?"en-US":"ar-JO", { dateStyle: "long" }) : "غير متوفر");
     setConversationInfoValue(conversationInfoAbout, partnerProfile?.about || "لا توجد نبذة متاحة.");
     const linksResult = await supabase.rpc("get_visible_profile_links", { p_user_id: partner.id });
     if (!isCurrent()) return;
@@ -6361,7 +6486,7 @@ async function updateConversationInfo() {
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         a.textContent = link.label?.trim() || (() => { try { return new URL(link.url).hostname; } catch { return link.url; } })();
-        a.setAttribute("aria-label", (link.label?.trim() || link.url) + "، رابط خارجي");
+        a.setAttribute("aria-label", (link.label?.trim() || link.url) + (document.documentElement.lang === "en" ? ", external link" : "، رابط خارجي"));
         li.append(a);
         conversationInfoLinks.append(li);
       }
@@ -6404,7 +6529,7 @@ async function updateConversationInfo() {
   updateConversationMessageExpirySaveButton();
 
   const createdAt = conversation.created_at;
-  setConversationInfoValue(conversationInfoCreated, createdAt ? new Date(createdAt).toLocaleDateString(localStorage.getItem("mersal-language")==="en"?"en-US":"ar-JO", { dateStyle: "long" }) : "غير متوفر");
+  setConversationInfoValue(conversationInfoCreated, createdAt ? new Date(createdAt).toLocaleDateString(document.documentElement.lang === "en"?"en-US":"ar-JO", { dateStyle: "long" }) : "غير متوفر");
   setConversationInfoValue(conversationInfoCount, "جارٍ التحميل…");
   conversationSearchArea.hidden = true;
   conversationSearchInput.value = "";
@@ -6466,7 +6591,7 @@ async function updateConversationInfo() {
   ]);
   if (!isCurrent()) return;
   if (error) setConversationInfoValue(conversationInfoCount, "تعذر تحميل العدد");
-  else setConversationInfoValue(conversationInfoCount, new Intl.NumberFormat(localStorage.getItem("mersal-language")==="en"?"en-US":"ar-JO").format(count || 0));
+  else setConversationInfoValue(conversationInfoCount, new Intl.NumberFormat(document.documentElement.lang === "en"?"en-US":"ar-JO").format(count || 0));
   if (preferenceError) {
     activeConversationMuted = false;
     announce("تعذر تحميل إعداد الإشعارات لهذه المحادثة.", "error");
@@ -6755,7 +6880,7 @@ async function loadGroupManagement(expectedConversationId = activeConversation?.
   activeGroupMemberIds=new Set(displayMembers.map(member=>member.user_id));
   if (activeConversation?.id === expectedConversationId) {
     activeGroupMemberCount = displayMembers.length;
-    if(groupMemberCountLabel)groupMemberCountLabel.textContent=new Intl.NumberFormat(localStorage.getItem("mersal-language")==="en"?"en-US":"ar-JO").format(displayMembers.length);
+    if(groupMemberCountLabel)groupMemberCountLabel.textContent=new Intl.NumberFormat(document.documentElement.lang === "en"?"en-US":"ar-JO").format(displayMembers.length);
     updateGroupHeaderAccessibleLabel();
   }
   const ids=[...activeGroupMemberIds];let profiles=[];
@@ -6771,7 +6896,7 @@ async function loadGroupManagement(expectedConversationId = activeConversation?.
     const memberName=safeText("span","group-member-display-name",name);
     memberName.setAttribute("data-no-translate","");
     memberButton.append(memberName);
-    if(isSelf)memberButton.append(document.createTextNode(localStorage.getItem("mersal-language")==="en"?" (You)":" (أنت)"));
+    if(isSelf)memberButton.append(document.createTextNode(document.documentElement.lang === "en"?" (You)":" (أنت)"));
     const english = localStorage.getItem("mersal-language") === "en";
     memberButton.setAttribute("aria-label", name + (isSelf ? (english ? ", you" : "، أنت") : "") + (english ? ", " : "، ") + (english ? (isGroupOwner ? "Group creator" : member.role === "admin" ? "Admin" : "Member") : roleLabel));
     memberButton.addEventListener("click",()=>openGroupMemberOptions(member.user_id,name,roleLabel,member.role,isGroupOwner,permissions,memberButton));
@@ -7177,6 +7302,9 @@ backToChatsButton.addEventListener("click", async () => {
 chatPartnerAccessible.addEventListener("click", async () => {
   if (!activeConversation) return;
   if (status.textContent) status.textContent = "";
+  restoreConversationInfo();
+  conversationInfoLinksPanel.hidden = true;
+  restoreConversationInfo();
   conversationInfoPanel.hidden = false;
   const chatHeader = chatView.querySelector(".chat-header");
   if (chatHeader) {
@@ -7188,6 +7316,7 @@ chatPartnerAccessible.addEventListener("click", async () => {
   closeConversationInfoButton.focus();
 });
 closeConversationInfoButton.addEventListener("click", () => {
+  restoreConversationInfo();
   conversationInfoPanel.hidden = true;
   document.body.classList.remove("conversation-info-fullscreen");
   const chatHeader = chatView.querySelector(".chat-header");
@@ -9185,237 +9314,8 @@ messageForm.addEventListener("submit", async (event) => {
 
 
 
-const removeAppPinButton = $("#remove-privacy-app-pin");
-const appPinFeedback = $("#privacy-app-lock-feedback");
-const appLockOverlay = $("#mersal-app-lock");
-const appLockPinInput = $("#mersal-app-lock-pin");
-const appLockSubmit = $("#mersal-app-lock-submit");
-const appLockFeedback = $("#mersal-app-lock-feedback");
-const appLockDelaySelect = $("#privacy-app-lock-delay");
-
-const registerDeviceUnlockButton = $("#register-device-unlock");
-const appLockDeviceButton = $("#mersal-app-lock-device");
-const appLockUsePinButton = $("#mersal-app-lock-use-pin");
-const APP_PIN_KEY = "mersal-device-pin-v1";
-const APP_LOCK_DELAY_KEY = "mersal-device-lock-delay-v1";
-const APP_LOCK_BACKGROUND_KEY = "mersal-device-lock-background-v1";
-const APP_LOCK_METHOD_KEY = "mersal-device-lock-method-v1";
-const APP_DEVICE_CREDENTIAL_KEY = "mersal-device-credential-v1";
-const APP_RP_ID = location.hostname;
-function getAppLockDelay() {
-  const value = Number(localStorage.getItem(APP_LOCK_DELAY_KEY) ?? "0");
-  return [0, 60000, 300000, 900000].includes(value) ? value : 0;
-}
-function getAppLockMethod() {
-  return localStorage.getItem(APP_LOCK_METHOD_KEY) === "device" && localStorage.getItem(APP_DEVICE_CREDENTIAL_KEY) ? "device" : "pin";
-}
-function bytesToBase64Url(bytes) {
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-function base64UrlToBytes(value) {
-  const padded = value.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((value.length + 3) % 4);
-  return Uint8Array.from(atob(padded), char => char.charCodeAt(0));
-}
-function randomChallenge() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return bytesToBase64Url(bytes);
-}
-function derEcdsaToRaw(signature) {
-  const bytes = new Uint8Array(signature);
-  if (bytes[0] !== 0x30) throw new Error("صيغة توقيع المصادقة غير مدعومة.");
-  let offset = 2;
-  if (bytes[1] & 0x80) offset += (bytes[1] & 0x7f);
-  if (bytes[offset++] !== 0x02) throw new Error("تعذر قراءة توقيع المصادقة.");
-  const rLength = bytes[offset++];
-  let r = bytes.slice(offset, offset + rLength);
-  offset += rLength;
-  if (bytes[offset++] !== 0x02) throw new Error("تعذر قراءة توقيع المصادقة.");
-  const sLength = bytes[offset++];
-  let s = bytes.slice(offset, offset + sLength);
-  while (r.length > 32 && r[0] === 0) r = r.slice(1);
-  while (s.length > 32 && s[0] === 0) s = s.slice(1);
-  if (r.length > 32 || s.length > 32) throw new Error("حجم توقيع المصادقة غير صالح.");
-  const raw = new Uint8Array(64);
-  raw.set(r, 32 - r.length);
-  raw.set(s, 64 - s.length);
-  return raw;
-}
-function isAppLockEnabled() { return Boolean(localStorage.getItem(APP_DEVICE_CREDENTIAL_KEY) && getAppLockMethod() === "device") || Boolean(localStorage.getItem(APP_PIN_KEY)); }
-async function isDeviceUnlockAvailable() {
-  try {
-    return Boolean(window.isSecureContext && window.PublicKeyCredential &&
-      await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
-  } catch { return false; }
-}
-async function refreshAppLockMethodOptions() {
-  const available = await isDeviceUnlockAvailable();
-  if (registerDeviceUnlockButton) registerDeviceUnlockButton.hidden = !available;
-}
-if (appLockDelaySelect) appLockDelaySelect.value = String(getAppLockDelay());
-appLockDelaySelect?.addEventListener("change", () => {
-  const delay = Number(appLockDelaySelect.value);
-  if (![0, 60000, 300000, 900000].includes(delay)) return;
-  localStorage.setItem(APP_LOCK_DELAY_KEY, String(delay));
-  appPinFeedback.textContent = "تم حفظ مدة قفل مرسال على هذا الجهاز.";
-});
-async function digestAppPin(pin, salt) {
-  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(pin), "PBKDF2", false, ["deriveBits"]);
-  const bits = await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:210000,hash:"SHA-256"},material,256);
-  return [...new Uint8Array(bits)].map(value => value.toString(16).padStart(2,"0")).join("");
-}
-async function registerDeviceUnlock() {
-  if (!await isDeviceUnlockAvailable()) {
-    appPinFeedback.textContent = "مصادقة الجهاز غير متاحة في هذا المتصفح أو على هذا الجهاز.";
-    return;
-  }
-  registerDeviceUnlockButton.disabled = true;
-  try {
-    const challenge = randomChallenge();
-    const credential = await navigator.credentials.create({
-      publicKey: {
-        challenge: base64UrlToBytes(challenge),
-        rp: { name: "مرسال", id: APP_RP_ID },
-        user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "mersal-device", displayName: "مرسال" },
-        pubKeyCredParams: [{ type: "public-key", alg: -7 }],
-        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
-        timeout: 60000,
-        attestation: "none"
-      }
-    });
-    const publicKey = credential?.response?.getPublicKey?.();
-    const algorithm = credential?.response?.getPublicKeyAlgorithm?.();
-    if (!credential || !publicKey || algorithm !== -7) throw new Error("هذا الجهاز لا يوفر مفتاح مصادقة متوافقًا مع مرسال.");
-    const stored = {
-      id: bytesToBase64Url(new Uint8Array(credential.rawId)),
-      publicKey: bytesToBase64Url(new Uint8Array(publicKey)),
-      algorithm,
-      rpId: APP_RP_ID
-    };
-    localStorage.setItem(APP_DEVICE_CREDENTIAL_KEY, JSON.stringify(stored));
-    localStorage.setItem(APP_LOCK_METHOD_KEY, "device");
-    localStorage.removeItem(APP_PIN_KEY);
-    await refreshAppLockMethodOptions();
-
-    appPinFeedback.textContent = "تم إعداد مصادقة الجهاز وإزالة رمز مرسال. قد يطلب نظام جهازك رمز الجهاز.";
-  } catch (error) {
-    console.warn("Mersal device authentication setup failed:", error);
-    appPinFeedback.textContent = error?.name === "NotAllowedError" ? "تم إلغاء إعداد مصادقة الجهاز أو لم يكتمل." : (error?.message || "تعذر إعداد مصادقة الجهاز.");
-  } finally {
-    registerDeviceUnlockButton.disabled = false;
-  }
-}
-function removeAppPin() {
-  localStorage.removeItem(APP_PIN_KEY);
-  localStorage.removeItem(APP_LOCK_BACKGROUND_KEY);
-  localStorage.removeItem(APP_DEVICE_CREDENTIAL_KEY);
-  localStorage.removeItem(APP_LOCK_METHOD_KEY);
-
-  appPinFeedback.textContent = "تم إيقاف قفل مرسال على هذا الجهاز.";
-  appLockOverlay.hidden = true;
-
-}
-async function verifyDeviceUnlock() {
-  const saved = JSON.parse(localStorage.getItem(APP_DEVICE_CREDENTIAL_KEY) || "null");
-  if (!saved || saved.rpId !== APP_RP_ID) throw new Error("مصادقة الجهاز غير مُعدة لهذا النطاق.");
-  const challenge = randomChallenge();
-  const credential = await navigator.credentials.get({
-    publicKey: {
-      challenge: base64UrlToBytes(challenge),
-      rpId: APP_RP_ID,
-      allowCredentials: [{ type: "public-key", id: base64UrlToBytes(saved.id) }],
-      userVerification: "required",
-      timeout: 60000
-    }
-  });
-  if (!credential || bytesToBase64Url(new Uint8Array(credential.rawId)) !== saved.id) throw new Error("لم يتم التعرف على بيانات مصادقة هذا الجهاز.");
-  const clientData = JSON.parse(new TextDecoder().decode(credential.response.clientDataJSON));
-  if (clientData.type !== "webauthn.get" || clientData.challenge !== challenge || clientData.origin !== location.origin) throw new Error("فشل التحقق من طلب مصادقة الجهاز.");
-  const authData = new Uint8Array(credential.response.authenticatorData);
-  const expectedRpHash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(APP_RP_ID)));
-  if (authData.length < 37 || authData.slice(0,32).some((byte,index) => byte !== expectedRpHash[index]) || !(authData[32] & 0x04)) {
-    throw new Error("لم يؤكد الجهاز تحقق المستخدم.");
-  }
-  const clientDataHash = new Uint8Array(await crypto.subtle.digest("SHA-256", credential.response.clientDataJSON));
-  const signed = new Uint8Array(authData.length + clientDataHash.length);
-  signed.set(authData);
-  signed.set(clientDataHash, authData.length);
-  const key = await crypto.subtle.importKey("spki", base64UrlToBytes(saved.publicKey), {name:"ECDSA",namedCurve:"P-256"}, false, ["verify"]);
-  const valid = await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"}, key, derEcdsaToRaw(credential.response.signature), signed);
-  if (!valid) throw new Error("تعذر التحقق من توقيع مصادقة الجهاز.");
-  return true;
-}
-function completeAppUnlock() {
-  appLockPinInput.value = "";
-  appLockFeedback.textContent = "";
-  appLockOverlay.hidden = true;
-  localStorage.removeItem(APP_LOCK_BACKGROUND_KEY);
-}
-async function unlockApp() {
-  if (!localStorage.getItem(APP_PIN_KEY)) { appLockOverlay.hidden = true; return true; }
-  const entered = appLockPinInput.value.trim();
-  if (!/^\d{6}$/.test(entered)) { appLockFeedback.textContent = "أدخل رمز PIN الاحتياطي المكون من 6 أرقام."; return false; }
-  const saved = JSON.parse(localStorage.getItem(APP_PIN_KEY) || "null");
-  const hash = await digestAppPin(entered, saved.salt);
-  if (hash !== saved.hash) { appLockFeedback.textContent = "الرمز غير صحيح."; appLockPinInput.value = ""; appLockPinInput.focus(); return false; }
-  completeAppUnlock();
-  return true;
-}
-async function unlockWithDevice() {
-  appLockDeviceButton.disabled = true;
-  try {
-    await verifyDeviceUnlock();
-    localStorage.removeItem(APP_PIN_KEY);
-    completeAppUnlock();
-  } catch (error) {
-    appLockFeedback.textContent = error?.name === "NotAllowedError" ? "لم تكتمل مصادقة الجهاز. حاول مجددًا." : (error?.message || "تعذر فتح مرسال بمصادقة الجهاز. حاول مجددًا.");
-  } finally {
-    appLockDeviceButton.disabled = false;
-  }
-}
-function lockAppIfRequired(force = false) {
-  if (!isAppLockEnabled()) return;
-  const backgroundAt = Number(localStorage.getItem(APP_LOCK_BACKGROUND_KEY) || "0");
-  const shouldLock = force || !backgroundAt || Date.now() - backgroundAt >= getAppLockDelay();
-  if (shouldLock) {
-    appLockOverlay.hidden = false;
-    const deviceMode = getAppLockMethod() === "device";
-    appLockDeviceButton.hidden = !deviceMode;
-    appLockUsePinButton.hidden = true;
-    appLockPinInput.hidden = deviceMode;
-    if (appLockPinInput.previousElementSibling) appLockPinInput.previousElementSibling.hidden = deviceMode;
-    appLockSubmit.hidden = deviceMode;
-    if (document.visibilityState !== "hidden") {
-      if (deviceMode) appLockDeviceButton.focus();
-      else appLockPinInput?.focus();
-    }
-  }
-}
-registerDeviceUnlockButton?.addEventListener("click", () => void registerDeviceUnlock());
-removeAppPinButton?.addEventListener("click", removeAppPin);
-appLockSubmit?.addEventListener("click", () => void unlockApp());
-appLockDeviceButton?.addEventListener("click", () => void unlockWithDevice());
-appLockUsePinButton?.addEventListener("click", () => {
-  appLockDeviceButton.hidden = true;
-  appLockUsePinButton.hidden = true;
-  appLockPinInput.hidden = false;
-  appLockSubmit.hidden = false;
-  appLockPinInput.focus();
-});
-appLockPinInput?.addEventListener("keydown", event => { if (event.key === "Enter") void unlockApp(); });
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden" && isAppLockEnabled()) {
-    localStorage.setItem(APP_LOCK_BACKGROUND_KEY, String(Date.now()));
-    if (getAppLockDelay() === 0) appLockOverlay.hidden = true;
-  } else if (document.visibilityState === "visible") {
-    lockAppIfRequired(false);
-  }
-});
-window.addEventListener("pageshow", () => {
-  if (isAppLockEnabled() && currentUser) lockAppIfRequired(false);
-});
-void refreshAppLockMethodOptions();
+// Retire legacy device-lock settings without blocking existing installations.
+for (const key of ["mersal-device-pin-v1", "mersal-device-lock-delay-v1", "mersal-device-lock-background-v1", "mersal-device-lock-method-v1", "mersal-device-credential-v1"]) localStorage.removeItem(key);
 // All session-dependent UI and handlers are now initialized. Process the earliest
 // captured auth event immediately; future auth events go straight to the queue.
 authHandlingReady = true;

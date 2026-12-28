@@ -450,7 +450,7 @@ export function initMersalCommunities({ supabase, getCurrentUser, announce, safe
     detailBack.focus();
   }
 
-  async function renderPosts(communityId) {
+  async function renderPosts(communityId, focusRequest = null) {
     if (activeCommunity?.id === communityId && activeCommunity.owner_id !== getCurrentUser()?.id && !isMember) {
       postsList.replaceChildren(safeText("li", "empty-item", t("انضم إلى المجتمع لمشاهدة المنشورات.", "Join this community to view posts.")));
       return;
@@ -481,6 +481,9 @@ export function initMersalCommunities({ supabase, getCurrentUser, announce, safe
         actions.className = "community-post-actions";
         const edit = safeText("button", "quiet-button", t("تعديل", "Edit"));
         edit.type = "button";
+        edit.setAttribute("aria-label", t("تعديل منشور المجتمع", "Edit community post"));
+        edit.dataset.postId = post.id;
+        edit.dataset.action = "edit";
         edit.addEventListener("click", () => {
           if (item.querySelector(".community-post-edit-form")) return;
           const editor = document.createElement("form");
@@ -531,12 +534,15 @@ export function initMersalCommunities({ supabase, getCurrentUser, announce, safe
               announce(t("تعذر تعديل المنشور: ", "Could not edit post: ") + update.error.message, "error");
               return;
             }
-            await renderPosts(communityId);
+            await renderPosts(communityId, { postId: post.id, action: "edit" });
             announce(t("تم تعديل المنشور.", "Post edited."));
           });
         });
         const remove = safeText("button", "danger-button", t("حذف", "Delete"));
         remove.type = "button";
+        remove.setAttribute("aria-label", t("حذف منشور المجتمع", "Delete community post"));
+        remove.dataset.postId = post.id;
+        remove.dataset.action = "delete";
         remove.addEventListener("click", async () => {
           if (!window.confirm(t("هل تريد حذف هذا المنشور؟", "Delete this post?"))) return;
           remove.disabled = true;
@@ -547,13 +553,17 @@ export function initMersalCommunities({ supabase, getCurrentUser, announce, safe
             announce(t("تعذر حذف المنشور: ", "Could not delete post: ") + update.error.message, "error");
             return;
           }
-          await renderPosts(communityId);
+          await renderPosts(communityId, { postId: post.id, action: "delete" });
           announce(t("تم حذف المنشور.", "Post deleted."));
         });
         actions.append(edit, remove);
         item.append(actions);
       }
       postsList.append(item);
+    }
+    if (focusRequest) {
+      const target = [...postsList.querySelectorAll("button[data-post-id]")].find(button => button.dataset.postId === focusRequest.postId && button.dataset.action === focusRequest.action);
+      target?.focus();
     }
   }
 
@@ -741,7 +751,7 @@ export function initMersalCommunities({ supabase, getCurrentUser, announce, safe
   detailBack.addEventListener("click", () => {
     showHome();
     renderList();
-    title.focus();
+    search.focus();
   });
   search.addEventListener("input", renderList);
   closeButton.addEventListener("click", close);
@@ -750,7 +760,7 @@ export function initMersalCommunities({ supabase, getCurrentUser, announce, safe
     if (event.key === "Escape") {
       event.preventDefault();
       if (!createView.hidden) { showHome(); createButton.focus(); }
-      else if (!detailView.hidden) { showHome(); title.focus(); }
+      else if (!detailView.hidden) { showHome(); search.focus(); }
       else close();
       return;
     }

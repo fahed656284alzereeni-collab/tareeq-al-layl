@@ -212,25 +212,31 @@ export function initMersalPosts({ supabase, getCurrentUser, announce, safeText }
       if (post.edited_at) article.append(safeText("span", "public-post-edited", t("تم التعديل", "Edited")));
       const actions = document.createElement("div");
       actions.className = "public-post-actions";
+      const isLiked = likedByMe.has(post.id);
+      const likesCount = likeCounts.get(post.id) || 0;
       const likeButton = makeButton(
-        (likedByMe.has(post.id) ? t("إلغاء الإعجاب", "Unlike") : t("إعجاب", "Like")) + " · " + (likeCounts.get(post.id) || 0),
+        (isLiked ? t("إلغاء الإعجاب", "Unlike") : t("إعجاب", "Like")) + " · " + likesCount,
         "quiet-button public-post-like",
         () => { void toggleLike(post.id, likedByMe.has(post.id)); },
-        t("إعجاب بالمنشور، عدد الإعجابات ", "Like post, likes ") + (likeCounts.get(post.id) || 0)
+        (isLiked ? t("إلغاء الإعجاب بالمنشور، عدد الإعجابات ", "Unlike post, likes ") : t("إعجاب بالمنشور، عدد الإعجابات ", "Like post, likes ")) + likesCount
       );
-      likeButton.setAttribute("aria-pressed", String(likedByMe.has(post.id)));
+      likeButton.setAttribute("aria-pressed", String(isLiked));
+      const commentsCount = commentCounts.get(post.id) || 0;
       const commentsButton = makeButton(
-        t("التعليقات", "Comments") + " · " + (commentCounts.get(post.id) || 0),
+        t("التعليقات", "Comments") + " · " + commentsCount,
         "quiet-button public-post-comments-toggle",
-        () => { void toggleComments(item, post); },
-        t("عرض التعليقات، عدد التعليقات ", "Show comments, comments ") + (commentCounts.get(post.id) || 0)
+        () => { void toggleComments(item, post, commentsButton); },
+        t("عرض التعليقات، عدد التعليقات ", "Show comments, comments ") + commentsCount
       );
+      commentsButton.id = "public-post-comments-toggle-" + post.id;
+      commentsButton.setAttribute("aria-expanded", "false");
+      commentsButton.setAttribute("aria-controls", "public-post-comments-" + post.id);
       actions.append(likeButton, commentsButton);
       if (post.author_id === user?.id) {
-        actions.append(makeButton(t("تعديل", "Edit"), "quiet-button", () => showEditForm(article, post)));
-        actions.append(makeButton(t("حذف", "Delete"), "danger-button", () => { void deletePost(post); }));
+        actions.append(makeButton(t("تعديل", "Edit"), "quiet-button", () => showEditForm(article, post), t("تعديل منشور ", "Edit post by ") + name));
+        actions.append(makeButton(t("حذف", "Delete"), "danger-button", () => { void deletePost(post); }, t("حذف منشور ", "Delete post by ") + name));
       } else {
-        actions.append(makeButton(t("إبلاغ", "Report"), "quiet-button", () => { void reportPost(post); }));
+        actions.append(makeButton(t("إبلاغ", "Report"), "quiet-button", () => { void reportPost(post); }, t("الإبلاغ عن منشور ", "Report post by ") + name));
       }
       article.append(actions);
       item.append(article);
@@ -254,12 +260,20 @@ export function initMersalPosts({ supabase, getCurrentUser, announce, safeText }
     await loadFeed(false);
   }
 
-  async function toggleComments(item, post) {
+  async function toggleComments(item, post, toggleButton) {
     const existing = item.querySelector(".public-post-comments");
-    if (existing) { existing.remove(); return; }
+    if (existing) {
+      existing.remove();
+      toggleButton?.setAttribute("aria-expanded", "false");
+      toggleButton?.setAttribute("aria-label", t("عرض التعليقات، عدد التعليقات ", "Show comments, comments ") + (commentCounts.get(post.id) || 0));
+      return;
+    }
     const section = document.createElement("section");
     section.className = "public-post-comments";
+    section.id = "public-post-comments-" + post.id;
     section.setAttribute("aria-label", t("تعليقات المنشور", "Post comments"));
+    toggleButton?.setAttribute("aria-expanded", "true");
+    toggleButton?.setAttribute("aria-label", t("إخفاء التعليقات، عدد التعليقات ", "Hide comments, comments ") + (commentCounts.get(post.id) || 0));
     const heading = safeText("p", "public-post-comments-title", t("التعليقات", "Comments"));
     section.append(heading);
     const commentsList = document.createElement("ul");
