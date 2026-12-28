@@ -47,6 +47,7 @@ export function initMersalChannels({ supabase, getCurrentUser, getConversations 
   let returnFocus = null;
   let busy = false;
   let postsRealtimeChannel = null;
+  let postFocusRequest = null;
 
   const isEnglish = () => document.documentElement.lang === "en";
   const t = (ar, en) => isEnglish() ? en : ar;
@@ -100,7 +101,7 @@ export function initMersalChannels({ supabase, getCurrentUser, getConversations 
       followButton.setAttribute("aria-pressed", String(Boolean(activeFollow)));
       followButton.setAttribute("aria-label", followButton.textContent);
       if (notificationsButton) {
-        notificationsButton.hidden = !activeFollow;
+        notificationsButton.hidden = activeChannel.owner_id === getCurrentUser()?.id || !activeFollow;
         notificationsButton.setAttribute("aria-pressed", String(Boolean(activeFollow?.notifications_enabled)));
         notificationsButton.setAttribute("aria-label", notificationsButton.textContent);
       }
@@ -287,6 +288,7 @@ export function initMersalChannels({ supabase, getCurrentUser, getConversations 
   }
 
   async function renderPosts(channelId) {
+    const requestedFocus = postFocusRequest;
     const result = await supabase.from("channel_posts")
       .select("id,channel_id,author_id,body,created_at,edited_at,is_deleted")
       .eq("channel_id", channelId).order("created_at", { ascending: false }).limit(100);
@@ -313,6 +315,9 @@ export function initMersalChannels({ supabase, getCurrentUser, getConversations 
         actions.className = "channel-post-actions";
         const edit = safeText("button", "quiet-button", t("تعديل", "Edit"));
         edit.type = "button";
+        edit.setAttribute("aria-label", t("تعديل تحديث القناة", "Edit channel update"));
+        edit.dataset.postId = post.id;
+        edit.dataset.action = "edit";
         edit.addEventListener("click", () => {
           if (item.querySelector(".channel-post-edit-form")) return;
           const editor = document.createElement("form");
@@ -362,12 +367,16 @@ export function initMersalChannels({ supabase, getCurrentUser, getConversations 
               announce(t("تعذر تعديل التحديث: ", "Could not edit update: ") + (update.error?.message || t("لم يتم حفظ التعديل.", "The update was not saved.")), "error");
               return;
             }
+            postFocusRequest = { postId: post.id, action: "edit" };
             await renderPosts(channelId);
             announce(t("تم تعديل التحديث.", "Update edited."));
           });
         });
         const remove = safeText("button", "danger-button", t("حذف", "Delete"));
         remove.type = "button";
+        remove.setAttribute("aria-label", t("حذف تحديث القناة", "Delete channel update"));
+        remove.dataset.postId = post.id;
+        remove.dataset.action = "delete";
         remove.addEventListener("click", async () => {
           if (!window.confirm(t("هل تريد حذف هذا التحديث؟", "Delete this update?"))) return;
           remove.disabled = true;
@@ -378,6 +387,7 @@ export function initMersalChannels({ supabase, getCurrentUser, getConversations 
             announce(t("تعذر حذف التحديث: ", "Could not delete update: ") + update.error.message, "error");
             return;
           }
+          postFocusRequest = { postId: post.id, action: "delete" };
           await renderPosts(channelId);
           announce(t("تم حذف التحديث.", "Update deleted."));
         });
@@ -385,6 +395,11 @@ export function initMersalChannels({ supabase, getCurrentUser, getConversations 
         item.append(actions);
       }
       postsList.append(item);
+    }
+    if (postFocusRequest && postFocusRequest === requestedFocus) {
+      const target = [...postsList.querySelectorAll("button[data-post-id]")].find(button => button.dataset.postId === requestedFocus.postId && button.dataset.action === requestedFocus.action);
+      target?.focus();
+      postFocusRequest = null;
     }
   }
 
