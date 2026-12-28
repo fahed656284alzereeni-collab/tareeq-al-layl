@@ -1559,6 +1559,10 @@ updateProfileSaveButton();
 const conversationInfoAbout = $("#conversation-info-about");
 const conversationInfoLinksRow = $("#conversation-info-links-row");
 const conversationInfoLinks = $("#conversation-info-links");
+const conversationInfoLinksPanel = $("#conversation-info-links-panel");
+const backConversationInfoLinks = $("#back-conversation-info-links");
+conversationInfoLinksRow?.addEventListener("click", () => { [...conversationInfoPanel.children].forEach(el => { if (el !== conversationInfoLinksPanel) el.hidden = true; }); conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = localStorage.getItem("mersal-language")==="en" ? "Back to chat info" : "رجوع إلى معلومات المحادثة"; backConversationInfoLinks.focus(); });
+backConversationInfoLinks?.addEventListener("click", async () => { conversationInfoLinksPanel.hidden = true; await updateConversationInfo(); closeConversationInfoButton.focus(); });
 const conversationInfoPhoto = $("#conversation-info-photo");
 const conversationInfoPhotoRow = $("#conversation-info-photo-row");
 const individualConversationInfoList=$("#individual-conversation-info-list");
@@ -4077,7 +4081,7 @@ async function renderOwnProfileLinks() {
     const label = document.createElement("span");
     label.textContent = link.label || link.url;
     const edit = document.createElement("button");
-    edit.type = "button"; edit.className = "quiet-button"; edit.textContent = "تعديل";
+    edit.type = "button"; edit.className = "quiet-button"; edit.textContent = "تعديل"; edit.setAttribute("aria-label", (localStorage.getItem("mersal-language")==="en" ? "Edit link: " : "تعديل الرابط: ") + (link.label || link.url));
     edit.addEventListener("click", () => {
       editingProfileLinkId = link.id;
       profileLinkLabelInput.value = link.label || "";
@@ -4086,7 +4090,7 @@ async function renderOwnProfileLinks() {
       profileLinkLabelInput.focus();
     });
     const remove = document.createElement("button");
-    remove.type = "button"; remove.className = "quiet-button"; remove.textContent = "حذف الرابط";
+    remove.type = "button"; remove.className = "quiet-button"; remove.textContent = "حذف الرابط"; remove.setAttribute("aria-label", (localStorage.getItem("mersal-language")==="en" ? "Delete link: " : "حذف الرابط: ") + (link.label || link.url));
     remove.addEventListener("click", async () => {
       try {
         const result = await supabase.from("profile_links").delete().eq("id", link.id).eq("user_id", owner);
@@ -6481,7 +6485,7 @@ async function updateConversationInfo() {
         a.target = "_blank";
         a.rel = "noopener noreferrer";
         a.textContent = link.label?.trim() || (() => { try { return new URL(link.url).hostname; } catch { return link.url; } })();
-        a.setAttribute("aria-label", (link.label?.trim() || link.url) + "، رابط خارجي");
+        a.setAttribute("aria-label", (link.label?.trim() || link.url) + (localStorage.getItem("mersal-language")==="en" ? ", external link" : "، رابط خارجي"));
         li.append(a);
         conversationInfoLinks.append(li);
       }
@@ -7297,6 +7301,8 @@ backToChatsButton.addEventListener("click", async () => {
 chatPartnerAccessible.addEventListener("click", async () => {
   if (!activeConversation) return;
   if (status.textContent) status.textContent = "";
+  conversationInfoLinksPanel.hidden = true;
+  [...conversationInfoPanel.children].forEach(el => { if (el !== conversationInfoLinksPanel) el.hidden = false; });
   conversationInfoPanel.hidden = false;
   const chatHeader = chatView.querySelector(".chat-header");
   if (chatHeader) {
