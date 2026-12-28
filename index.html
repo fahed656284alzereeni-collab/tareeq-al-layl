@@ -36,19 +36,6 @@
     
   </div>
 
-  <style>#mersal-app-lock[hidden]{display:none!important}</style>
-  <div id="mersal-app-lock" hidden role="dialog" aria-modal="true" aria-labelledby="mersal-app-lock-title" style="position:fixed;inset:0;z-index:99999;background:var(--app-bg,#0b1020);display:flex;align-items:center;justify-content:center;padding:24px">
-    <div style="width:min(100%,360px);display:grid;gap:16px">
-      <h2 id="mersal-app-lock-title">مرسال مقفل</h2>
-      <p id="mersal-app-lock-instructions">استخدم مصادقة الجهاز لفتح مرسال.</p>
-      <button id="mersal-app-lock-device" type="button" class="primary-button" hidden>فتح باستخدام مصادقة الجهاز</button>
-      <button id="mersal-app-lock-use-pin" type="button" hidden></button>
-      <label for="mersal-app-lock-pin">أدخل رمز PIN الاحتياطي للمتابعة</label>
-      <input id="mersal-app-lock-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">
-      <button id="mersal-app-lock-submit" type="button" class="primary-button">فتح مرسال بالرمز</button>
-      <p id="mersal-app-lock-feedback" aria-live="polite" aria-atomic="true"></p>
-    </div>
-  </div>
   <div id="main-content" tabindex="-1">
     <p id="status" aria-live="polite" aria-atomic="true">جارٍ تجهيز مرسال…</p>
     <button id="startup-retry" type="button" class="quiet-button" hidden>إعادة المحاولة</button>
@@ -351,20 +338,6 @@
               <option value="contacts">جهات اتصالي فقط</option>
               <option value="nobody">لا أحد</option>
             </select>
-            <div class="settings-section privacy-pin-section">
-              <button id="register-device-unlock" type="button" class="quiet-button" hidden>إعداد بصمة الإصبع أو Face ID</button>
-              <p id="privacy-app-lock-method-help" class="settings-help">يمكنك إعداد مصادقة الجهاز مباشرة دون رمز مرسال. قد يطلب نظام الجهاز رمزه عند الحاجة.</p>
-              <label for="privacy-app-lock-delay">متى يُقفل مرسال بعد مغادرته؟</label>
-              <select id="privacy-app-lock-delay" name="app_lock_delay">
-                <option value="0">فورًا</option>
-                <option value="60000">بعد دقيقة</option>
-                <option value="300000">بعد 5 دقائق</option>
-                <option value="900000">بعد 15 دقيقة</option>
-              </select>
-              <p class="settings-help">يبدأ احتساب المدة عند انتقال مرسال إلى الخلفية، ولا يُقفل عند التنقل بين صفحاته.</p>
-              <button id="remove-privacy-app-pin" type="button" class="quiet-button">إيقاف قفل مرسال</button>
-              <p id="privacy-app-lock-feedback" class="settings-help" aria-live="polite" aria-atomic="true"></p>
-            </div>
             <label for="privacy-message-expiry">الرسائل ذاتية الاختفاء</label>
             <select id="privacy-message-expiry">
               <option value="off">إيقاف</option>
