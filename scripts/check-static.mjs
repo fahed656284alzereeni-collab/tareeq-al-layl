@@ -2,6 +2,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+assert.match(html, /<label class="visually-hidden" for="conversation-search-input" aria-hidden="true">/,
+  "The message-search label must not create a separate VoiceOver swipe stop");
+assert.match(html, /id="conversation-search-input"[^>]*aria-label="البحث في الرسائل"/,
+  "The message-search field must retain its accessible name");
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 const idSet = new Set(ids);
 const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))];
