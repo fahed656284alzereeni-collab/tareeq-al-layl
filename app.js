@@ -1640,15 +1640,26 @@ function restoreConversationInfo() {
   if (conversationInfoLinksHome && conversationInfoLinksPanel.parentElement !== conversationInfoLinksHome) {
     conversationInfoLinksHome.append(conversationInfoLinksPanel);
   }
-  conversationInfoVisibility.forEach(([el, hidden]) => { el.hidden = hidden; });
+  conversationInfoVisibility.forEach(([el, hidden, display, priority]) => {
+    el.hidden = hidden;
+    if (display) el.style.setProperty("display", display, priority);
+    else el.style.removeProperty("display");
+  });
   conversationInfoVisibility = null;
 }
 conversationInfoLinksRow?.addEventListener("click", () => {
   const info = conversationInfoLinksHome;
   if (!info || !backConversationInfoLinks) return;
   restoreConversationInfo();
-  conversationInfoVisibility = [...info.children].filter(el => el !== conversationInfoLinksPanel).map(el => [el, el.hidden]);
-  conversationInfoVisibility.forEach(([el]) => { el.hidden = true; });
+  conversationInfoVisibility = [...info.children]
+    .filter(el => el !== conversationInfoLinksPanel)
+    .map(el => [el, el.hidden, el.style.getPropertyValue("display"), el.style.getPropertyPriority("display")]);
+  // Some chat-info layouts set display explicitly, which can override the native
+  // [hidden] rule. Force every sibling out of layout while the links page is open.
+  conversationInfoVisibility.forEach(([el]) => {
+    el.hidden = true;
+    el.style.setProperty("display", "none", "important");
+  });
   // Detach from the chat-info layout entirely: fixed positioning inside transformed
   // ancestors can be constrained and appear as a partial-height panel on mobile.
   document.body.append(conversationInfoLinksPanel);
