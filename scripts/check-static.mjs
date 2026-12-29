@@ -292,6 +292,8 @@ assert.match(app, /function resetAccountScopedPanels\(\)[\s\S]*?resetBroadcastPa
   "Account changes and logout must close account-scoped panels");
 assert.match(app, /function showLoggedOut\([\s\S]*?resetAccountScopedPanels\(\)/,
   "Logging out must reset private panels");
+assert.match(app, /function showLoggedOut\([\s\S]*?finishStartup\(\);\s*if \(status\) status\.textContent = "";/,
+  "The logged-out login screen must not retain the initial loading message");
 assert.match(app, /if \(currentUser\?\.id && currentUser\.id !== session\.user\.id\) \{[\s\S]*?resetAccountScopedPanels\(\)/,
   "Switching accounts must reset private panels before loading the next account");
 assert.match(app, /saveBroadcastListButton\.addEventListener\("click", async \(\) => \{\s*const ownerId = currentUser\?\.id;[\s\S]*?owner_id: ownerId[\s\S]*?currentUser\?\.id !== ownerId/,
