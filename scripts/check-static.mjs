@@ -89,18 +89,10 @@ assert.match(html, /class="settings-help" data-voiceover-for="group-photo-choose
   "Group-photo help must be associated with the visible choose-photo action");
 
 const supabaseClient = readFileSync(new URL("../supabase-client.js", import.meta.url), "utf8");
-assert.match(supabaseClient, /async function importSupabaseWithTimeout/,
-  "Supabase CDN imports must have a bounded startup timeout");
-assert.match(supabaseClient, /Promise\.race\(\[/,
-  "Supabase CDN imports must race the network request against the timeout");
-assert.match(supabaseClient, /Primary Supabase CDN[\s\S]*?Fallback Supabase CDN/,
-  "A stalled primary Supabase CDN must fall back to the secondary CDN");
-assert.ok(supabaseClient.includes("Standalone Supabase CDN") && supabaseClient.includes("window.supabase?.createClient"),
-  "If both ESM CDNs fail, the app must try the standalone browser build");
-assert.ok(supabaseClient.includes("https://unpkg.com/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"),
-  "The final Supabase fallback must use the standalone UMD browser bundle");
-assert.match(supabaseClient, /timeoutMs = 6000/,
-  "Each Supabase CDN attempt must be bounded to six seconds");
+assert.ok(supabaseClient.includes('from "./vendor/supabase-bundle.js"'),
+  "Supabase must be loaded from the same-origin browser bundle");
+assert.ok(!supabaseClient.includes("https://cdn.jsdelivr.net") && !supabaseClient.includes("https://esm.sh") && !supabaseClient.includes("https://unpkg.com"),
+  "Startup must not depend on external Supabase CDNs");
 
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const broadcastChat = readFileSync(new URL("../broadcast-chat.js", import.meta.url), "utf8");
