@@ -1040,10 +1040,10 @@
     <div class="attachment-chooser-card">
       <button id="close-attachment-chooser" type="button" class="quiet-button">إغلاق</button>
       <label class="view-once-option" for="view-once-attachment">
-        <input id="view-once-attachment" type="checkbox" aria-describedby="view-once-help">
-        <span>عرض الصور والفيديوهات لمرة واحدة</span>
+        <input id="view-once-attachment" type="checkbox" aria-label="عرض الصور والفيديوهات لمرة واحدة">
+        <span aria-hidden="true">عرض الصور والفيديوهات لمرة واحدة</span>
       </label>
-      <p id="view-once-help" class="settings-help">يمكن فتح الوسائط مرة واحدة داخل مرسال، لكن لا يمكن منع تصوير الشاشة أو تسجيلها.</p>
+      <p id="view-once-help" class="settings-help" aria-hidden="true">يمكن فتح الوسائط مرة واحدة داخل مرسال، لكن لا يمكن منع تصوير الشاشة أو تسجيلها.</p>
       <button id="create-poll-from-attachments" type="button" class="attachment-choice">إنشاء استطلاع رأي</button>
       <button id="choose-images" type="button" class="attachment-choice">إرسال الصور</button>
       <button id="choose-videos" type="button" class="attachment-choice">إرسال الفيديوهات</button>
@@ -1083,32 +1083,32 @@
               </div>
               <div class="group-settings-content">
                 <div id="group-settings-permissions" class="group-settings-section">
-                  <label for="group-settings-send">من يستطيع إرسال الرسائل؟</label>
-                  <select id="group-settings-send">
+                  <label for="group-settings-send" aria-hidden="true">من يستطيع إرسال الرسائل؟</label>
+                  <select id="group-settings-send" aria-label="من يستطيع إرسال الرسائل؟">
                     <option value="everyone">جميع الأعضاء</option>
                     <option value="admins">المشرفون فقط</option>
                   </select>
-                  <label for="group-settings-add">من يستطيع إضافة أعضاء؟</label>
-                  <select id="group-settings-add">
+                  <label for="group-settings-add" aria-hidden="true">من يستطيع إضافة أعضاء؟</label>
+                  <select id="group-settings-add" aria-label="من يستطيع إضافة أعضاء؟">
                     <option value="everyone">جميع الأعضاء</option>
                     <option value="admins">المشرفون فقط</option>
                   </select>
                   <label class="group-settings-checkbox-label" for="group-settings-approval">
-                    <input id="group-settings-approval" type="checkbox" aria-describedby="group-settings-approval-help">
-                    <span>موافقة المشرف على طلبات الانضمام</span>
+                    <input id="group-settings-approval" type="checkbox" aria-label="موافقة المشرف على طلبات الانضمام">
+                    <span aria-hidden="true">موافقة المشرف على طلبات الانضمام</span>
                   </label>
-                  <p id="group-settings-approval-help" class="settings-help">لن ينضم أي شخص عبر الرابط حتى يوافق أحد المشرفين على طلبه.</p>
+                  <p id="group-settings-approval-help" class="settings-help" aria-hidden="true">لن ينضم أي شخص عبر الرابط حتى يوافق أحد المشرفين على طلبه.</p>
                   <button id="group-settings-save" type="button" class="quiet-button" disabled>حفظ إعدادات المجموعة</button>
                 </div>
                 <div id="group-settings-status-section" class="group-settings-section">
                   <div id="group-settings-status-title" class="group-settings-section-title" role="none">حالات المجموعة</div>
                   <label class="group-settings-checkbox-label" for="group-settings-status-enabled">
-                    <input id="group-settings-status-enabled" type="checkbox" aria-describedby="group-settings-status-help" disabled>
-                    <span>تفعيل حالات المجموعة</span>
+                    <input id="group-settings-status-enabled" type="checkbox" aria-label="تفعيل حالات المجموعة" disabled>
+                    <span aria-hidden="true">تفعيل حالات المجموعة</span>
                   </label>
-                  <p id="group-settings-status-help" class="settings-help">تظهر حالات المجموعة لأعضاء المجموعة فقط وتنتهي بعد 24 ساعة.</p>
-                  <label for="group-settings-status-posting">من يستطيع نشر الحالات؟</label>
-                  <select id="group-settings-status-posting" disabled>
+                  <p id="group-settings-status-help" class="settings-help" aria-hidden="true">تظهر حالات المجموعة لأعضاء المجموعة فقط وتنتهي بعد 24 ساعة.</p>
+                  <label for="group-settings-status-posting" aria-hidden="true">من يستطيع نشر الحالات؟</label>
+                  <select id="group-settings-status-posting" aria-label="من يستطيع نشر الحالات؟" disabled>
                     <option value="everyone">جميع الأعضاء</option>
                     <option value="admins">المشرفون فقط</option>
                   </select>
