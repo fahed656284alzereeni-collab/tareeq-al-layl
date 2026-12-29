@@ -2975,3 +2975,53 @@ body:has(#broadcast-panel:not([hidden])) #bottom-navigation {
 .conversation-expiry-panel-content :focus-visible{outline:3px solid var(--focus,#8db7ff);outline-offset:3px}
 
 .conversation-expiry-panel-content select[hidden]{display:none!important}
+
+/* Profile links are a viewport subview, not an inline chat-info card. */
+#conversation-info-links-panel[hidden] { display: none !important; }
+#conversation-info-links-panel:not([hidden]) {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483300 !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  margin: 0 !important;
+  padding: max(20px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)) !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--mx-bg, var(--surface, #101827)) !important;
+}
+body:has(#conversation-info-links-panel:not([hidden])) #bottom-navigation,
+body:has(#conversation-info-links-panel:not([hidden])) .topbar {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+#conversation-info-links-panel > #back-conversation-info-links {
+  flex: none;
+  width: 100%;
+  min-height: 48px;
+}
+#conversation-info-links {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+#conversation-info-links a {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
