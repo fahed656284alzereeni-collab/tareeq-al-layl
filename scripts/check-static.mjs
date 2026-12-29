@@ -95,6 +95,10 @@ assert.match(supabaseClient, /Promise\.race\(\[/,
   "Supabase CDN imports must race the network request against the timeout");
 assert.match(supabaseClient, /Primary Supabase CDN[\s\S]*?Fallback Supabase CDN/,
   "A stalled primary Supabase CDN must fall back to the secondary CDN");
+assert.match(supabaseClient, /Standalone Supabase CDN[\\s\\S]*?window\\.supabase\\?\\.createClient/,
+  "If both ESM CDNs fail, the app must try the standalone browser build");
+assert.match(supabaseClient, /unpkg\\.com\\/@supabase\\/supabase-js@[\\d.]+\\/dist\\/umd\\/supabase\\.js/,
+  "The final Supabase fallback must use the standalone UMD browser bundle");
 assert.match(supabaseClient, /timeoutMs = 6000/,
   "Each Supabase CDN attempt must be bounded to six seconds");
 
