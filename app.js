@@ -6987,7 +6987,7 @@ async function loadGroupManagement(expectedConversationId = activeConversation?.
   activeGroupMemberIds=new Set(displayMembers.map(member=>member.user_id));
   if (activeConversation?.id === expectedConversationId) {
     activeGroupMemberCount = displayMembers.length;
-    if(groupMemberCountLabel)groupMemberCountLabel.textContent=new Intl.NumberFormat(document.documentElement.lang === "en"?"en-US":"ar-JO").format(displayMembers.length);
+    if(groupMemberCountLabel){const count=new Intl.NumberFormat(document.documentElement.lang === "en"?"en-US":"ar-JO").format(displayMembers.length);groupMemberCountLabel.textContent=document.documentElement.lang === "en"?`Group members (${count})`:`أعضاء المجموعة (${count})`;}
     updateGroupHeaderAccessibleLabel();
   }
   const ids=[...activeGroupMemberIds];let profiles=[];
