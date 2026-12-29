@@ -1,4 +1,4 @@
-import { supabase } from "./supabase-client.js?v=20261229-startup-cache-bust-v3";
+import { supabase } from "./supabase-client.js?v=20261230-local-supabase-v5";
 
 const VAPID_PUBLIC_KEY = "BMoC648dv4JBQ-9UpQBGYfHTgppb1-cFBM-aU15D_TffIy1DdWUtSXQMoZTYQp3eIgwcINgjBJE_X01oAaL8UkU";
 const serviceWorkerReady = "serviceWorker" in navigator
