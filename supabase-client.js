@@ -31,12 +31,37 @@ try {
       "Fallback Supabase CDN"
     ));
   } catch (fallbackCdnError) {
-    const startupStatus = document.querySelector("#status");
-    const startupRetry = document.querySelector("#startup-retry");
-    if (startupStatus) startupStatus.textContent = "تعذر تحميل خدمة تسجيل الدخول. أعد المحاولة بعد قليل.";
-    if (startupRetry) startupRetry.hidden = false;
-    console.error("Both Supabase module CDNs failed or timed out:", fallbackCdnError);
-    throw fallbackCdnError;
+    console.warn("Fallback Supabase module CDN failed or timed out; trying the standalone browser build:", fallbackCdnError);
+    try {
+      await new Promise((resolve, reject) => {
+        if (window.supabase?.createClient) return resolve();
+        const script = document.createElement("script");
+        const timeoutId = window.setTimeout(() => {
+          script.remove();
+          reject(new Error("Standalone Supabase CDN timed out after 6000ms"));
+        }, 6000);
+        script.src = "https://unpkg.com/@supabase/supabase-js@2.119.0/dist/umd/supabase.js";
+        script.async = true;
+        script.onload = () => {
+          window.clearTimeout(timeoutId);
+          if (window.supabase?.createClient) resolve();
+          else reject(new Error("Standalone Supabase CDN loaded without exposing createClient"));
+        };
+        script.onerror = () => {
+          window.clearTimeout(timeoutId);
+          reject(new Error("Standalone Supabase CDN failed to load"));
+        };
+        document.head.append(script);
+      });
+      createClient = window.supabase.createClient;
+    } catch (standaloneCdnError) {
+      const startupStatus = document.querySelector("#status");
+      const startupRetry = document.querySelector("#startup-retry");
+      if (startupStatus) startupStatus.textContent = "تعذر تحميل خدمة تسجيل الدخول من مصادر الشبكة. افحص الاتصال ثم أعد المحاولة.";
+      if (startupRetry) startupRetry.hidden = false;
+      console.error("All Supabase CDN sources failed or timed out:", standaloneCdnError);
+      throw standaloneCdnError;
+    }
   }
 }
 
