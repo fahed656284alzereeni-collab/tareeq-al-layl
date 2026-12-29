@@ -1,9 +1,10 @@
-const STATIC_CACHE = "mersal-static-v64";
+const STATIC_CACHE = "mersal-static-v65";
 const STATIC_PATHS = new Set([
   "/app.js",
   "/broadcast-chat.js",
   "/auth-bootstrap.js",
   "/supabase-client.js",
+  "/vendor/supabase-bundle.js",
   "/tools.js",
   "/channels.js",
   "/communities.js",
