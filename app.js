@@ -1633,20 +1633,27 @@ const conversationInfoLinks = $("#conversation-info-links");
 const conversationInfoLinksPanel = $("#conversation-info-links-panel");
 const backConversationInfoLinks = $("#back-conversation-info-links");
 let conversationInfoVisibility = null;
+const conversationInfoLinksHome = conversationInfoLinksPanel?.parentElement || null;
 function restoreConversationInfo() {
   if (!conversationInfoVisibility) return;
   conversationInfoLinksPanel.hidden = true;
+  if (conversationInfoLinksHome && conversationInfoLinksPanel.parentElement !== conversationInfoLinksHome) {
+    conversationInfoLinksHome.append(conversationInfoLinksPanel);
+  }
   conversationInfoVisibility.forEach(([el, hidden]) => { el.hidden = hidden; });
   conversationInfoVisibility = null;
 }
 conversationInfoLinksRow?.addEventListener("click", () => {
-  const info = conversationInfoLinksPanel?.parentElement;
+  const info = conversationInfoLinksHome;
   if (!info || !backConversationInfoLinks) return;
   restoreConversationInfo();
   conversationInfoVisibility = [...info.children].filter(el => el !== conversationInfoLinksPanel).map(el => [el, el.hidden]);
   conversationInfoVisibility.forEach(([el]) => { el.hidden = true; });
+  // Detach from the chat-info layout entirely: fixed positioning inside transformed
+  // ancestors can be constrained and appear as a partial-height panel on mobile.
+  document.body.append(conversationInfoLinksPanel);
   conversationInfoLinksPanel.hidden = false;
-  info.scrollTop = 0;
+  conversationInfoLinksPanel.scrollTop = 0;
   backConversationInfoLinks.focus();
 });
 backConversationInfoLinks?.addEventListener("click", () => { restoreConversationInfo(); conversationInfoLinksRow.focus(); });
