@@ -3037,6 +3037,7 @@ function safeText(tag, className, value) {
 }
 function showLoggedOut(message = "لم يتم تسجيل الدخول. يمكنك المحاولة مرة أخرى باستخدام Google.") {
   finishStartup();
+  if (status) status.textContent = "";
   resetAccountScopedPanels();
   settingsPanel.hidden = true;
   document.body.classList.remove("settings-open");
