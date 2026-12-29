@@ -1389,9 +1389,16 @@ function mergeConversationInfoRowsForVoiceOver(root = document) {
     const labelText = label.textContent.trim();
     const valueText = value.textContent.trim();
     if (!labelText || !valueText) continue;
-    row.setAttribute("role", "text");
-    row.setAttribute("aria-label", labelText + ": " + valueText);
-    row.dataset.noTranslateAriaLabel = "true";
+    let combined = row.querySelector(":scope > .conversation-info-voiceover");
+    if (!combined) {
+      combined = document.createElement("span");
+      combined.className = "visually-hidden conversation-info-voiceover";
+      combined.dataset.noTranslate = "";
+      row.append(combined);
+    }
+    combined.textContent = labelText + "، " + valueText;
+    row.removeAttribute("role");
+    row.removeAttribute("aria-label");
     label.setAttribute("aria-hidden", "true");
     value.setAttribute("aria-hidden", "true");
   }
@@ -1405,6 +1412,7 @@ function applyMersalLanguage(language, persist=true) {
   document.documentElement.dataset.language=chosen;
   mersalTranslateTree();
   mergeAdjacentHelpIntoControlNames();
+  mergeConversationInfoRowsForVoiceOver();
   updateBottomTabAccessiblePositions(chosen);
   document.querySelectorAll(".message-poll[data-poll-id]").forEach(host => {
     const focused = document.activeElement?.closest?.(".message-poll") === host;
@@ -1625,8 +1633,22 @@ const conversationInfoLinks = $("#conversation-info-links");
 const conversationInfoLinksPanel = $("#conversation-info-links-panel");
 const backConversationInfoLinks = $("#back-conversation-info-links");
 let conversationInfoVisibility = null;
-function restoreConversationInfo() { if (!conversationInfoVisibility) return; conversationInfoLinksPanel.hidden = true; conversationInfoVisibility.forEach(([el, hidden]) => { el.hidden = hidden; }); conversationInfoVisibility = null; }
-conversationInfoLinksRow?.addEventListener("click", () => { const section = conversationInfoLinksRow.parentElement; const info = section?.parentElement; if (!section || !info || !backConversationInfoLinks) return; restoreConversationInfo(); const accountRows = [...section.children].filter(el => el !== conversationInfoLinksPanel); const otherSections = [...info.children].filter(el => el !== section); conversationInfoVisibility = [...accountRows, ...otherSections].map(el => [el, el.hidden]); conversationInfoVisibility.forEach(([el]) => { el.hidden = true; }); conversationInfoLinksPanel.hidden = false; backConversationInfoLinks.textContent = document.documentElement.lang === "en" ? "Back" : "رجوع"; info.scrollTop = 0; backConversationInfoLinks.focus(); });
+function restoreConversationInfo() {
+  if (!conversationInfoVisibility) return;
+  conversationInfoLinksPanel.hidden = true;
+  conversationInfoVisibility.forEach(([el, hidden]) => { el.hidden = hidden; });
+  conversationInfoVisibility = null;
+}
+conversationInfoLinksRow?.addEventListener("click", () => {
+  const info = conversationInfoLinksPanel?.parentElement;
+  if (!info || !backConversationInfoLinks) return;
+  restoreConversationInfo();
+  conversationInfoVisibility = [...info.children].filter(el => el !== conversationInfoLinksPanel).map(el => [el, el.hidden]);
+  conversationInfoVisibility.forEach(([el]) => { el.hidden = true; });
+  conversationInfoLinksPanel.hidden = false;
+  info.scrollTop = 0;
+  backConversationInfoLinks.focus();
+});
 backConversationInfoLinks?.addEventListener("click", () => { restoreConversationInfo(); conversationInfoLinksRow.focus(); });
 const conversationInfoPhoto = $("#conversation-info-photo");
 const conversationInfoPhotoRow = $("#conversation-info-photo-row");
@@ -5996,7 +6018,10 @@ function setConversationInfoValue(element, value) {
   element.textContent = value;
   const group = element.parentElement;
   const label = group?.querySelector(".conversation-info-label")?.textContent?.trim();
-  if (group && label) group.setAttribute("aria-label", label + "، " + value);
+  if (group && label) {
+    const combined = group.querySelector(":scope > .conversation-info-voiceover");
+    if (combined) combined.textContent = label + "، " + value;
+  }
 }
 
 async function loadBlockState(){
@@ -6532,6 +6557,7 @@ async function updateConversationInfo() {
     if (!usernameResult.error && usernameResult.data) {
       setConversationInfoValue(conversationInfoUsername, "@" + usernameResult.data);
       conversationInfoUsernameRow.hidden = false;
+      mergeConversationInfoRowsForVoiceOver(conversationInfoUsernameRow.parentElement);
     } else if (usernameResult.error) console.warn("تعذر تحميل اسم المستخدم للمحادثة:", usernameResult.error.message);
     const joinDateResult = await supabase.rpc("get_profile_join_date", { p_user_id: partner.id });
     if (!isCurrent()) return;
