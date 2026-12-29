@@ -104,6 +104,9 @@ assert.doesNotMatch(baseCss + "\\n" + experienceCss, /body\.chat-fullscreen[^}]*
 const conversationLinksHandler = app.match(/conversationInfoLinksRow\?\.addEventListener\("click",\s*\(\)\s*=>\s*\{([\s\S]*?)\}\);/)?.[1] || "";
 assert.match(app, /const conversationInfoLinksHome\s*=\s*conversationInfoLinksPanel\?\.parentElement/, "The links subview must retain its original chat-info parent for restoration");
 assert.match(conversationLinksHandler, /\.filter\(el\s*=>\s*el\s*!==\s*conversationInfoLinksPanel\)/, "The links subview must keep its own panel visible while hiding sibling rows");
+assert.match(conversationLinksHandler, /el\.style\.setProperty\("display",\s*"none",\s*"important"\)/, "The links subview must force-hide siblings even when layout CSS overrides the hidden attribute");
+assert.match(conversationLinksHandler, /getPropertyValue\("display"\)[\s\S]*?getPropertyPriority\("display"\)/, "The links subview must preserve each sibling's inline display style");
+assert.match(app, /el\.style\.removeProperty\("display"\)/, "Closing the links subview must restore the original display styling");
 assert.match(app, /document\.body\.append\(conversationInfoLinksPanel\)/, "The links subview must detach from transformed chat-info ancestors to guarantee viewport coverage");
 assert.doesNotMatch(conversationLinksHandler, /conversationInfoPanel\.children/, "The links subview must not hide its ancestor container");
 assert.match(app, /conversationInfoLinksHome\.append\(conversationInfoLinksPanel\)/, "Closing the links subview must restore it to the original chat-info layout");
