@@ -79,8 +79,22 @@ assert.match(experienceCss, /body\.settings-open #bottom-navigation,[\s\S]*?disp
 assert.doesNotMatch(experienceCss, /body\.calls-open \.topbar,\s*body\.calls-open #bottom-navigation/,
   "The calls full-screen rule must not hide the primary tab bar");
 
+assert.match(html, /id="profile-photo-help"[^>]*data-voiceover-for="choose-profile-photo"/,
+  "Profile-photo format help must be merged into the visible choose-photo action, not the hidden remove button");
+assert.match(html, /id="settings-about-count"[^>]*data-voiceover-for="settings-about"/,
+  "The live bio character count must be associated with the bio field");
+assert.match(html, /class="settings-help" data-voiceover-for="new-group-photo-choose"/,
+  "New-group photo help must be associated with the visible choose-photo action");
+assert.match(html, /class="settings-help" data-voiceover-for="group-photo-choose"/,
+  "Group-photo help must be associated with the visible choose-photo action");
+
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const broadcastChat = readFileSync(new URL("../broadcast-chat.js", import.meta.url), "utf8");
+assert.match(app, /const explicitTarget = help\.dataset\.voiceoverFor[\s\S]*?document\.getElementById\(help\.dataset\.voiceoverFor\)/,
+  "VoiceOver help merging must support explicit targets when the help paragraph is not adjacent to its control");
+assert.match(app, /control\.labels \? \[\.\.\.control\.labels\]/,
+  "Explicit VoiceOver help merging must use the field's real associated label");
+
 assert.match(app, /aria-posinset/, "Bottom navigation tabs must expose their position in the tab set");
 assert.match(app, /aria-setsize/, "Bottom navigation tabs must expose the total tab count");
 assert.ok(app.includes('tab.setAttribute("aria-label", `${label}، ${index + 1} من ${total}`);'), "Every primary tab, including public posts, must announce its position");
