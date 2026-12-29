@@ -102,9 +102,11 @@ for (const id of ["calls-title", "channels-title", "communities-title"]) {
 assert.doesNotMatch(html, /aria-label="[^"]*علامة تبويب \d من 8"/, "Tab labels must not repeat tab role and position announcements");
 assert.doesNotMatch(baseCss + "\\n" + experienceCss, /body\.chat-fullscreen[^}]*#bottom-navigation|body\.conversation-info-fullscreen[^}]*bottom-navigation/, "The bottom navigation must remain visible in chats and conversation info");
 const conversationLinksHandler = app.match(/conversationInfoLinksRow\?\.addEventListener\("click",\s*\(\)\s*=>\s*\{([\s\S]*?)\}\);/)?.[1] || "";
-assert.match(conversationLinksHandler, /conversationInfoLinksPanel\?\.parentElement/, "The links subview must isolate all sibling sections of the full chat-info screen");
+assert.match(app, /const conversationInfoLinksHome\s*=\s*conversationInfoLinksPanel\?\.parentElement/, "The links subview must retain its original chat-info parent for restoration");
 assert.match(conversationLinksHandler, /\.filter\(el\s*=>\s*el\s*!==\s*conversationInfoLinksPanel\)/, "The links subview must keep its own panel visible while hiding sibling rows");
+assert.match(conversationLinksHandler, /document\.body\.append\(conversationInfoLinksPanel\)/, "The links subview must detach from transformed chat-info ancestors to guarantee viewport coverage");
 assert.doesNotMatch(conversationLinksHandler, /conversationInfoPanel\.children/, "The links subview must not hide its ancestor container");
+assert.match(app, /conversationInfoLinksHome\.append\(conversationInfoLinksPanel\)/, "Closing the links subview must restore it to the original chat-info layout");
 assert.ok(app.includes("let mersalTools =") && app.includes("mersalTools = initMersalTools("),
   "The core application must initialize its tools module");
 assert.ok(app.includes("mersalChannels = initMersalChannels(") && app.includes("mersalCommunities = initMersalCommunities(") && app.includes("mersalPosts = initMersalPosts("),
