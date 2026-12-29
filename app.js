@@ -1341,23 +1341,30 @@ function mersalTranslateTree(root=document) {
 function mergeAdjacentHelpIntoControlNames(root=document) {
   const helpNodes = root.querySelectorAll?.(".settings-help") || [];
   for (const help of helpNodes) {
-    if (help.hidden || help.getAttribute("aria-live") || help.dataset.mersalMergedLanguage === (document.documentElement.lang || "ar")) continue;
+    if (help.hidden || help.getAttribute("aria-live")) continue;
+    const language = document.documentElement.lang || "ar";
+    const explicitTarget = help.dataset.voiceoverFor
+      ? document.getElementById(help.dataset.voiceoverFor)
+      : null;
     const previous = help.previousElementSibling;
-    if (!previous) continue;
-    let control = null;
+    let control = explicitTarget;
     let labelText = "";
-    if (previous.matches("button")) {
+    if (control) {
+      const labels = control.labels ? [...control.labels] : [];
+      labelText = labels.map(label => label.innerText || label.textContent || "").join(" ").trim();
+      if (!labelText) labelText = control.getAttribute("aria-label") || control.getAttribute("placeholder") || control.id || "";
+    } else if (previous?.matches("button")) {
       control = previous;
       labelText = previous.innerText || previous.textContent || "";
-    } else if (previous.matches("label")) {
+    } else if (previous?.matches("label")) {
       const field = previous.querySelector("input,select,textarea");
       if (field) {
         control = field;
         labelText = previous.innerText || previous.textContent || "";
       }
-    } else if (previous.matches("input,select,textarea")) {
+    } else if (previous?.matches("input,select,textarea")) {
       control = previous;
-      const label = previous.previousElementSibling;
+      const label = previous.labels?.[0] || previous.previousElementSibling;
       if (label?.matches("label")) labelText = label.innerText || label.textContent || "";
       else labelText = previous.getAttribute("aria-label") || previous.getAttribute("placeholder") || "";
     }
@@ -1365,8 +1372,11 @@ function mergeAdjacentHelpIntoControlNames(root=document) {
     labelText = labelText.replace(/\\s+/g, " ").trim();
     const cleanDescription = description.replace(/\\s+/g, " ").trim();
     if (!control || !labelText || !cleanDescription) continue;
-    control.setAttribute("aria-label", labelText + "، " + cleanDescription);
-    control.setAttribute("data-no-translate-aria-label", "true");
+    const mergedDescription = labelText + "، " + cleanDescription;
+    if (control.getAttribute("aria-label") !== mergedDescription) {
+      control.setAttribute("aria-label", mergedDescription);
+      control.setAttribute("data-no-translate-aria-label", "true");
+    }
     if (help.id && control.getAttribute("aria-describedby")) {
       const ids = control.getAttribute("aria-describedby").split(/\\s+/).filter(id => id && id !== help.id);
       if (ids.length) control.setAttribute("aria-describedby", ids.join(" "));
@@ -1374,7 +1384,8 @@ function mergeAdjacentHelpIntoControlNames(root=document) {
     }
     help.setAttribute("aria-hidden", "true");
     help.dataset.mersalMergedHelp = "true";
-    help.dataset.mersalMergedLanguage = document.documentElement.lang || "ar";
+    help.dataset.mersalMergedLanguage = language;
+    help.dataset.mersalMergedDescription = cleanDescription;
   }
 }
 // Present each information label/value pair as one VoiceOver stop.
