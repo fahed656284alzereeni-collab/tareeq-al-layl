@@ -230,6 +230,12 @@ assert.match(posts, /Edit post by |تعديل منشور /, "Post edit actions m
 assert.match(posts, /Delete post by |حذف منشور /, "Post delete actions must identify the post author contextually");
 assert.ok(communities.includes('setAttr(postsList, "aria-label", "منشورات المجتمع", "Community posts")'),
   "Community posts must not be announced as advertisements");
+assert.match(html, /id="view-once-attachment" type="checkbox" aria-label="عرض الصور والفيديوهات لمرة واحدة"/, "The view-once attachment option must be one named VoiceOver control");
+assert.match(html, /id="group-settings-send" aria-label="من يستطيع إرسال الرسائل؟"/, "Group message permissions must expose their label on the select control");
+assert.match(html, /id="group-settings-add" aria-label="من يستطيع إضافة أعضاء؟"/, "Group member permissions must expose their label on the select control");
+assert.match(html, /id="group-settings-approval" type="checkbox" aria-label="موافقة المشرف على طلبات الانضمام"/, "Group approval must be one named VoiceOver control");
+assert.match(html, /id="group-settings-status-enabled" type="checkbox" aria-label="تفعيل حالات المجموعة"/, "Group status toggle must be one named VoiceOver control");
+assert.match(html, /id="group-settings-status-posting" aria-label="من يستطيع نشر الحالات؟"/, "Group status posting permissions must expose their label on the select control");
 assert.doesNotMatch(app, /setAttribute\("role",\s*"group"\)/, "Avoid redundant VoiceOver group announcements on generic content");
 assert.doesNotMatch(app, /setAttribute\("role",\s*"status"\)/, "Avoid redundant status roles on static scheduled-message text");
 assert.doesNotMatch(channels, /setAttribute\("role",\s*isError\s*\?\s*"alert"\s*:\s*"status"\)/, "Channel status updates must not create extra alert/status roles");
