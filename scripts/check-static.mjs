@@ -88,6 +88,16 @@ assert.match(html, /class="settings-help" data-voiceover-for="new-group-photo-ch
 assert.match(html, /class="settings-help" data-voiceover-for="group-photo-choose"/,
   "Group-photo help must be associated with the visible choose-photo action");
 
+const supabaseClient = readFileSync(new URL("../supabase-client.js", import.meta.url), "utf8");
+assert.match(supabaseClient, /async function importSupabaseWithTimeout/,
+  "Supabase CDN imports must have a bounded startup timeout");
+assert.match(supabaseClient, /Promise\.race\(\[/,
+  "Supabase CDN imports must race the network request against the timeout");
+assert.match(supabaseClient, /Primary Supabase CDN[\s\S]*?Fallback Supabase CDN/,
+  "A stalled primary Supabase CDN must fall back to the secondary CDN");
+assert.match(supabaseClient, /timeoutMs = 6000/,
+  "Each Supabase CDN attempt must be bounded to six seconds");
+
 const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const broadcastChat = readFileSync(new URL("../broadcast-chat.js", import.meta.url), "utf8");
 assert.match(app, /const explicitTarget = help\.dataset\.voiceoverFor[\s\S]*?document\.getElementById\(help\.dataset\.voiceoverFor\)/,
