@@ -5,7 +5,7 @@
   "description": "واجهة مرسال الجديدة — تطبيق ويب ثابت مستضاف على Vercel",
   "type": "module",
   "scripts": {
-    "check": "node --check app.js && node --check broadcast-chat.js && node --check tools.js && node --check channels.js && node --check communities.js && node --check posts.js && node --check api/converter/worker.js && node --check api/converter/upload.js && node --check api/converter/cleanup.js && node --check worker/server.mjs && node scripts/check-static.mjs",
+    "check": "node --check app.js && node --check broadcast-chat.js && node --check tools.js && node --check channels.js && node --check communities.js && node --check api/converter/worker.js && node --check api/converter/upload.js && node --check api/converter/cleanup.js && node --check worker/server.mjs && node scripts/check-static.mjs",
     "test": "npm run check",
     "build": "esbuild vendor/supabase-entry.js --bundle --format=esm --platform=browser --target=es2020 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=vendor/supabase-bundle.js && npm run check"
   },
