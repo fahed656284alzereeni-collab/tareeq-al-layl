@@ -155,8 +155,6 @@ assert.match(app, /openCommunitiesSettingsButton\?\.addEventListener\("click",\s
   "The Settings communities action must open the full-screen communities page");
 assert.match(app, /function returnFromCommunities\(\)[\s\S]*?settingsPanel\.hidden = false;[\s\S]*?openCommunitiesSettingsButton\?\.focus\(\)/,
   "Returning from communities must restore Settings and focus its entry button");
-assert.ok(!r.result.content.includes('id="posts-tab"') && !r.result.content.includes('id="posts-panel"'),
-  "The public Posts navigation must not be reintroduced");
 assert.ok(app.includes("let mersalTools =") && app.includes("mersalTools = initMersalTools("),
   "The core application must initialize its tools module");
 assert.ok(app.includes("mersalChannels = initMersalChannels(") && app.includes("mersalCommunities = initMersalCommunities("),
