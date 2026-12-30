@@ -1361,3 +1361,8 @@ body.posts-open #channels-panel,body.posts-open #communities-panel { visibility:
 #new-chat-panel .new-chat-card,.broadcast-panel.from-new-chat .broadcast-card,.channels-panel.from-new-chat .channels-card,.communities-panel.from-new-chat .communities-card{width:100%;max-width:none;height:auto;min-height:100%;min-height:100dvh;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:var(--mx-bg);padding:max(20px,env(safe-area-inset-top)) clamp(18px,5vw,54px) max(24px,env(safe-area-inset-bottom))}
 #new-chat-panel.new-chat-subview .new-chat-card{display:flex;flex-direction:column;gap:16px}
 #new-chat-panel #close-new-chat{align-self:flex-start}
+
+
+/* Tools are now a settings subpage: use the full viewport and hide bottom tabs. */
+body.tools-open #bottom-navigation { display: none !important; }
+body.tools-open #tools-view { inset: 0 !important; }
