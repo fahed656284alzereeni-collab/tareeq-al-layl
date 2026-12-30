@@ -146,6 +146,7 @@ const mersalTranslations = {
   "لا يمكنك التصويت في هذه المحادثة بسبب الحظر.":"You cannot vote in this chat because of a block.",
   "أنشئ تصويتًا داخل مجموعة وشاهد النتائج.":"Create a poll in a group and view the results.",
   "العودة إلى الأدوات":"Back to tools",
+  "رجوع إلى الإعدادات":"Back to settings",
   "الأداة":"Tool",
   "أدوات مرسال":"Mersal tools",
   "النتيجة":"Result",
