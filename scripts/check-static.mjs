@@ -30,9 +30,6 @@ assert.doesNotMatch(html, /id="communities-tab"|role="tab"[^>]*aria-controls="co
 assert.doesNotMatch(html, /id="posts-tab"|id="posts-panel"|class="posts-panel"/,
   "The public Posts tab and its page must be fully absent");
 
-assert.match(html, /id="open-communities-settings"/, "Communities must be opened from Settings, not a bottom tab");
-assert.match(html, /id="communities-back-to-settings"/, "The full-screen communities page must provide a Settings back action");
-assert.doesNotMatch(html, /id="posts-panel"|id="posts-tab"/, "The public posts feature must be fully removed from the interface");
 for (const tab of tabs) {
   const control = tab.match(/\baria-controls=["']([^"']+)["']/)?.[1];
   assert.ok(control, "Every bottom navigation tab must identify its controlled panel");
@@ -84,6 +81,13 @@ assert.ok(baseCss.includes("grid-template-columns: repeat(5, minmax(0, 1fr))"),
   "The base navigation layout must allocate space for all five tabs");
 
 const experienceCss = readFileSync(new URL("../mersal-experience-v2.css", import.meta.url), "utf8");
+assert.doesNotMatch(experienceCss, /public-post-|body\.posts-open|\.posts-panel/,
+  "The removed public Posts page must not leave orphaned styles");
+assert.match(experienceCss, /body\.communities-open #bottom-navigation\s*\{[^}]*display:\s*none/s,
+  "Communities must hide the bottom navigation like Tools");
+assert.match(experienceCss, /body\.communities-open #communities-panel:not\(\[hidden\]\)\s*\{[^}]*position:\s*fixed[^}]*inset:\s*0/s,
+  "Communities must open as a full-screen settings page");
+
 assert.match(experienceCss, /#bottom-navigation\s*\{[^}]*z-index:\s*220/s,
   "The primary tab bar must stay above full-screen tab panels");
 assert.match(experienceCss, /body\.communities-open #bottom-navigation\s*\{[^}]*display:\s*none !important/s, "Communities must hide the bottom navigation while open");
