@@ -3991,7 +3991,7 @@ function ensureMersalChannels() {
 }
 function ensureMersalCommunities() {
   if (!communitiesInitializationPromise) {
-    communitiesInitializationPromise = import("./communities.js?v=20261116-voiceover-clean-v9")
+    communitiesInitializationPromise = import("./communities.js?v=20261230-settings-page-v1")
       .then(({ initMersalCommunities }) => {
         mersalCommunities = initMersalCommunities({ supabase, getCurrentUser: () => currentUser, announce, safeText });
         return mersalCommunities;
