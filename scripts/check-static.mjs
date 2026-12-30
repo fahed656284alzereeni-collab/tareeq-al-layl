@@ -21,6 +21,9 @@ assert.deepEqual(duplicateMigrationVersions, [], "Supabase migration versions mu
 
 const tabs = [...html.matchAll(/<button\b(?=[^>]*\brole=["']tab["'])[^>]*>/g)].map(match => match[0]);
 assert.equal(tabs.length, 5, "The bottom navigation must expose exactly five tabs");
+assert.match(html, /id="open-communities-settings"/, "Communities must be opened from Settings, not a bottom tab");
+assert.match(html, /id="communities-back-to-settings"/, "The full-screen communities page must provide a Settings back action");
+assert.doesNotMatch(html, /id="posts-panel"|id="posts-tab"/, "The public posts feature must be fully removed from the interface");
 for (const tab of tabs) {
   const control = tab.match(/\baria-controls=["']([^"']+)["']/)?.[1];
   assert.ok(control, "Every bottom navigation tab must identify its controlled panel");
@@ -74,6 +77,7 @@ assert.ok(baseCss.includes("grid-template-columns: repeat(5, minmax(0, 1fr))"),
 const experienceCss = readFileSync(new URL("../mersal-experience-v2.css", import.meta.url), "utf8");
 assert.match(experienceCss, /#bottom-navigation\s*\{[^}]*z-index:\s*220/s,
   "The primary tab bar must stay above full-screen tab panels");
+assert.match(experienceCss, /body\.communities-open #bottom-navigation\s*\{[^}]*display:\s*none !important/s, "Communities must hide the bottom navigation while open");
 assert.match(experienceCss, /body\.settings-open #bottom-navigation,[\s\S]*?display:\s*flex !important/,
   "The primary tab bar must remain visible while settings are open");
 assert.doesNotMatch(experienceCss, /body\.calls-open \.topbar,\s*body\.calls-open #bottom-navigation/,
