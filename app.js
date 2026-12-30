@@ -1471,8 +1471,8 @@ const settingsTabButton = $("#settings-tab");
 const statusTabButton = $("#status-tab");
 const callsTabButton = $("#calls-tab");
 const channelsTabButton = $("#channels-tab");
-const communitiesTabButton = $("#communities-tab");
-const postsTabButton = $("#posts-tab");
+
+
 const toolsView = $("#tools-view");
 const statusView = $("#status-view");
 const callsView = $("#calls-view");
@@ -1488,6 +1488,10 @@ const statusImageInput = $("#status-image-input");
 const statusVideoInput = $("#status-video-input");
 const settingsPanel = $("#settings-panel");
 const openToolsSettingsButton = $("#open-tools-settings");
+const openCommunitiesSettingsButton = $("#open-communities-settings");
+const communitiesBackToSettingsButton = $("#communities-back-to-settings");
+const communitiesCloseButton = $("#communities-close");
+let communitiesReturnToSettings = false;
 
 // Hide the main tab bar whenever the settings menu has navigated into a subpage.
 // The menu's own hidden state is the source of truth, so newly added settings pages
@@ -1780,15 +1784,14 @@ function updateBottomTabAccessiblePositions(language = localStorage.getItem("mer
   });
 }
 function setActiveBottomTab(tab) {
-  if (!homeTabButton || !settingsTabButton || !statusTabButton || !callsTabButton || !channelsTabButton || !communitiesTabButton || !postsTabButton) return;
-  const selected = { home: homeTabButton, statuses: statusTabButton, posts: postsTabButton, calls: callsTabButton, channels: channelsTabButton, communities: communitiesTabButton, settings: settingsTabButton };
+  if (!homeTabButton || !settingsTabButton || !statusTabButton || !callsTabButton || !channelsTabButton) return;
+  const selected = { home: homeTabButton, statuses: statusTabButton, calls: callsTabButton, channels: channelsTabButton, settings: settingsTabButton };
   for (const [key, button] of Object.entries(selected)) {
     const active = key === tab;
     button.setAttribute("aria-selected", String(active));
     button.tabIndex = active ? 0 : -1;
   }
   // One source of truth for mutually exclusive social-tab visibility.
-  document.body.classList.toggle("posts-open", tab === "posts");
   document.body.classList.toggle("channels-open", tab === "channels");
   document.body.classList.toggle("communities-open", tab === "communities");
   // Keep tab panels separate without adding redundant landmark announcements to the chat workspace.
@@ -1859,7 +1862,7 @@ function resetAccountScopedPanels() {
   mersalTools.closeTool(false);
   mersalChannels.close({ restoreFocus: false });
   mersalCommunities.close({ restoreFocus: false });
-  mersalPosts.close({ restoreFocus: false, clearDraft: true });
+  
   closeHelpSupportForNavigation();
   if (statusExpiryTimer) clearTimeout(statusExpiryTimer);
   statusExpiryTimer = null;
@@ -1869,7 +1872,7 @@ function resetAccountScopedPanels() {
   workspace.classList.remove("chat-open");
   document.body.classList.remove(
     "settings-open", "tools-open", "calls-open", "status-open",
-    "channels-open", "communities-open", "posts-open",
+    "channels-open", "communities-open",
     "help-support-open", "chat-fullscreen", "conversation-info-fullscreen",
     "group-invite-preview-open"
   );
@@ -1877,8 +1880,9 @@ function resetAccountScopedPanels() {
 function returnToHomeTab() {
   mersalTools.closeTool(false);
   mersalChannels.close();
-  mersalPosts.close({ restoreFocus: false });
+  
   mersalCommunities.close();
+  document.body.classList.remove("communities-open");
   closeHelpSupportForNavigation();
   closeNewChatForNavigation();
   if (settingsPanel && !settingsPanel.hidden) {
@@ -1898,8 +1902,9 @@ function returnToHomeTab() {
 async function openChannelsTab() {
   if (!currentUser) return;
   mersalTools.closeTool(false);
-  mersalPosts.close({ restoreFocus: false });
+  
   mersalCommunities.close();
+  document.body.classList.remove("communities-open");
   if (settingsPanel && !settingsPanel.hidden) { settingsPanel.hidden = true; document.body.classList.remove("settings-open"); }
   if (toolsView) toolsView.hidden = true;
   if (callsView) callsView.hidden = true;
@@ -1912,28 +1917,11 @@ async function openChannelsTab() {
   await ensureMersalChannels();
   if (currentUser && channelsTabButton.getAttribute("aria-selected") === "true") mersalChannels.open(channelsTabButton);
 }
-async function openPostsTab() {
-  if (!currentUser) return;
-  mersalTools.closeTool(false);
-  mersalChannels.close({ restoreFocus: false });
-  mersalCommunities.close({ restoreFocus: false });
-  if (settingsPanel && !settingsPanel.hidden) { settingsPanel.hidden = true; document.body.classList.remove("settings-open"); }
-  if (toolsView) toolsView.hidden = true;
-  if (callsView) callsView.hidden = true;
-  statusView.hidden = true;
-  document.body.classList.remove("tools-open", "calls-open", "status-open");
-  closeHelpSupportForNavigation();
-  closeNewChatForNavigation();
-  if (document.body.classList.contains("chat-fullscreen")) backToChatsButton.click();
-  setActiveBottomTab("posts");
-  await ensureMersalPosts();
-  if (currentUser && postsTabButton.getAttribute("aria-selected") === "true") await mersalPosts.open(postsTabButton);
-}
-async function openCommunitiesTab() {
+async function openCommunitiesTab({ fromSettings = false } = {}) {
   if (!currentUser) return;
   mersalTools.closeTool(false);
   mersalChannels.close();
-  mersalPosts.close({ restoreFocus: false });
+  document.body.classList.remove("communities-open");
   if (settingsPanel && !settingsPanel.hidden) { settingsPanel.hidden = true; document.body.classList.remove("settings-open"); }
   if (toolsView) toolsView.hidden = true;
   if (callsView) callsView.hidden = true;
@@ -1942,15 +1930,32 @@ async function openCommunitiesTab() {
   closeHelpSupportForNavigation();
   closeNewChatForNavigation();
   if (document.body.classList.contains("chat-fullscreen")) backToChatsButton.click();
-  setActiveBottomTab("communities");
+  communitiesReturnToSettings = fromSettings;
+  if (communitiesBackToSettingsButton) communitiesBackToSettingsButton.hidden = !fromSettings;
+  if (communitiesCloseButton) communitiesCloseButton.hidden = fromSettings;
+  document.body.classList.add("communities-open");
   await ensureMersalCommunities();
-  if (currentUser && communitiesTabButton.getAttribute("aria-selected") === "true") mersalCommunities.open(communitiesTabButton);
+  if (currentUser) mersalCommunities.open(fromSettings ? communitiesBackToSettingsButton : communitiesCloseButton);
+}
+function returnFromCommunities() {
+  mersalCommunities.close({ restoreFocus: false });
+  document.body.classList.remove("communities-open");
+  if (communitiesReturnToSettings && currentUser && settingsPanel) {
+    communitiesReturnToSettings = false;
+    settingsPanel.hidden = false;
+    document.body.classList.add("settings-open");
+    openCommunitiesSettingsButton?.focus();
+    return;
+  }
+  communitiesReturnToSettings = false;
+  returnToHomeTab();
 }
 function openCallsTab() {
   mersalTools.closeTool(false);
   mersalChannels.close();
-  mersalPosts.close({ restoreFocus: false });
+  
   mersalCommunities.close();
+  document.body.classList.remove("communities-open");
   if (!currentUser) return;
   if (settingsPanel && !settingsPanel.hidden) { settingsPanel.hidden = true; document.body.classList.remove("settings-open"); }
   closeHelpSupportForNavigation();
@@ -1991,8 +1996,9 @@ function returnFromToolsToSettings() {
 function openStatusTab() {
   mersalTools.closeTool(false);
   mersalChannels.close();
-  mersalPosts.close({ restoreFocus: false });
+  
   mersalCommunities.close();
+  document.body.classList.remove("communities-open");
   if (!currentUser) return;
   if (settingsPanel && !settingsPanel.hidden) {
     settingsPanel.hidden = true;
@@ -3885,8 +3891,9 @@ async function renderBlockedUsers() {
 function openSettings() {
   mersalTools.closeTool(false);
   mersalChannels.close();
-  mersalPosts.close({ restoreFocus: false });
+  
   mersalCommunities.close();
+  document.body.classList.remove("communities-open");
   if (!currentUser) return;
   closeHelpSupportForNavigation();
   closeNewChatForNavigation();
@@ -3949,12 +3956,9 @@ let mersalTools = {
 };
 let mersalChannels = { open() {}, close() {} };
 let mersalCommunities = { open() {}, close() {} };
-let mersalPosts = { open() {}, close() {} };
 let toolsInitializationPromise = null;
 let channelsInitializationPromise = null;
 let communitiesInitializationPromise = null;
-let postsInitializationPromise = null;
-
 // Optional sections are downloaded only when opened. Keeping them out of the
 // main module dependency graph lets the chat screen and saved session start first.
 function ensureMersalTools() {
@@ -3987,21 +3991,6 @@ function ensureMersalChannels() {
   }
   return channelsInitializationPromise;
 }
-function ensureMersalPosts() {
-  if (!postsInitializationPromise) {
-    postsInitializationPromise = import("./posts.js?v=20261121-voiceover-clean-v2")
-      .then(({ initMersalPosts }) => {
-        mersalPosts = initMersalPosts({ supabase, getCurrentUser: () => currentUser, announce, safeText });
-        return mersalPosts;
-      })
-      .catch(error => {
-        console.error("Mersal public posts could not be loaded:", error);
-        announce("تعذر تحميل المنشورات العامة. حاول فتحها مرة أخرى لاحقًا.", "error");
-        return mersalPosts;
-      });
-  }
-  return postsInitializationPromise;
-}
 function ensureMersalCommunities() {
   if (!communitiesInitializationPromise) {
     communitiesInitializationPromise = import("./communities.js?v=20261116-voiceover-clean-v9")
@@ -4032,10 +4021,11 @@ settingsLanguageSelect.addEventListener("change", () => {
 });
 settingsTabButton.addEventListener("click", openSettings);
 openToolsSettingsButton?.addEventListener("click", openToolsFromSettings);
+openCommunitiesSettingsButton?.addEventListener("click", () => { void openCommunitiesTab({ fromSettings: true }); });
+communitiesBackToSettingsButton?.addEventListener("click", returnFromCommunities);
+communitiesCloseButton?.addEventListener("click", returnFromCommunities);
 $("#tools-back-to-settings")?.addEventListener("click", returnFromToolsToSettings);
-postsTabButton.addEventListener("click", openPostsTab);
 channelsTabButton.addEventListener("click", openChannelsTab);
-communitiesTabButton.addEventListener("click", openCommunitiesTab);
 statusTabButton.addEventListener("click", openStatusTab);
 callsTabButton.addEventListener("click", openCallsTab);
 
