@@ -20,7 +20,7 @@ const duplicateMigrationVersions = [...new Set(migrationVersions.filter((version
 assert.deepEqual(duplicateMigrationVersions, [], "Supabase migration versions must be unique");
 
 const tabs = [...html.matchAll(/<button\b(?=[^>]*\brole=["']tab["'])[^>]*>/g)].map(match => match[0]);
-assert.equal(tabs.length, 8, "The bottom navigation must expose exactly eight tabs");
+assert.equal(tabs.length, 7, "The bottom navigation must expose exactly seven tabs");
 for (const tab of tabs) {
   const control = tab.match(/\baria-controls=["']([^"']+)["']/)?.[1];
   assert.ok(control, "Every bottom navigation tab must identify its controlled panel");
@@ -68,8 +68,8 @@ for (const id of ["privacy-policy-view", "terms-of-service-view"]) {
 const baseCss = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 assert.ok(!baseCss.includes("body.calls-open #bottom-navigation { display:none !important; }"),
   "The primary tab bar must not be hidden while the calls tab is active");
-assert.ok(baseCss.includes("grid-template-columns: repeat(8, minmax(0, 1fr))"),
-  "The base navigation layout must allocate space for all eight tabs");
+assert.ok(baseCss.includes("grid-template-columns: repeat(7, minmax(0, 1fr))"),
+  "The base navigation layout must allocate space for all seven tabs");
 
 const experienceCss = readFileSync(new URL("../mersal-experience-v2.css", import.meta.url), "utf8");
 assert.match(experienceCss, /#bottom-navigation\s*\{[^}]*z-index:\s*220/s,
