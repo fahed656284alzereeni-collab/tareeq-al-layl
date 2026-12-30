@@ -1441,7 +1441,7 @@ const mersalLanguageObserver=new MutationObserver(records=>{
     const language=document.documentElement.lang === "en"?"en":"ar";
     for(const record of records){
       if(record.type==="characterData")mersalTranslateTextNode(record.target,language);
-      else if(record.type==="childList")for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE)mersalTranslateTree(node);
+      else if(record.type==="childList"){for(const node of record.addedNodes){if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE)mersalTranslateTree(node);}}
       else if(record.type==="attributes"&&record.target.nodeType===Node.ELEMENT_NODE)mersalTranslateAttributes(record.target,language);
     }
     mergeAdjacentHelpIntoControlNames();
@@ -3042,6 +3042,9 @@ function safeText(tag, className, value) {
   return node;
 }
 function showLoggedOut(message = "لم يتم تسجيل الدخول. يمكنك المحاولة مرة أخرى باستخدام Google.") {
+  authPanel.hidden = false;
+  workspace.hidden = true;
+  account.hidden = false;
   finishStartup();
   if (status) status.textContent = "";
   resetAccountScopedPanels();
