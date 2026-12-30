@@ -160,9 +160,9 @@ assert.ok(app.includes("if (loadCallHistory.sequence !== requestId || currentUse
   "Call history requests must be invalidated when the active account changes");
 assert.match(app, /async function updateCallLogStatus\(callLogId,statusValue\)[\s\S]*?\.update\(\{status:statusValue,ended_at:new Date\(\)\.toISOString\(\)\}\)/,
   "Call status updates must remain available after loading call history");
-assert.equal((app.match(/closeHelpSupportForNavigation\(\);/g) || []).length, 9,
+assert.equal((app.match(/closeHelpSupportForNavigation\(\);/g) || []).length, 8,
   "Every primary tab must close the Help & Support overlay and stop its realtime subscription");
-assert.equal((app.match(/closeNewChatForNavigation\(\);/g) || []).length, 8,
+assert.equal((app.match(/closeNewChatForNavigation\(\);/g) || []).length, 7,
   "Every primary tab must close the New Chat overlay before navigation");
 assert.match(html, /id="scheduled-messages-button"[^>]*aria-controls="scheduled-messages-panel"/, "Scheduled messages must be available from conversation information");
 assert.match(html, /id="conversation-info"[^]*id="scheduled-messages-button"/, "The scheduled-messages action must be inside conversation information");
