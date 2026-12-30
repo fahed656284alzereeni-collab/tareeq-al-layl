@@ -97,7 +97,7 @@ export function initMersalCommunities({ supabase, getCurrentUser, announce, safe
     }
     setText($("#community-create-form label[for='community-name-input']"), "اسم المجتمع", "Community name");
     setText($("#community-create-form label[for='community-description-input']"), "وصف المجتمع", "Community description");
-    setAttr(panel, "aria-label", "المجتمعات", "Communities");
+    panel?.removeAttribute("aria-label");
     setAttr(closeButton, "aria-label", "إغلاق المجتمعات", "Close communities");
     setAttr(search, "aria-label", "البحث في المجتمعات", "Search communities");
     setAttr(nameInput, "aria-label", "اسم المجتمع", "Community name");
