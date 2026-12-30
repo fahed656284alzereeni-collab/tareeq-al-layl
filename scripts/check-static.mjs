@@ -21,6 +21,15 @@ assert.deepEqual(duplicateMigrationVersions, [], "Supabase migration versions mu
 
 const tabs = [...html.matchAll(/<button\b(?=[^>]*\brole=["']tab["'])[^>]*>/g)].map(match => match[0]);
 assert.equal(tabs.length, 5, "The bottom navigation must expose exactly five tabs");
+assert.ok(html.includes('id="open-communities-settings"') && html.includes('id="communities-back-to-settings"'),
+  "Communities must be opened from Settings and provide a return-to-settings action");
+assert.match(html, /id="communities-panel"[^>]*class="communities-panel"[^>]*tabindex="-1"/,
+  "Communities must be a standalone page rather than a bottom-navigation tab panel");
+assert.doesNotMatch(html, /id="communities-tab"|role="tab"[^>]*aria-controls="communities-panel"/,
+  "Communities must not appear in the bottom navigation");
+assert.doesNotMatch(html, /id="posts-tab"|id="posts-panel"|class="posts-panel"/,
+  "The public Posts tab and its page must be fully absent");
+
 assert.match(html, /id="open-communities-settings"/, "Communities must be opened from Settings, not a bottom tab");
 assert.match(html, /id="communities-back-to-settings"/, "The full-screen communities page must provide a Settings back action");
 assert.doesNotMatch(html, /id="posts-panel"|id="posts-tab"/, "The public posts feature must be fully removed from the interface");
@@ -138,6 +147,12 @@ assert.match(app, /el\.style\.removeProperty\("display"\)/, "Closing the links s
 assert.match(app, /document\.body\.append\(conversationInfoLinksPanel\)/, "The links subview must detach from transformed chat-info ancestors to guarantee viewport coverage");
 assert.doesNotMatch(conversationLinksHandler, /conversationInfoPanel\.children/, "The links subview must not hide its ancestor container");
 assert.match(app, /conversationInfoLinksHome\.append\(conversationInfoLinksPanel\)/, "Closing the links subview must restore it to the original chat-info layout");
+assert.match(app, /openCommunitiesSettingsButton\?\.addEventListener\("click",\s*\(\)\s*=>\s*\{\s*void openCommunitiesTab\(\{ fromSettings: true \}\);\s*\}\)/,
+  "The Settings communities action must open the full-screen communities page");
+assert.match(app, /function returnFromCommunities\(\)[\s\S]*?settingsPanel\.hidden = false;[\s\S]*?openCommunitiesSettingsButton\?\.focus\(\)/,
+  "Returning from communities must restore Settings and focus its entry button");
+assert.ok(!r.result.content.includes('id="posts-tab"') && !r.result.content.includes('id="posts-panel"'),
+  "The public Posts navigation must not be reintroduced");
 assert.ok(app.includes("let mersalTools =") && app.includes("mersalTools = initMersalTools("),
   "The core application must initialize its tools module");
 assert.ok(app.includes("mersalChannels = initMersalChannels(") && app.includes("mersalCommunities = initMersalCommunities("),
