@@ -1434,16 +1434,22 @@ function applyMersalLanguage(language, persist=true) {
   if(selector&&selector.value!==chosen)selector.value=chosen;
 }
 applyMersalLanguage(localStorage.getItem("mersal-language")||"ar",false);
+const mersalLanguageObserverOptions={subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","aria-description","placeholder","title","alt"]};
 const mersalLanguageObserver=new MutationObserver(records=>{
-  const language=document.documentElement.lang === "en"?"en":"ar";
-  for(const record of records){
-    if(record.type==="characterData")mersalTranslateTextNode(record.target,language);
-    else for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE)mersalTranslateTree(node);
-    if(record.type==="attributes"&&record.target.nodeType===Node.ELEMENT_NODE)mersalTranslateAttributes(record.target,language);
+  mersalLanguageObserver.disconnect();
+  try {
+    const language=document.documentElement.lang === "en"?"en":"ar";
+    for(const record of records){
+      if(record.type==="characterData")mersalTranslateTextNode(record.target,language);
+      else if(record.type==="childList")for(const node of record.addedNodes)if(node.nodeType===Node.ELEMENT_NODE||node.nodeType===Node.TEXT_NODE)mersalTranslateTree(node);
+      else if(record.type==="attributes"&&record.target.nodeType===Node.ELEMENT_NODE)mersalTranslateAttributes(record.target,language);
+    }
+    mergeAdjacentHelpIntoControlNames();
+  } finally {
+    mersalLanguageObserver.observe(document.documentElement,mersalLanguageObserverOptions);
   }
-  mergeAdjacentHelpIntoControlNames();
 });
-mersalLanguageObserver.observe(document.documentElement,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:["aria-label","aria-description","placeholder","title","alt"]});
+mersalLanguageObserver.observe(document.documentElement,mersalLanguageObserverOptions);
 const authPanel = $("#auth-panel");
 const workspace = $("#workspace");
 const account = $("#account");
