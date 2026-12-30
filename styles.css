@@ -1975,9 +1975,10 @@ html[dir="ltr"] #privacy-settings-view{text-align:left}
 .support-actions-grid button { min-height: 66px; text-align: right; }
 .support-faq-section { margin-top: 28px; }
 .support-faq-section .support-section-title { margin: 0 0 12px; font-size: 1.15rem; font-weight: 800; line-height: 1.6; }
-.support-faq-section details { padding: 15px 16px; margin: 10px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); }
-.support-faq-section summary { min-height: 30px; cursor: pointer; font-weight: 800; line-height: 1.8; }
-.support-faq-section details p { color: var(--muted); line-height: 1.9; margin-bottom: 0; }
+.support-faq-item { padding: 15px 16px; margin: 10px 0; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-raised); }
+.support-faq-question { margin: 0 0 6px; font-weight: 800; line-height: 1.8; }
+.support-faq-answer { margin: 0; color: var(--muted); line-height: 1.9; }
+.support-faq-item p { overflow-wrap: anywhere; }
 .support-form { display: grid; gap: 12px; }
 .support-form label, .support-admin-tools label, .support-reply-form label { font-weight: 800; }
 .support-form input, .support-form select, .support-form textarea, .support-admin-tools select, .support-reply-form textarea {
@@ -2013,7 +2014,7 @@ html[dir="ltr"] #privacy-settings-view{text-align:left}
 .support-message-time { color: var(--muted); font-size: .8rem; }
 .support-reply-form { display: grid; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--border); }
 :root[data-theme="light"] .help-support-overlay { background: #f4f7fc; color: #20334d; }
-:root[data-theme="light"] .support-faq-section details,
+:root[data-theme="light"] .support-faq-item,
 :root[data-theme="light"] .support-form input,
 :root[data-theme="light"] .support-form select,
 :root[data-theme="light"] .support-form textarea,
