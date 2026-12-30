@@ -1,4 +1,4 @@
-const STATIC_CACHE = "mersal-static-v67";
+const STATIC_CACHE = "mersal-static-v68";
 const STATIC_PATHS = new Set([
   "/app.js",
   "/broadcast-chat.js",
@@ -59,27 +59,18 @@ self.addEventListener("fetch", event => {
   }
 
   if (!STATIC_PATHS.has(url.pathname)) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(STATIC_CACHE);
-    const cached = await cache.match(request);
-
-    // Serve a previously verified same-origin asset immediately. Refresh it in
-    // the background so repeat launches do not wait for every CSS/JS download.
-    const refresh = fetch(request, { cache: "no-store" }).then(async response => {
+  const cachePromise = caches.open(STATIC_CACHE);
+  const refreshPromise = cachePromise.then(cache =>
+    fetch(request, { cache: "no-store" }).then(async response => {
       if (response.ok) await cache.put(request, response.clone());
       return response;
-    });
-
-    if (cached) {
-      event.waitUntil(refresh.then(() => undefined).catch(() => undefined));
-      return cached;
-    }
-
-    return refresh.catch(error => {
-      if (cached) return cached;
-      throw error;
-    });
-  })());
+    })
+  );
+  // Keep the background refresh alive after the cached response is returned.
+  event.waitUntil(refreshPromise.then(() => undefined).catch(() => undefined));
+  event.respondWith(cachePromise
+    .then(cache => cache.match(request))
+    .then(cached => cached || refreshPromise));
 });
 
 self.addEventListener("push", event => {
