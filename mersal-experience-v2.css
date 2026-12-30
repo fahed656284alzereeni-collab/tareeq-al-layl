@@ -1292,28 +1292,9 @@ body.tools-open #workspace {
 }
 .legal-settings-content .legal-section-title { margin:20px 0 5px; font-size:1.05rem; font-weight:700; color:var(--mx-text); }
 .legal-settings-content p { margin:6px 0; color:var(--mx-muted); }
-.legal-settings-content .legal-updated { margin-top:0; font-size:.9rem; 
-.posts-panel[hidden] { display:none !important; 
-.posts-title { margin:0; font-size:1.35rem; font-weight:850; 
-.public-post-form { display:grid; gap:10px; padding:14px; border:1px solid var(--mx-line); border-radius:16px; background:var(--mx-bg); 
-.public-post-form textarea,.public-post-edit-form textarea,.public-post-comment-form textarea {
-  width:100%; min-height:92px; box-sizing:border-box; padding:12px; border:1px solid var(--mx-line);
-  border-radius:12px; background:var(--mx-panel); color:var(--mx-text); font:inherit; resize:vertical;
+.legal-settings-content .legal-updated { margin-top:0; font-size:.9rem; }
 
-.public-post-form :focus-visible,.posts-card :focus-visible { outline:3px solid var(--focus,var(--mx-brand)); outline-offset:3px; 
-.posts-feed-toolbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; 
-.public-post-item { min-width:0; 
-.public-post-header { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; 
-.public-post-avatar { width:38px; height:38px; flex:0 0 38px; border-radius:50%; object-fit:cover; 
-.public-post-body,.public-post-comment-body { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.75; 
-.public-post-actions { display:flex; flex-wrap:wrap; gap:8px; border-top:1px solid var(--mx-line); padding-top:10px; 
-.public-post-like[aria-pressed=true] { color:var(--mx-brand-strong); font-weight:800; 
-.public-post-comments-title { margin:0; font-weight:800; 
-.public-post-comment { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; padding:10px; border-radius:12px; background:var(--mx-panel); 
-.public-post-comment-author { display:block; margin-bottom:4px; 
-.public-post-comment-form { display:grid; gap:8px; 
-.public-post-edit-form { display:grid; gap:9px; 
-body.posts-open #workspace { display:none !important; 
+/* Compact persistent navigation controls. */
 .bottom-navigation { gap:3px; padding-inline:8px; }
 .bottom-nav-button { padding-inline:2px; }
 .bottom-nav-button svg { width:20px; height:20px; }
