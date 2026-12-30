@@ -1468,7 +1468,6 @@ const bottomNavigation = $("#bottom-navigation");
 const homeTabButton = $("#home-tab");
 const settingsTabButton = $("#settings-tab");
 const statusTabButton = $("#status-tab");
-const toolsTabButton = $("#tools-tab");
 const callsTabButton = $("#calls-tab");
 const channelsTabButton = $("#channels-tab");
 const communitiesTabButton = $("#communities-tab");
@@ -1487,6 +1486,7 @@ const statusTextInput = $("#status-text-input");
 const statusImageInput = $("#status-image-input");
 const statusVideoInput = $("#status-video-input");
 const settingsPanel = $("#settings-panel");
+const openToolsSettingsButton = $("#open-tools-settings");
 
 // Hide the main tab bar whenever the settings menu has navigated into a subpage.
 // The menu's own hidden state is the source of truth, so newly added settings pages
@@ -1779,8 +1779,8 @@ function updateBottomTabAccessiblePositions(language = localStorage.getItem("mer
   });
 }
 function setActiveBottomTab(tab) {
-  if (!homeTabButton || !settingsTabButton || !statusTabButton || !toolsTabButton || !callsTabButton || !channelsTabButton || !communitiesTabButton || !postsTabButton) return;
-  const selected = { home: homeTabButton, statuses: statusTabButton, posts: postsTabButton, calls: callsTabButton, channels: channelsTabButton, communities: communitiesTabButton, tools: toolsTabButton, settings: settingsTabButton };
+  if (!homeTabButton || !settingsTabButton || !statusTabButton || !callsTabButton || !channelsTabButton || !communitiesTabButton || !postsTabButton) return;
+  const selected = { home: homeTabButton, statuses: statusTabButton, posts: postsTabButton, calls: callsTabButton, channels: channelsTabButton, communities: communitiesTabButton, settings: settingsTabButton };
   for (const [key, button] of Object.entries(selected)) {
     const active = key === tab;
     button.setAttribute("aria-selected", String(active));
@@ -1966,28 +1966,23 @@ function openCallsTab() {
   void loadCallHistory().catch(error => announce("تعذر تجهيز سجل المكالمات: " + (error.message || "حاول مرة أخرى."), "error"));
   callsSearchInput?.focus();
 }
-function openToolsTab() {
+function openToolsFromSettings() {
+  if (!currentUser || !settingsPanel || settingsPanel.hidden) return;
   mersalTools.closeTool(false);
-  mersalChannels.close();
-  mersalPosts.close({ restoreFocus: false });
-  mersalCommunities.close();
-  if (!currentUser) return;
-  if (callsView) callsView.hidden = true;
-  document.body.classList.remove("calls-open");
-  if (settingsPanel && !settingsPanel.hidden) {
-    settingsPanel.hidden = true;
-    document.body.classList.remove("settings-open");
-  }
-  closeHelpSupportForNavigation();
-  closeNewChatForNavigation();
-  statusView.hidden = true;
-  document.body.classList.remove("status-open");
-  if (document.body.classList.contains("chat-fullscreen") && backToChatsButton) backToChatsButton.click();
+  settingsPanel.hidden = true;
+  document.body.classList.remove("settings-open");
   toolsView.hidden = false;
   document.body.classList.add("tools-open");
-  setActiveBottomTab("tools");
   document.querySelector("#tools-title")?.focus();
   void ensureMersalTools();
+}
+function returnFromToolsToSettings() {
+  mersalTools.closeTool(false);
+  toolsView.hidden = true;
+  document.body.classList.remove("tools-open");
+  settingsPanel.hidden = false;
+  document.body.classList.add("settings-open");
+  openToolsSettingsButton?.focus();
 }
 
 function openStatusTab() {
@@ -4033,11 +4028,12 @@ settingsLanguageSelect.addEventListener("change", () => {
   announce(settingsLanguageSelect.value==="en"?"تم تغيير اللغة إلى الإنجليزية.":"تم تغيير اللغة إلى العربية.");
 });
 settingsTabButton.addEventListener("click", openSettings);
+openToolsSettingsButton?.addEventListener("click", openToolsFromSettings);
+$("#tools-back-to-settings")?.addEventListener("click", returnFromToolsToSettings);
 postsTabButton.addEventListener("click", openPostsTab);
 channelsTabButton.addEventListener("click", openChannelsTab);
 communitiesTabButton.addEventListener("click", openCommunitiesTab);
 statusTabButton.addEventListener("click", openStatusTab);
-toolsTabButton.addEventListener("click", openToolsTab);
 callsTabButton.addEventListener("click", openCallsTab);
 
 homeTabButton.addEventListener("click", returnToHomeTab);
