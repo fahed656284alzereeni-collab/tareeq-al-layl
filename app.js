@@ -2920,7 +2920,7 @@ openHelpSupportButton.addEventListener("click", openHelpSupport);
 $("#invite-friend-button").addEventListener("click", async () => {
   const english = localStorage.getItem("mersal-language") === "en";
   const url = "https://mersal-v2.vercel.app/";
-  const message = english ? "Try Mersal, a simple messaging app for staying in touch with friends." : "جرّب مرسال، تطبيق مراسلة سهل وبسيط للتواصل مع أصدقائك.";
+  const message = english ? "Try Mersal, a simple messaging website for staying in touch with friends." : "جرّب مرسال، موقع مراسلة سهل وبسيط للتواصل مع أصدقائك.";
   const fullText = message + "\n\n" + url;
   try {
     if (typeof navigator.share === "function") {
