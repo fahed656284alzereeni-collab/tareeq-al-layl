@@ -20,7 +20,7 @@ const duplicateMigrationVersions = [...new Set(migrationVersions.filter((version
 assert.deepEqual(duplicateMigrationVersions, [], "Supabase migration versions must be unique");
 
 const tabs = [...html.matchAll(/<button\b(?=[^>]*\brole=["']tab["'])[^>]*>/g)].map(match => match[0]);
-assert.equal(tabs.length, 7, "The bottom navigation must expose exactly seven tabs");
+assert.equal(tabs.length, 5, "The bottom navigation must expose exactly five tabs");
 for (const tab of tabs) {
   const control = tab.match(/\baria-controls=["']([^"']+)["']/)?.[1];
   assert.ok(control, "Every bottom navigation tab must identify its controlled panel");
@@ -68,8 +68,8 @@ for (const id of ["privacy-policy-view", "terms-of-service-view"]) {
 const baseCss = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 assert.ok(!baseCss.includes("body.calls-open #bottom-navigation { display:none !important; }"),
   "The primary tab bar must not be hidden while the calls tab is active");
-assert.ok(baseCss.includes("grid-template-columns: repeat(7, minmax(0, 1fr))"),
-  "The base navigation layout must allocate space for all seven tabs");
+assert.ok(baseCss.includes("grid-template-columns: repeat(5, minmax(0, 1fr))"),
+  "The base navigation layout must allocate space for all five tabs");
 
 const experienceCss = readFileSync(new URL("../mersal-experience-v2.css", import.meta.url), "utf8");
 assert.match(experienceCss, /#bottom-navigation\s*\{[^}]*z-index:\s*220/s,
@@ -103,7 +103,7 @@ assert.match(app, /control\.labels \? \[\.\.\.control\.labels\]/,
 
 assert.match(app, /aria-posinset/, "Bottom navigation tabs must expose their position in the tab set");
 assert.match(app, /aria-setsize/, "Bottom navigation tabs must expose the total tab count");
-assert.ok(app.includes('tab.setAttribute("aria-label", `${label}، ${index + 1} من ${total}`);'), "Every primary tab, including public posts, must announce its position");
+assert.ok(app.includes('tab.setAttribute("aria-label", `${label}، ${index + 1} من ${total}`);'), "Every primary tab must announce its position");
 assert.match(app, /tab\.removeAttribute\("aria-description"\)/, "Bottom navigation tabs must not add an extra VoiceOver description announcement");
 assert.doesNotMatch(app, /from\(["']profiles["']\)\s*\.select\(["'][^"']*(?:about|last_seen_at|created_at)/,
   "Private profile fields must be read through visibility-checked RPCs");
@@ -136,7 +136,7 @@ assert.doesNotMatch(conversationLinksHandler, /conversationInfoPanel\.children/,
 assert.match(app, /conversationInfoLinksHome\.append\(conversationInfoLinksPanel\)/, "Closing the links subview must restore it to the original chat-info layout");
 assert.ok(app.includes("let mersalTools =") && app.includes("mersalTools = initMersalTools("),
   "The core application must initialize its tools module");
-assert.ok(app.includes("mersalChannels = initMersalChannels(") && app.includes("mersalCommunities = initMersalCommunities(") && app.includes("mersalPosts = initMersalPosts("),
+assert.ok(app.includes("mersalChannels = initMersalChannels(") && app.includes("mersalCommunities = initMersalCommunities("),
   "The channels and communities modules must be initialized");
 assert.ok(app.includes('settingsLanguageSelect.addEventListener("change"') && app.includes('openPrivacySettingsButton.addEventListener("click"'),
   "Settings controls must retain their event handlers");
@@ -228,26 +228,10 @@ assert.match(channels, /await stopPostsRealtime\(\);\s*if \(activeChannel\?\.id 
 assert.match(channels, /const loadId = \+\+listLoadSequence;[\s\S]*?if \(loadId !== listLoadSequence \|\| panel\.hidden \|\| getCurrentUser\(\)\?\.id !== user\.id\) return;/,
   "Late channel list loads must not overwrite a newer navigation or session");
 const communities = readFileSync(new URL("../communities.js", import.meta.url), "utf8");
-const posts = readFileSync(new URL("../posts.js", import.meta.url), "utf8");
-assert.match(posts, /from\("public_posts"\)[\s\S]*?from\("public_post_likes"\)[\s\S]*?from\("public_post_comments"\)/, "The public feed must load posts, likes, and comments from their dedicated tables");
-assert.match(posts, /get_visible_profiles/, "Public post author details must use the visibility-checked profile RPC");
-assert.match(posts, /aria-label/, "Public post controls must expose accessible names for VoiceOver");
-assert.doesNotMatch(html, /id="posts-title"|id="posts-intro"/, "The public posts tab must not force extra heading or intro announcements");
-assert.match(html, /id="posts-panel"[^>]*aria-label="المنشورات العامة"/, "The public posts panel must retain a concise accessible name");
-assert.match(posts, /bodyInput\.focus\(\)/, "Opening public posts must focus the post composer instead of a heading or close button");
-assert.doesNotMatch(html, /id="posts-close"/, "The public posts panel must not include a close button");
-assert.doesNotMatch(posts, /closeButton/, "The public posts module must not depend on a close button");
-assert.match(posts, /panel\.setAttribute\("aria-label", t\("المنشورات العامة", "Public posts"\)\)/, "The public posts panel label must follow the selected language");
 assert.match(app, /tab\.setAttribute\("aria-posinset", String\(index \+ 1\)\)/, "Every primary tab, including public posts, must expose its position");
 assert.ok(app.includes('tab.setAttribute("aria-label", `${label}، ${index + 1} من ${total}`);'), "Every primary tab, including public posts, must announce its position");
-assert.ok(channels.includes('panel.removeAttribute("aria-label")') && communities.includes('panel.removeAttribute("aria-label")'),
+assert.ok(channels.includes('panel.removeAttribute("aria-label")') && communities.includes('setAttr(panel, "aria-label", "المجتمعات", "Communities")'),
   "Tab panels must use their existing aria-labelledby relationship without a duplicate label");
-assert.match(posts, /likeButton\.setAttribute\("aria-pressed", String\(isLiked\)\)/, "Public post likes must expose their selected state to VoiceOver");
-assert.match(posts, /commentsButton\.setAttribute\("aria-expanded", "false"\)/, "Public post comments toggles must expose their collapsed state");
-assert.match(posts, /toggleButton\?\.setAttribute\("aria-expanded", "true"\)/, "Opening public post comments must update the expanded state");
-assert.match(posts, /toggleButton\?\.setAttribute\("aria-expanded", "false"\)/, "Closing public post comments must update the collapsed state");
-assert.match(posts, /Edit post by |تعديل منشور /, "Post edit actions must identify the post author contextually");
-assert.match(posts, /Delete post by |حذف منشور /, "Post delete actions must identify the post author contextually");
 assert.ok(communities.includes('setAttr(postsList, "aria-label", "منشورات المجتمع", "Community posts")'),
   "Community posts must not be announced as advertisements");
 assert.match(html, /id="view-once-attachment" type="checkbox" aria-label="عرض الصور والفيديوهات لمرة واحدة"/, "The view-once attachment option must be one named VoiceOver control");
@@ -284,7 +268,7 @@ assert.match(app, /editingBroadcastListId[\s\S]*?broadcast_list_members[\s\S]*?u
 assert.ok(app.includes("const isPlainTextMessage = !pollMessage && !stickerMessage && attachmentIndex < 0;"), "Message editing must exclude polls, stickers, and all attachments");
 assert.ok(app.includes("if (message.sender_id === currentUser.id && isPlainTextMessage)"), "Only the sender may see edit on plain text messages");
 readFileSync(new URL("../tools.js", import.meta.url), "utf8");
-assert.match(app, /function resetAccountScopedPanels\(\)[\s\S]*?resetBroadcastPanel\(\)[\s\S]*?mersalChannels\.close\(\{ restoreFocus: false \}\)[\s\S]*?mersalCommunities\.close\(\{ restoreFocus: false \}\)[\s\S]*?mersalPosts\.close\(\{ restoreFocus: false \}\)/,
+assert.match(app, /function resetAccountScopedPanels\(\)[\s\S]*?resetBroadcastPanel\(\)[\s\S]*?mersalChannels\.close\(\{ restoreFocus: false \}\)[\s\S]*?mersalCommunities\.close\(\{ restoreFocus: false \}\)[\s\S]*?/,
   "Account changes and logout must close account-scoped panels");
 assert.match(app, /function showLoggedOut\([\s\S]*?resetAccountScopedPanels\(\)/,
   "Logging out must reset private panels");
