@@ -1,4 +1,4 @@
-const STATIC_CACHE = "mersal-static-v70";
+const STATIC_CACHE = "mersal-static-v71";
 const STATIC_PATHS = new Set([
   "/app.js",
   "/broadcast-chat.js",
