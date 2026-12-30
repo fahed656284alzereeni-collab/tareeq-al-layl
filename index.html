@@ -146,6 +146,9 @@
           <section class="settings-section tools-settings-entry">
             <button id="open-tools-settings" type="button" class="settings-menu-button">الأدوات</button>
           </section>
+          <section class="settings-section communities-settings-entry">
+            <button id="open-communities-settings" type="button" class="settings-menu-button">المجتمعات</button>
+          </section>
           <section class="settings-section broadcast-settings-entry">
             <button id="open-broadcast-settings" type="button" class="settings-menu-button">قوائم الرسائل الجماعية</button>
           </section>
@@ -826,24 +829,6 @@
         </div>
       </div>
     </section>
-    <section id="posts-panel" class="posts-panel" role="tabpanel" aria-label="المنشورات العامة" tabindex="-1" hidden>
-      <div class="posts-card">
-        <form id="public-post-form" class="public-post-form">
-          <label for="public-post-body">اكتب منشورًا للجميع</label>
-          <textarea id="public-post-body" rows="4" maxlength="5000" placeholder="بماذا تفكر؟"></textarea>
-          <label for="public-post-media">إرفاق صورة أو فيديو (اختياري)</label>
-          <input id="public-post-media" type="file" accept="image/*,video/mp4,video/quicktime,video/webm">
-          <p id="public-post-media-name" class="public-post-media-name" aria-live="polite"></p>
-          <p class="posts-help">الحد الأقصى لحجم الصورة أو الفيديو 50 ميغابايت.</p>
-          <button id="public-post-submit" type="submit" class="primary-button">نشر المنشور</button>
-        </form>
-        <div class="posts-feed-toolbar">
-          <p id="posts-status" class="posts-status" aria-live="polite" aria-atomic="true"></p>
-          <button id="posts-refresh" type="button" class="quiet-button">تحديث المنشورات</button>
-        </div>
-        <ul id="public-posts-list" class="public-posts-list" aria-label="المنشورات العامة الأحدث أولًا"></ul>
-      </div>
-    </section>
     <section id="channels-panel" class="channels-panel" role="tabpanel" aria-labelledby="channels-tab" tabindex="0" hidden>
       <div class="channels-card">
         <button id="channels-close" type="button" class="quiet-button" aria-label="إغلاق القنوات" hidden>إغلاق</button>
@@ -908,8 +893,9 @@
         </div>
       </div>
     </section>
-    <section id="communities-panel" class="communities-panel" role="tabpanel" aria-labelledby="communities-tab" tabindex="0" hidden>
+    <section id="communities-panel" class="communities-panel" role="tabpanel" aria-label="المجتمعات" tabindex="-1" hidden>
       <div class="communities-card">
+        <button id="communities-back-to-settings" type="button" class="quiet-button settings-back" hidden>رجوع إلى الإعدادات</button>
         <button id="communities-close" type="button" class="quiet-button" aria-label="إغلاق المجتمعات" hidden>إغلاق</button>
         <div id="communities-home-view">
           <div class="communities-home-toolbar">
@@ -984,10 +970,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
         <span class="bottom-nav-label" aria-hidden="true">الحالات</span>
       </button>
-      <button id="posts-tab" class="bottom-nav-button" type="button" role="tab" tabindex="-1" aria-controls="posts-panel" aria-label="المنشورات العامة" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M7.5 8h9M7.5 11.5h9M7.5 15h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span class="bottom-nav-label" aria-hidden="true">المنشورات</span>
-      </button>
       <button id="calls-tab" class="bottom-nav-button" type="button" role="tab" tabindex="-1" aria-controls="calls-view" aria-label="المكالمات" aria-selected="false">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6.6 3.5h3l1.4 4.1-2 1.7a15 15 0 0 0 5.7 5.7l1.7-2 4.1 1.4v3c0 1-.8 1.8-1.8 1.8A15.2 15.2 0 0 1 4.8 5.3c0-1 .8-1.8 1.8-1.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="bottom-nav-label" aria-hidden="true">المكالمات</span>
@@ -995,10 +977,6 @@
       <button id="channels-tab" class="bottom-nav-button" type="button" role="tab" tabindex="-1" aria-controls="channels-panel" aria-label="القنوات" aria-selected="false">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5h16v13H4zM8 9h8M8 12h8M8 15h5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span class="bottom-nav-label" aria-hidden="true">القنوات</span>
-      </button>
-      <button id="communities-tab" class="bottom-nav-button" type="button" role="tab" tabindex="-1" aria-controls="communities-panel" aria-label="المجتمعات" aria-selected="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17" cy="9" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 19c.3-3.2 2.2-5 5.5-5s5.2 1.8 5.5 5M15 14c2.9-.2 4.7 1.3 5 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-        <span class="bottom-nav-label" aria-hidden="true">المجتمعات</span>
       </button>
       <button id="settings-tab" class="bottom-nav-button" type="button" role="tab" tabindex="-1" aria-controls="settings-panel" aria-label="الإعدادات" aria-selected="false">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m19.4 13.5 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.5-.9l-1.4.5-1.5-2.6 1.1-.9a7.3 7.3 0 0 1 0-1.8l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.5-.9l.3-1.5h3l.2 1.5a7.8 7.8 0 0 1 1.5.9l1.4-.5 1.5 2.6-1.1.9a7.3 7.3 0 0 1 0 1.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
