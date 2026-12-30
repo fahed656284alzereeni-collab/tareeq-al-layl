@@ -1293,8 +1293,6 @@ body.tools-open #workspace {
 .legal-settings-content .legal-section-title { margin:20px 0 5px; font-size:1.05rem; font-weight:700; color:var(--mx-text); }
 .legal-settings-content p { margin:6px 0; color:var(--mx-muted); }
 .legal-settings-content .legal-updated { margin-top:0; font-size:.9rem; }
-
-/* Compact persistent navigation controls. */
 .bottom-navigation { gap:3px; padding-inline:8px; }
 .bottom-nav-button { padding-inline:2px; }
 .bottom-nav-button svg { width:20px; height:20px; }
