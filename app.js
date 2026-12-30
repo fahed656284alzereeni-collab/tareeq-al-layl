@@ -1970,6 +1970,8 @@ function openCallsTab() {
 function openToolsFromSettings() {
   if (!currentUser || !settingsPanel || settingsPanel.hidden) return;
   mersalTools.closeTool(false);
+  closeHelpSupportForNavigation();
+  closeNewChatForNavigation();
   settingsPanel.hidden = true;
   document.body.classList.remove("settings-open");
   toolsView.hidden = false;
