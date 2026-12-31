@@ -158,3 +158,86 @@ a { color: var(--apple-blue); }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+/* Mersal visual refresh: Apple-inspired surfaces, Mersal green identity. */
+:root {
+  --apple-bg:#f2f2f7; --surface:#fff; --surface-raised:#f2f2f7;
+  --border:#d1d1d6; --muted:#636366; --apple-ink:#1c1c1e;
+  --apple-blue:#007aff; --accent:#007aff; --focus:#007aff;
+  --mx-bg:var(--apple-bg); --mx-panel:var(--surface);
+  --mx-panel-soft:var(--surface-raised); --mx-panel-hover:var(--surface-raised);
+  --mx-line:var(--border); --mx-text:var(--apple-ink); --mx-muted:var(--muted);
+  --mx-brand:#007a55; --mx-brand-strong:#006345; --mx-brand-soft:#d9f4e8;
+  --mx-shadow:0 8px 24px rgba(0,0,0,.06);
+  --mx-radius:18px; --mx-radius-small:12px;
+}
+:root[data-theme="dark"] {
+  --apple-bg:#000; --surface:#1c1c1e; --surface-raised:#2c2c2e;
+  --border:#48484a; --muted:#aeaeb2; --apple-ink:#f5f5f7;
+  --apple-blue:#0a84ff; --accent:#0a84ff; --focus:#64aaff;
+  --mx-brand:#30d158; --mx-brand-strong:#30d158; --mx-brand-soft:#173d2a;
+  --mx-shadow:none;
+}
+@media (prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) {
+    --apple-bg:#000; --surface:#1c1c1e; --surface-raised:#2c2c2e;
+    --border:#48484a; --muted:#aeaeb2; --apple-ink:#f5f5f7;
+    --apple-blue:#0a84ff; --accent:#0a84ff; --focus:#64aaff;
+    --mx-brand:#30d158; --mx-brand-strong:#30d158; --mx-brand-soft:#173d2a;
+    --mx-shadow:none;
+  }
+}
+body {background:var(--apple-bg);color:var(--apple-ink)}
+.topbar {background:var(--surface);border-color:var(--border)}
+.workspace {border-color:var(--border);background:var(--surface);box-shadow:var(--mx-shadow)}
+.sidebar {background:var(--surface);border-color:var(--border)}
+.conversation-list {padding:0 12px 16px;margin:0}
+.conversation-list li {margin:0}
+.conversation-button,.person-button {
+  min-height:72px;padding:12px 14px;border:0;border-bottom:1px solid var(--border);
+  border-radius:0;background:transparent;color:var(--apple-ink);text-align:start;
+  font-weight:500;box-shadow:none;
+}
+.conversation-button:hover,.person-button:hover {background:var(--surface-raised);border-color:var(--border);transform:none}
+.conversation-button:focus-visible,.person-button:focus-visible {border-radius:12px}
+.chat-panel,.chat-view {background:var(--apple-bg);min-height:0}
+.chat-header {background:var(--surface);border-color:var(--border);padding:8px 14px;min-height:60px}
+.chat-partner-heading {color:var(--apple-ink);border-radius:12px}
+.chat-partner-name {color:var(--apple-ink);font-weight:650}
+.chat-partner-presence {color:var(--muted)}
+.messages {flex:1 1 auto;min-height:0;max-height:none;padding:16px;gap:8px;background:var(--apple-bg);background-image:none}
+.message {max-width:min(82%,560px);padding:9px 13px 7px;border:0;border-radius:20px;box-shadow:none}
+.message.mine {background:#d9fdd3;color:#183a25;border-bottom-right-radius:5px}
+.message.theirs {background:var(--surface);color:var(--apple-ink);border-bottom-left-radius:5px}
+.message-body {color:inherit;line-height:1.55}
+.message-time,.message-delivery-state,.message-read-state {color:var(--muted);font-size:.72rem}
+.message-form {background:var(--surface);border-color:var(--border);padding:8px 12px max(8px,env(safe-area-inset-bottom));gap:8px}
+.message-form textarea {min-height:44px;max-height:150px;border:1px solid var(--border);border-radius:22px;background:var(--surface-raised);color:var(--apple-ink);padding:10px 14px}
+#attach-button,#send-button {min-height:44px;border-radius:22px}
+.bottom-navigation {background:var(--surface);border-color:var(--border);box-shadow:none}
+.bottom-nav-button {color:var(--muted);border-radius:12px}
+.bottom-nav-button[aria-selected="true"],.bottom-nav-button[aria-current="page"],.bottom-nav-button.active {color:var(--apple-blue);background:transparent}
+.bottom-nav-button svg {width:24px;height:24px}
+.settings-overlay,.settings-card {background:var(--apple-bg);color:var(--apple-ink)}
+.settings-menu {padding:16px 16px max(24px,env(safe-area-inset-bottom));}
+.settings-menu .settings-section {margin:0;padding:0;border:0;background:var(--surface)}
+.settings-menu .settings-section:first-child {border-radius:16px 16px 0 0;overflow:hidden}
+.settings-menu .settings-section:nth-last-of-type(1) {border-radius:0 0 16px 16px;overflow:hidden}
+.settings-menu .settings-menu-button {
+  display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;
+  padding:10px 16px;border:0;border-bottom:1px solid var(--border);border-radius:0;
+  background:var(--surface);color:var(--apple-ink);text-align:start;font-weight:500;box-shadow:none;
+}
+.settings-menu .settings-menu-button::after {content:"";width:8px;height:8px;border-block-start:2px solid var(--muted);border-inline-end:2px solid var(--muted);transform:rotate(45deg);flex:none;margin-inline-start:12px}
+[dir="rtl"] .settings-menu .settings-menu-button::after {transform:rotate(-135deg)}
+.settings-menu .settings-menu-button:hover {background:var(--surface-raised)}
+.settings-credit {color:var(--muted);text-align:center;margin:24px 0 0}
+.settings-back {min-height:44px;color:var(--apple-blue);background:transparent;border:0}
+@media (max-width:760px) {
+  main {padding:0}
+  .workspace {border:0;border-radius:0;box-shadow:none}
+  .sidebar {padding:0}
+  .chat-view {min-height:0}
+  .messages {padding:12px}
+  .bottom-navigation {padding-inline:4px}
+  .bottom-nav-button {min-height:50px}
+}
