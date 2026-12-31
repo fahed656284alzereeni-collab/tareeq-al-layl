@@ -1588,7 +1588,10 @@ const settingsEmail = $("#settings-email");
 const settingsEmailRow = $("#settings-email-row");
 const settingsEmailLabel = $("#settings-email-label");
 function updateSettingsEmailAccessibleName() {
-  if (settingsEmailRow && settingsEmailLabel && settingsEmail) settingsEmailRow.setAttribute("aria-label", [settingsEmailLabel.textContent.trim(), settingsEmail.textContent.trim()].filter(Boolean).join("، "));
+  const row = document.querySelector("#settings-email-row");
+  const label = document.querySelector("#settings-email-label");
+  const value = document.querySelector("#settings-email");
+  if (row && label && value) row.setAttribute("aria-label", [label.textContent.trim(), value.textContent.trim()].filter(Boolean).join("، "));
 }
 const settingsHome = $("#settings-home");
 const privacyPolicyView = $("#privacy-policy-view");
