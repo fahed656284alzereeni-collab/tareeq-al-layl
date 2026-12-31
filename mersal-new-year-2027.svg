@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+<title id="title">تهنئة مرسال بالعام الجديد 2027</title><desc id="desc">كل عام وأنتم بخير. مع بداية عام 2027، أتمنى لكم سنة مليئة بالأمل والفرح والنجاح، وأن تحمل لكم أيامها القادمة أجمل البدايات وأطيب الأمنيات. شكراً لكونكم جزءاً من عائلة مرسال. فهد الزرعيني.</desc>
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#031d18"/><stop offset=".55" stop-color="#07523e"/><stop offset="1" stop-color="#021a17"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#c7a35c" stop-opacity=".28"/><stop offset="1" stop-color="#c7a35c" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff0b8"/><stop offset=".5" stop-color="#d9ad55"/><stop offset="1" stop-color="#fff0b8"/></linearGradient>
+ <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#48d6a5"/><stop offset="1" stop-color="#087f68"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="9"/></filter>
+</defs>
+<rect width="1000" height="1000" rx="48" fill="url(#bg)"/>
+<circle cx="160" cy="190" r="270" fill="url(#glow)"/><circle cx="840" cy="220" r="270" fill="url(#glow)"/>
+<g stroke="#e8c36f" stroke-linecap="round" opacity=".82">
+ <g transform="translate(145 180)"><path d="M0-95V-22M0 22V95M-95 0H-22M22 0H95M-67-67L-16-16M16 16L67 67M67-67L16-16M-16 16L-67 67" stroke-width="3"/><circle r="9" fill="#fff0b8" stroke="none"/><circle r="44" fill="none" opacity=".3"/></g>
+ <g transform="translate(850 180) scale(.82)"><path d="M0-95V-22M0 22V95M-95 0H-22M22 0H95M-67-67L-16-16M16 16L67 67M67-67L16-16M-16 16L-67 67" stroke-width="3"/><circle r="9" fill="#fff0b8" stroke="none"/><circle r="44" fill="none" opacity=".3"/></g>
+ <g transform="translate(770 355) scale(.38)"><path d="M0-95V-22M0 22V95M-95 0H-22M22 0H95M-67-67L-16-16M16 16L67 67M67-67L16-16M-16 16L-67 67" stroke-width="5"/><circle r="10" fill="#fff0b8" stroke="none"/></g>
+</g>
+<g fill="#f7dfa0"><circle cx="270" cy="105" r="3"/><circle cx="706" cy="108" r="4"/><circle cx="920" cy="390" r="3"/><circle cx="90" cy="430" r="4"/><circle cx="180" cy="540" r="3"/><circle cx="820" cy="560" r="3"/><circle cx="320" cy="350" r="2"/><circle cx="650" cy="300" r="2"/></g>
+<g transform="translate(500 95)">
+ <rect x="-52" y="-32" width="104" height="68" rx="30" fill="url(#green)"/>
+ <path d="M-15 28L-27 53L9 31" fill="#087f68"/>
+ <circle cx="-20" cy="1" r="5" fill="#fff"/><circle cy="1" r="5" fill="#fff"/><circle cx="20" cy="1" r="5" fill="#fff"/>
+ <text x="0" y="92" fill="#fff" font-size="35" font-weight="700" text-anchor="middle" direction="rtl" font-family="Tahoma,Arial,sans-serif">مرسال</text>
+</g>
+<text x="500" y="315" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="url(#gold)" font-size="72" font-weight="800" font-family="Tahoma,Arial,sans-serif">كل عام وأنتم بخير</text>
+<path d="M190 350 Q500 395 810 350" fill="none" stroke="url(#gold)" stroke-width="3"/>
+<text x="500" y="455" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#fff" font-size="38" font-weight="700" font-family="Tahoma,Arial,sans-serif">مع بداية عام <tspan fill="#f2cf78">2027</tspan>، أتمنى لكم</text>
+<text x="500" y="515" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#f4f6ef" font-size="34" font-family="Tahoma,Arial,sans-serif">سنة مليئة بالأمل والفرح والنجاح،</text>
+<text x="500" y="570" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#f4f6ef" font-size="34" font-family="Tahoma,Arial,sans-serif">وأن تحمل لكم أيامها القادمة</text>
+<text x="500" y="625" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#f4f6ef" font-size="34" font-family="Tahoma,Arial,sans-serif">أجمل البدايات وأطيب الأمنيات.</text>
+<path d="M210 690H790" stroke="url(#gold)" stroke-width="2" opacity=".9"/><path d="M500 674l8 16-8 16-8-16z" fill="#f5d37d"/>
+<text x="500" y="755" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#f2cf78" font-size="31" font-weight="700" font-family="Tahoma,Arial,sans-serif">شكراً لكونكم جزءاً من عائلة مرسال</text>
+<rect x="335" y="805" width="330" height="76" rx="38" fill="#03261f" stroke="url(#gold)" stroke-width="2"/>
+<text x="500" y="855" text-anchor="middle" direction="rtl" unicode-bidi="plaintext" fill="#fff" font-size="34" font-weight="700" font-family="Tahoma,Arial,sans-serif">فهد الزرعيني</text>
+<path d="M0 940 Q250 900 500 940T1000 940" fill="none" stroke="#d9ad55" stroke-width="2" opacity=".45"/>
+</svg>
