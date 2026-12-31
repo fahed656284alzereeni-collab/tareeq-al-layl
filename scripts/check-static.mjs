@@ -66,7 +66,7 @@ for (const dialog of modalDialogs.filter(dialog => /\baria-modal=["']true["']/.t
 
 for (const id of ["privacy-policy-view", "terms-of-service-view"]) {
   const start = html.indexOf('id="' + id + '"');
-  const end = html.indexOf('id="help-support-panel"', start);
+  const end = html.indexOf('id="support-form-view"', start);
   const legalPage = html.slice(start, end);
   assert.ok(start >= 0 && end > start, "Both legal pages must remain present");
   assert.doesNotMatch(legalPage, /<h[1-6]\\b|aria-labelledby=|role=["'](?:region|main|article)["']|<(?:article|section)\\b/i,
