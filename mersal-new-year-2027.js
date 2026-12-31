@@ -1,85 +1,50 @@
 (() => {
   const START = Date.parse("2027-01-01T00:00:00+03:00");
   const END = Date.parse("2027-01-02T00:00:00+03:00");
+  if (Date.now() < START || Date.now() >= END) return;
   const language = (() => { try { return localStorage.getItem("mersal-language") === "en" ? "en" : "ar"; } catch { return "ar"; } })();
   const words = language === "en"
-    ? {trigger:"2027 greeting",label:"Mersal New Year greeting",heading:"Happy New Year 2027",lines:["As 2027 begins, I wish you a year filled with hope, joy, and success.","May the days ahead bring you beautiful new beginnings and the warmest wishes.","Thank you for being part of the Mersal family."],signature:"Fahed Alzereeni",close:"Close greeting"}
-    : {trigger:"تهنئة 2027",label:"تهنئة مرسال بالعام الجديد",heading:"كل عام وأنتم بخير",lines:["مع بداية عام 2027، أتمنى لكم سنة مليئة بالأمل والفرح والنجاح،","وأن تحمل لكم أيامها القادمة أجمل البدايات وأطيب الأمنيات.","شكراً لكونكم جزءاً من عائلة مرسال."],signature:"فهد الزرعيني",close:"إغلاق التهنئة"};
-  if (Date.now() < START || Date.now() >= END) return;
+    ? {heading:"Happy New Year 2027",first:"As 2027 begins, I wish you a year filled with hope, joy, and success.",second:"May the days ahead bring you beautiful new beginnings and the warmest wishes.",thanks:"Thank you for being part of the Mersal family.",signature:"Fahed Alzereeni"}
+    : {heading:"كل عام وأنتم بخير",first:"مع بداية عام 2027، أتمنى لكم سنة مليئة بالأمل والفرح والنجاح.",second:"وأن تحمل لكم أيامها القادمة أجمل البدايات وأطيب الأمنيات.",thanks:"شكراً لكونكم جزءاً من عائلة مرسال.",signature:"فهد الزرعيني"};
   const mount = () => {
     const notifications = document.getElementById("notifications-toggle");
-    if (!notifications || document.getElementById("mersal-new-year-2027-trigger")) return;
+    const host = notifications?.closest(".notifications-section");
+    if (!host || document.getElementById("mersal-new-year-2027-card")) return;
     const style = document.createElement("style");
     style.id = "mersal-new-year-2027-style";
     style.textContent = `
-      #mersal-new-year-2027-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;margin:0 8px;padding:9px 14px;border:1px solid #c9a653;border-radius:14px;background:linear-gradient(135deg,#fff5d7,#e8c875);color:#24352b;font:800 14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;cursor:pointer}
-      #mersal-new-year-2027-trigger:focus-visible,#mersal-new-year-2027-close:focus-visible{outline:3px solid #1686ff;outline-offset:3px}
-      #mersal-new-year-2027{position:fixed;inset:0;z-index:20000;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));background:rgba(2,13,11,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-      #mersal-new-year-2027 .ny-card{position:relative;width:min(100%,560px);max-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;padding:14px;border:1px solid rgba(226,194,123,.48);border-radius:26px;background:linear-gradient(145deg,#082b23,#031a16);box-shadow:0 28px 90px rgba(0,0,0,.48)}
-      #mersal-new-year-2027 img{display:block;width:100%;height:auto;max-height:calc(100dvh - 130px);object-fit:contain;border-radius:18px}
-      #mersal-new-year-2027 .ny-sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:normal!important;border:0!important}
-      #mersal-new-year-2027-close{width:100%;min-height:50px;border:1px solid #d9b66b;border-radius:15px;background:linear-gradient(135deg,#e9c878,#b78a3d);color:#14251d;font:800 16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif}
-      @media(max-width:480px){#mersal-new-year-2027-trigger{margin:6px 0;width:100%}}
+      #mersal-new-year-2027-card{display:block;width:100%;margin:12px 0 16px;padding:18px 16px;border:1px solid rgba(194,157,77,.58);border-radius:20px;background:radial-gradient(ellipse at 90% 0%,rgba(220,183,105,.22),transparent 52%),linear-gradient(145deg,#0b382d,#06231d 72%,#031a16);color:#fff8e8;box-shadow:0 12px 30px rgba(3,30,24,.18);text-align:start;direction:inherit}
+      #mersal-new-year-2027-card .ny-ornament{display:block;margin-bottom:7px;color:#e8c77e;font-size:13px;font-weight:800;letter-spacing:.08em}
+      #mersal-new-year-2027-card h2{margin:0 0 11px;color:#f5d98e;font-size:clamp(19px,4vw,23px);font-weight:850;line-height:1.35}
+      #mersal-new-year-2027-card p{margin:7px 0;color:#fff8e8;font-size:14px;line-height:1.75}
+      #mersal-new-year-2027-card .ny-thanks{color:#f0d99e;font-weight:700}
+      #mersal-new-year-2027-card .ny-signature{margin-top:12px;padding-top:10px;border-top:1px solid rgba(231,201,133,.3);color:#e8c77e;font-size:14px;font-weight:850}
+      @media(min-width:700px){#mersal-new-year-2027-card{padding:20px}}
     `;
     document.head.append(style);
-    const trigger = document.createElement("button");
-    trigger.id = "mersal-new-year-2027-trigger";
-    trigger.type = "button";
-    trigger.textContent = "✦ " + words.trigger;
-    trigger.setAttribute("aria-haspopup","dialog");
-    trigger.setAttribute("aria-label",words.label);
-    notifications.insertAdjacentElement("afterend",trigger);
-    const closeDialog = () => {
-      document.getElementById("mersal-new-year-2027")?.remove();
-      document.body.style.overflow = "";
-      trigger.focus({preventScroll:true});
-    };
-    const openDialog = () => {
-      if (document.getElementById("mersal-new-year-2027")) return;
-      const overlay = document.createElement("div");
-      overlay.id = "mersal-new-year-2027";
-      overlay.setAttribute("role","dialog");
-      overlay.setAttribute("aria-modal","true");
-      overlay.setAttribute("aria-label",words.label);
-      const card = document.createElement("div");
-      card.className = "ny-card";
-      const image = document.createElement("img");
-      image.src = "/mersal-new-year-2027.svg";
-      image.alt = "";
-      image.width = 1000;
-      image.height = 1000;
-      const transcript = document.createElement("div");
-      transcript.className = "ny-sr-only";
-      transcript.lang = language;
-      transcript.dir = language === "en" ? "ltr" : "rtl";
-      const heading = document.createElement("h2");
-      heading.textContent = words.heading;
-      transcript.append(heading);
-      for (const line of words.lines) {
-        const paragraph = document.createElement("p");
-        paragraph.textContent = line;
-        transcript.append(paragraph);
-      }
-      const signature = document.createElement("p");
-      signature.textContent = words.signature;
-      transcript.append(signature);
-      const close = document.createElement("button");
-      close.id = "mersal-new-year-2027-close";
-      close.type = "button";
-      close.textContent = words.close;
-      close.addEventListener("click",closeDialog);
-      overlay.addEventListener("click",event => { if(event.target === overlay) closeDialog(); });
-      overlay.addEventListener("keydown",event => {
-        if(event.key === "Escape"){event.preventDefault();closeDialog();}
-        if(event.key === "Tab"){event.preventDefault();close.focus();}
-      });
-      card.append(image,transcript,close);
-      overlay.append(card);
-      document.body.append(overlay);
-      document.body.style.overflow = "hidden";
-      close.focus({preventScroll:true});
-    };
-    trigger.addEventListener("click",openDialog);
+    const card = document.createElement("section");
+    card.id = "mersal-new-year-2027-card";
+    card.lang = language;
+    card.dir = language === "en" ? "ltr" : "rtl";
+    const ornament = document.createElement("span");
+    ornament.className = "ny-ornament";
+    ornament.textContent = "✦ 2027 ✦";
+    const heading = document.createElement("h2");
+    heading.textContent = words.heading;
+    card.append(ornament,heading);
+    for (const value of [words.first,words.second,words.thanks]) {
+      const p = document.createElement("p");
+      p.textContent = value;
+      if (value === words.thanks) p.className = "ny-thanks";
+      card.append(p);
+    }
+    const signature = document.createElement("p");
+    signature.className = "ny-signature";
+    signature.textContent = words.signature;
+    card.append(signature);
+    const panel = document.getElementById("notifications-panel");
+    if (panel) host.insertBefore(card,panel);
+    else host.append(card);
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",mount,{once:true});
   else mount();
