@@ -241,3 +241,55 @@ body {background:var(--apple-bg);color:var(--apple-ink)}
   .bottom-navigation {padding-inline:4px}
   .bottom-nav-button {min-height:50px}
 }
+
+/* Consistent secondary surfaces and explicit dark theme. */
+:root[data-theme="dark"] .settings-menu .settings-menu-button,
+:root[data-theme="dark"] .conversation-button,
+:root[data-theme="dark"] .person-button {background:transparent;color:var(--apple-ink)}
+:root[data-theme="dark"] .settings-menu .settings-section {background:var(--surface)}
+:root[data-theme="dark"] .message.mine {background:#145c3c;color:#fff}
+:root[data-theme="dark"] .message.mine .message-time,
+:root[data-theme="dark"] .message.mine .message-delivery-state {color:#e0f5e9}
+:root[data-theme="light"] .message.mine {background:#d9fdd3;color:#183a25}
+@media(prefers-color-scheme:dark) {
+  :root:not([data-theme="light"]) .settings-menu .settings-menu-button,
+  :root:not([data-theme="light"]) .conversation-button,
+  :root:not([data-theme="light"]) .person-button {background:transparent;color:var(--apple-ink)}
+  :root:not([data-theme="light"]) .settings-menu .settings-section {background:var(--surface)}
+  :root:not([data-theme="light"]) .message.mine {background:#145c3c;color:#fff}
+  :root:not([data-theme="light"]) .message.mine .message-time,
+  :root:not([data-theme="light"]) .message.mine .message-delivery-state {color:#e0f5e9}
+}
+.auth-panel {border:0;border-radius:28px;background:var(--surface);box-shadow:var(--mx-shadow);color:var(--apple-ink)}
+.auth-panel .mark {display:grid;place-items:center;margin:0 auto 20px;background:var(--mx-brand);color:#fff;font-size:32px;font-weight:700}
+.auth-panel .primary-button {min-height:50px;width:100%;border:0;border-radius:14px;background:var(--apple-blue);color:#fff}
+#channels-panel,#communities-panel,#status-view,#calls-view,#tools-view,
+.help-support-overlay,.new-chat-panel,.attachment-chooser,.message-schedule-panel {
+  background:var(--apple-bg);color:var(--apple-ink);
+}
+.help-support-content,.new-chat-card,.attachment-chooser-card,
+.message-schedule-card,.scheduled-messages-card,.group-settings-panel {
+  background:var(--surface);color:var(--apple-ink);border-color:var(--border);
+}
+.channel-card,.community-card,.tool-card,.status-list li,.calls-list li,
+.notes-list li,.support-request-card,.group-info-card,.group-info-profile {
+  border:1px solid var(--border);border-radius:16px;background:var(--surface);
+  color:var(--apple-ink);box-shadow:none;
+}
+.tool-action-button,.attachment-choice,.support-actions-grid .settings-menu-button {
+  min-height:48px;border:1px solid var(--border);border-radius:12px;
+  background:var(--surface);color:var(--apple-ink);
+}
+#channels-panel input,#communities-panel input,#status-view input,#calls-view input,
+#tools-view input,.help-support-content input,.help-support-content textarea {
+  background:var(--surface);color:var(--apple-ink);border-color:var(--border);border-radius:12px;
+}
+button:active {transform:scale(.98)}
+.bottom-nav-button:active,.conversation-button:active,.settings-menu-button:active {background:var(--surface-raised)}
+@media (prefers-reduced-motion:reduce) {button:active {transform:none}}
+@media(max-width:760px) {
+  .auth-panel {margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:24px}
+  .channel-card,.community-card,.tool-card,.status-list li,.calls-list li {border-radius:14px}
+  .settings-card {padding-inline:16px!important}
+  .chat-actions button {min-height:44px}
+}
