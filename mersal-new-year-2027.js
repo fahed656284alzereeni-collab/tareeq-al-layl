@@ -4,8 +4,8 @@
   if (Date.now() < START || Date.now() >= END) return;
   const language = (() => { try { return localStorage.getItem("mersal-language") === "en" ? "en" : "ar"; } catch { return "ar"; } })();
   const words = language === "en"
-    ? {heading:"Happy New Year 2027",first:"As 2027 begins, I wish you a year filled with hope, joy, and success.",second:"May the days ahead bring you beautiful new beginnings and the warmest wishes.",thanks:"Thank you for being part of the Mersal family.",signature:"Fahed Alzereeni"}
-    : {heading:"كل عام وأنتم بخير",first:"مع بداية عام 2027، أتمنى لكم سنة مليئة بالأمل والفرح والنجاح.",second:"وأن تحمل لكم أيامها القادمة أجمل البدايات وأطيب الأمنيات.",thanks:"شكراً لكونكم جزءاً من عائلة مرسال.",signature:"فهد الزرعيني"};
+    ? {heading:"Happy New Year 2027",first:"As 2027 begins, I wish you a year filled with hope, joy, and success.",second:"May the days ahead bring you beautiful new beginnings and the warmest wishes.",thanks:"Thank you for being part of the Mersal family.",signature:"Fahed Alzereeni",countdown:"This greeting ends in",hours:"hours",minutes:"minutes",seconds:"seconds"}
+    : {heading:"كل عام وأنتم بخير",first:"مع بداية عام 2027، أتمنى لكم سنة مليئة بالأمل والفرح والنجاح.",second:"وأن تحمل لكم أيامها القادمة أجمل البدايات وأطيب الأمنيات.",thanks:"شكراً لكونكم جزءاً من عائلة مرسال.",signature:"فهد الزرعيني",countdown:"تنتهي التهنئة بعد",hours:"ساعة",minutes:"دقيقة",seconds:"ثانية"};
   const mount = () => {
     const notifications = document.getElementById("notifications-toggle");
     const host = notifications?.closest(".notifications-section");
@@ -18,6 +18,13 @@
       #mersal-new-year-2027-card h2{margin:0 0 11px;color:#f5d98e;font-size:clamp(19px,4vw,23px);font-weight:850;line-height:1.35}
       #mersal-new-year-2027-card p{margin:7px 0;color:#fff8e8;font-size:14px;line-height:1.75}
       #mersal-new-year-2027-card .ny-thanks{color:#f0d99e;font-weight:700}
+      #mersal-new-year-2027-card .ny-countdown{margin-top:14px;padding:12px 10px;border:1px solid rgba(231,201,133,.3);border-radius:14px;background:rgba(255,255,255,.055)}
+      #mersal-new-year-2027-card .ny-countdown-label{margin:0 0 9px;color:#f0d99e;font-size:13px;font-weight:750;text-align:center}
+      #mersal-new-year-2027-card .ny-countdown-units{display:flex;justify-content:center;align-items:center;gap:8px}
+      #mersal-new-year-2027-card .ny-time-unit{min-width:0;flex:1;text-align:center}
+      #mersal-new-year-2027-card .ny-time-value{display:block;color:#f5d98e;font-size:clamp(21px,5vw,29px);font-weight:850;font-variant-numeric:tabular-nums;line-height:1.2}
+      #mersal-new-year-2027-card .ny-time-name{display:block;margin-top:3px;color:#fff8e8;font-size:11px}
+      #mersal-new-year-2027-card .ny-separator{color:#e8c77e;font-weight:800}
       #mersal-new-year-2027-card .ny-signature{margin-top:12px;padding-top:10px;border-top:1px solid rgba(231,201,133,.3);color:#e8c77e;font-size:14px;font-weight:850}
       @media(min-width:700px){#mersal-new-year-2027-card{padding:20px}}
     `;
@@ -38,6 +45,21 @@
       if (value === words.thanks) p.className = "ny-thanks";
       card.append(p);
     }
+    const countdown = document.createElement("div");
+    countdown.className = "ny-countdown";
+    const countdownLabel = document.createElement("p");
+    countdownLabel.className = "ny-countdown-label";
+    countdownLabel.textContent = words.countdown;
+    const units = document.createElement("div");
+    units.className = "ny-countdown-units";
+    const makeUnit = (name) => { const wrap=document.createElement("div"); wrap.className="ny-time-unit"; const value=document.createElement("span"); value.className="ny-time-value"; const label=document.createElement("span"); label.className="ny-time-name"; label.textContent=name; wrap.append(value,label); return {wrap,value}; };
+    const hh=makeUnit(words.hours), mm=makeUnit(words.minutes), ss=makeUnit(words.seconds);
+    for (const [unit,index] of [[hh,0],[mm,1],[ss,2]]) { if(index) { const sep=document.createElement("span"); sep.className="ny-separator"; sep.textContent=":"; units.append(sep); } units.append(unit.wrap); }
+    countdown.append(countdownLabel,units);
+    const updateCountdown = () => { const remaining=Math.max(0,END-Date.now()); const total=Math.floor(remaining/1000); hh.value.textContent=String(Math.floor(total/3600)).padStart(2,"0"); mm.value.textContent=String(Math.floor((total%3600)/60)).padStart(2,"0"); ss.value.textContent=String(total%60).padStart(2,"0"); if(remaining<=0){clearInterval(timer);card.remove();} };
+    updateCountdown();
+    const timer=setInterval(updateCountdown,1000);
+    card.append(countdown);
     const signature = document.createElement("p");
     signature.className = "ny-signature";
     signature.textContent = words.signature;
