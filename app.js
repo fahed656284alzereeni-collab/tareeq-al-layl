@@ -1594,7 +1594,6 @@ function updateSettingsEmailAccessibleName() {
   if (row && label && value) row.setAttribute("aria-label", [label.textContent.trim(), value.textContent.trim()].filter(Boolean).join("، "));
 }
 const settingsHome = $("#settings-home");
-const settingsHome = $("#settings-home");
 const generalSettingsView = $("#general-settings-view");
 const openGeneralSettingsButton = $("#open-general-settings");
 const backGeneralSettingsButton = $("#back-general-settings");
