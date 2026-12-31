@@ -252,7 +252,7 @@ const mersalTranslations = {
 
   "صورة المجموعة":"Group photo","حالات المجموعة":"Group statuses","تفعيل حالات المجموعة":"Enable group statuses","تظهر حالات المجموعة لأعضاء المجموعة فقط وتنتهي بعد 24 ساعة.":"Group statuses are visible only to group members and expire after 24 hours.","من يستطيع نشر الحالات؟":"Who can post statuses?","نشر حالة للمجموعة":"Post a group status","نشر حالة المجموعة":"Post group status","حالة المجموعة: ":"Group status: ","تم نشر حالة المجموعة.":"Group status posted.","إضافة حالة للمجموعة":"Add a group status","وصف المجموعة":"Group description","وصف المجموعة (اختياري)":"Group description (optional)","أضف وصفًا يعرّف بالمجموعة":"Add a description for this group","يمكن أن يصل الوصف إلى 500 حرف.":"The description can be up to 500 characters.","حفظ وصف المجموعة":"Save group description","اختيار صورة للمجموعة":"Choose group photo","إضافة صورة للمجموعة (اختياري)":"Add a group photo (optional)","إزالة صورة المجموعة":"Remove group photo","إزالة الصورة المحددة":"Remove selected photo","حفظ صورة المجموعة":"Save group photo","معاينة صورة المجموعة":"Group photo preview","معاينة صورة المجموعة المحددة":"Selected group photo preview","لا يوجد وصف للمجموعة.":"No group description.","تم حفظ وصف المجموعة.":"Group description saved.","تم حفظ صورة المجموعة.":"Group photo saved.","تمت إزالة صورة المجموعة.":"Group photo removed.","تعذر حفظ وصف المجموعة:":"Could not save group description:","تعذر حفظ صورة المجموعة:":"Could not save group photo:","صورة المجموعة يجب أن تكون بصيغة JPG أو PNG أو WebP أو GIF.":"Group photo must be JPG, PNG, WebP, or GIF.","حجم صورة المجموعة أكبر من 50 ميغابايت.":"Group photo exceeds 50 MB.","حجم صورة المجموعة يجب ألا يتجاوز 50 ميغابايت.":"Group photo must not exceed 50 MB.","وصف المجموعة يجب ألا يتجاوز 500 حرف.":"Group description must not exceed 500 characters.","تعذر تحديث معلومات المجموعة:":"Could not update group information:","تاريخ الانضمام إلى مرسال":"Joined Mersal","تاريخ إنشاء المجموعة":"Group created",
   "دعوة صديق":"Invite a friend","تم نسخ الدعوة.":"Invitation copied.","تعذر نسخ الدعوة.":"Could not copy the invitation.","الملف الشخصي":"Profile","الحساب":"Account","رجوع":"Back","حفظ الاختيار":"Save selection","حفظ الاستثناءات":"Save exclusions","حفظ الملف الشخصي":"Save profile","رفع صورة شخصية":"Upload profile photo","إزالة الصورة الشخصية":"Remove profile photo",
-  "عام":"General","الخصوصية":"Privacy","الدردشات":"Chats","الأدوات":"Tools","الأدوات، 3 من 4":"Tools, 3 of 4","مساحة الأدوات في مرسال.":"Mersal tools space.","لا توجد أدوات متاحة حاليًا.":"No tools are available right now.","الدردشات، 1 من 4":"Chats, 1 of 4","الحالات، 2 من 4":"Statuses, 2 of 4","الإعدادات، 4 من 4":"Settings, 4 of 4","المساعدة والدعم":"Help & Support","تابعنا عبر":"Follow us","إنستغرام":"Instagram","إكس":"X","مركز المساعدة":"Help Center","كيف يمكننا مساعدتك؟":"How can we help?","إرسال طلب مساعدة جديد":"Send a new support request","طلباتي السابقة ومتابعتها":"My previous requests","صندوق الدعم للمطور":"Developer support inbox","الأسئلة الشائعة":"Frequently asked questions","كيف أتابع طلبي؟":"How can I track my request?","كيف أبلغ عن مشكلة؟":"How do I report a problem?","كيف أبلغ عن إساءة؟":"How do I report abuse?","كيف أقترح ميزة؟":"How do I suggest a feature?","هل يمكنني متابعة رد المطور؟":"Can I follow the developer's reply?","إرسال طلب جديد":"Send a new request","رجوع للمساعدة والدعم":"Back to Help & Support","نوع الطلب":"Request type","مساعدة عامة":"General help","مشكلة تقنية":"Technical issue","الإبلاغ عن خلل":"Report a bug","الإبلاغ عن إساءة أو محتوى":"Report abuse or content","اقتراح ميزة":"Suggest a feature","أخرى":"Other","عنوان الطلب":"Request subject","اكتب عنوانًا مختصرًا":"Enter a short subject","التفاصيل":"Details","اشرح طلبك أو المشكلة بالتفصيل":"Describe your request or issue","إرسال الطلب":"Submit request","طلباتي السابقة":"My previous requests","تصفية الطلبات حسب الحالة":"Filter requests by status","كل الطلبات":"All requests","جديدة":"New","قيد المراجعة":"In review","تم الحل":"Resolved","مغلقة":"Closed","تحديث الطلبات":"Refresh requests","جميع طلبات المستخدمين":"All user requests","تفاصيل الطلب":"Request details","رجوع إلى الطلبات":"Back to requests","تحديث حالة الطلب":"Update request status","جديد":"New","مغلق":"Closed","حفظ الحالة":"Save status","المراسلات":"Messages","اكتب ردًا":"Write a reply","اكتب رسالتك لفريق الدعم":"Write your message to support","إرسال الرد":"Send reply","المطور":"Developer","أنت":"You","لا توجد طلبات حتى الآن.":"No requests yet.","لا توجد طلبات تطابق التصفية.":"No requests match this filter.","لا توجد مراسلات بعد.":"No messages yet.","رقم الطلب":"Ticket number","الحالة":"Status","تم إرسال طلبك بنجاح.":"Your request was submitted successfully.","تم إرسال الرد.":"Your reply was sent.","تم تحديث حالة الطلب.":"Request status updated.","تعذر تحميل طلبات الدعم: ":"Could not load support requests: ","تعذر تحميل تفاصيل الطلب: ":"Could not load request details: ","تعذر إرسال الطلب: ":"Could not submit request: ","تعذر إرسال الرد: ":"Could not send reply: ","تعذر تحديث الحالة: ":"Could not update status: ","لم يتم العثور على الطلب.":"Request not found.","طلب جديد":"New request","قيد المراجعة":"In review","تم الحل":"Resolved","مغلق":"Closed","جارٍ تحميل الطلبات…":"Loading requests…","جارٍ تحميل المراسلات…":"Loading messages…","طلبات الدعم":"Support requests","الرد من المطور":"Reply from developer","رد من المستخدم":"User reply","لا يمكن فتح هذا الطلب.":"This request cannot be opened.","إرفاق صورة أو فيديو أو ملف PDF (اختياري)":"Attach an image, video, or PDF (optional)","يمكنك إرفاق صورة أو فيديو أو PDF، بحد أقصى 20 ميغابايت. سيُعرض المرفق داخل مرسال.":"You can attach an image, video, or PDF up to 20 MB. It will be displayed inside Mersal.","حجم نص الرسائل داخل المحادثة":"Message text size in chats","عادي":"Normal","كبير":"Large","كبير جدًا":"Extra large","يؤثر هذا الخيار في نصوص الرسائل داخل المحادثات فقط.":"This affects message text inside chats only.","إرسال الرسالة بالضغط على Enter":"Press Enter to send messages","عند التفعيل، يرسل Enter الرسالة، ويضيف Shift مع Enter سطرًا جديدًا.":"When enabled, Enter sends the message; Shift + Enter inserts a new line.","تأكيد قبل حذف الرسائل":"Confirm before deleting messages","عند إيقافه، تُحذف الرسائل مباشرة عند اختيار الحذف.":"When disabled, messages are deleted immediately when you choose Delete.","إظهار وقت الرسائل":"Show message timestamps","يؤدي إيقاف هذا الخيار إلى إخفاء أوقات الرسائل داخل المحادثة فقط.":"Turn this off to hide timestamps inside chats only.","تقليل المسافات بين الرسائل":"Compact message spacing","يعرض الرسائل بمسافات أقل لتسهيل استعراض المحادثات الطويلة.":"Use tighter spacing to make long conversations easier to browse.","تم تشغيل إظهار وقت الرسائل.":"Message timestamps are now shown.","تم إيقاف إظهار وقت الرسائل.":"Message timestamps are now hidden.","تم تفعيل العرض المضغوط للرسائل.":"Compact message spacing enabled.","تم إيقاف العرض المضغوط للرسائل.":"Compact message spacing disabled.","آخر ظهور":"Last seen","حالة الاتصال":"Online status","صورة الملف الشخصي":"Profile photo","النبذة":"About",
+  "عام":"General","الخصوصية":"Privacy","الدردشات":"Chats","الأدوات":"Tools","الأدوات، 3 من 4":"Tools, 3 of 4","مساحة الأدوات في مرسال.":"Mersal tools space.","لا توجد أدوات متاحة حاليًا.":"No tools are available right now.","الدردشات، 1 من 4":"Chats, 1 of 4","الحالات، 2 من 4":"Statuses, 2 of 4","الإعدادات، 4 من 4":"Settings, 4 of 4","المساعدة والدعم":"Help & Support","سياسة الخصوصية":"Privacy Policy","شروط الخدمة":"Terms of Service","حقوق النشر":"Copyright","الأسئلة الشائعة":"Frequently asked questions","تابعنا عبر":"Follow us","رجوع للمساعدة والدعم":"Back to Help & Support","جميع الحقوق المتعلقة باسم مرسال وهويته البصرية وتصميمه ومحتواه البرمجي محفوظة. يُمنع نسخ التطبيق أو إعادة نشره أو استخدام علامته دون إذن.":"All rights relating to Mersal’s name, visual identity, design, and software content are reserved. Copying, republishing, or using its brand without permission is prohibited.","تابعنا عبر":"Follow us","إنستغرام":"Instagram","إكس":"X","مركز المساعدة":"Help Center","كيف يمكننا مساعدتك؟":"How can we help?","إرسال طلب مساعدة جديد":"Send a new support request","طلباتي السابقة ومتابعتها":"My previous requests","صندوق الدعم للمطور":"Developer support inbox","الأسئلة الشائعة":"Frequently asked questions","كيف أتابع طلبي؟":"How can I track my request?","كيف أبلغ عن مشكلة؟":"How do I report a problem?","كيف أبلغ عن إساءة؟":"How do I report abuse?","كيف أقترح ميزة؟":"How do I suggest a feature?","هل يمكنني متابعة رد المطور؟":"Can I follow the developer's reply?","إرسال طلب جديد":"Send a new request","رجوع للمساعدة والدعم":"Back to Help & Support","نوع الطلب":"Request type","مساعدة عامة":"General help","مشكلة تقنية":"Technical issue","الإبلاغ عن خلل":"Report a bug","الإبلاغ عن إساءة أو محتوى":"Report abuse or content","اقتراح ميزة":"Suggest a feature","أخرى":"Other","عنوان الطلب":"Request subject","اكتب عنوانًا مختصرًا":"Enter a short subject","التفاصيل":"Details","اشرح طلبك أو المشكلة بالتفصيل":"Describe your request or issue","إرسال الطلب":"Submit request","طلباتي السابقة":"My previous requests","تصفية الطلبات حسب الحالة":"Filter requests by status","كل الطلبات":"All requests","جديدة":"New","قيد المراجعة":"In review","تم الحل":"Resolved","مغلقة":"Closed","تحديث الطلبات":"Refresh requests","جميع طلبات المستخدمين":"All user requests","تفاصيل الطلب":"Request details","رجوع إلى الطلبات":"Back to requests","تحديث حالة الطلب":"Update request status","جديد":"New","مغلق":"Closed","حفظ الحالة":"Save status","المراسلات":"Messages","اكتب ردًا":"Write a reply","اكتب رسالتك لفريق الدعم":"Write your message to support","إرسال الرد":"Send reply","المطور":"Developer","أنت":"You","لا توجد طلبات حتى الآن.":"No requests yet.","لا توجد طلبات تطابق التصفية.":"No requests match this filter.","لا توجد مراسلات بعد.":"No messages yet.","رقم الطلب":"Ticket number","الحالة":"Status","تم إرسال طلبك بنجاح.":"Your request was submitted successfully.","تم إرسال الرد.":"Your reply was sent.","تم تحديث حالة الطلب.":"Request status updated.","تعذر تحميل طلبات الدعم: ":"Could not load support requests: ","تعذر تحميل تفاصيل الطلب: ":"Could not load request details: ","تعذر إرسال الطلب: ":"Could not submit request: ","تعذر إرسال الرد: ":"Could not send reply: ","تعذر تحديث الحالة: ":"Could not update status: ","لم يتم العثور على الطلب.":"Request not found.","طلب جديد":"New request","قيد المراجعة":"In review","تم الحل":"Resolved","مغلق":"Closed","جارٍ تحميل الطلبات…":"Loading requests…","جارٍ تحميل المراسلات…":"Loading messages…","طلبات الدعم":"Support requests","الرد من المطور":"Reply from developer","رد من المستخدم":"User reply","لا يمكن فتح هذا الطلب.":"This request cannot be opened.","إرفاق صورة أو فيديو أو ملف PDF (اختياري)":"Attach an image, video, or PDF (optional)","يمكنك إرفاق صورة أو فيديو أو PDF، بحد أقصى 20 ميغابايت. سيُعرض المرفق داخل مرسال.":"You can attach an image, video, or PDF up to 20 MB. It will be displayed inside Mersal.","حجم نص الرسائل داخل المحادثة":"Message text size in chats","عادي":"Normal","كبير":"Large","كبير جدًا":"Extra large","يؤثر هذا الخيار في نصوص الرسائل داخل المحادثات فقط.":"This affects message text inside chats only.","إرسال الرسالة بالضغط على Enter":"Press Enter to send messages","عند التفعيل، يرسل Enter الرسالة، ويضيف Shift مع Enter سطرًا جديدًا.":"When enabled, Enter sends the message; Shift + Enter inserts a new line.","تأكيد قبل حذف الرسائل":"Confirm before deleting messages","عند إيقافه، تُحذف الرسائل مباشرة عند اختيار الحذف.":"When disabled, messages are deleted immediately when you choose Delete.","إظهار وقت الرسائل":"Show message timestamps","يؤدي إيقاف هذا الخيار إلى إخفاء أوقات الرسائل داخل المحادثة فقط.":"Turn this off to hide timestamps inside chats only.","تقليل المسافات بين الرسائل":"Compact message spacing","يعرض الرسائل بمسافات أقل لتسهيل استعراض المحادثات الطويلة.":"Use tighter spacing to make long conversations easier to browse.","تم تشغيل إظهار وقت الرسائل.":"Message timestamps are now shown.","تم إيقاف إظهار وقت الرسائل.":"Message timestamps are now hidden.","تم تفعيل العرض المضغوط للرسائل.":"Compact message spacing enabled.","تم إيقاف العرض المضغوط للرسائل.":"Compact message spacing disabled.","آخر ظهور":"Last seen","حالة الاتصال":"Online status","صورة الملف الشخصي":"Profile photo","النبذة":"About",
   "من يستطيع رؤية صورة ملفك الشخصي":"Who can see your profile photo","من يستطيع رؤية نبذتك":"Who can see your About",
   "نبذة عني":"About me","اكتب نبذة قصيرة عنك":"Write a short About","لا توجد نبذة متاحة.":"No About available.",
   "تتحكم هذه الإعدادات في ظهور صورة حسابك للأشخاص الآخرين.":"These settings control who can see your profile photo.",
@@ -1594,12 +1594,7 @@ function updateSettingsEmailAccessibleName() {
   if (row && label && value) row.setAttribute("aria-label", [label.textContent.trim(), value.textContent.trim()].filter(Boolean).join("، "));
 }
 const settingsHome = $("#settings-home");
-const privacyPolicyView = $("#privacy-policy-view");
-const termsOfServiceView = $("#terms-of-service-view");
-const privacyPolicyButton = $("#privacy-policy-link");
-const termsOfServiceButton = $("#terms-of-service-link");
-const backPrivacyPolicyButton = $("#back-privacy-policy");
-const backTermsOfServiceButton = $("#back-terms-of-service");
+const settingsHome = $("#settings-home");
 const generalSettingsView = $("#general-settings-view");
 const openGeneralSettingsButton = $("#open-general-settings");
 const backGeneralSettingsButton = $("#back-general-settings");
@@ -2787,7 +2782,9 @@ function formatSupportDate(value) {
 function setSupportView(view) {
   for (const [name, element] of Object.entries({
     home: supportHomeView, form: supportFormView, requests: supportRequestsView,
-    admin: supportAdminView, thread: supportThreadView
+    admin: supportAdminView, thread: supportThreadView,
+    faq: $("#support-faq-view"), social: $("#support-social-view"),
+    privacy: $("#support-privacy-view"), terms: $("#support-terms-view"), copyright: $("#support-copyright-view")
   })) element.hidden = name !== view;
 }
 function openHelpSupport() {
@@ -2984,6 +2981,23 @@ $("#invite-friend-button").addEventListener("click", async () => {
     if (error?.name !== "AbortError") announce(english ? "Could not copy the invitation." : "تعذر نسخ الدعوة.", "error");
   }
 });
+for (const [id, view] of [
+  ["support-open-faq", "faq"], ["support-open-social", "social"],
+  ["support-open-privacy", "privacy"], ["support-open-terms", "terms"],
+  ["support-open-copyright", "copyright"]
+]) {
+  document.getElementById(id).addEventListener("click", () => {
+    setSupportView(view);
+    const backId = {faq:"support-faq-back",social:"support-social-back",privacy:"support-privacy-back",terms:"support-terms-back",copyright:"support-copyright-back"}[view];
+    document.getElementById(backId)?.focus();
+  });
+}
+for (const id of ["support-faq-back","support-social-back","support-privacy-back","support-terms-back","support-copyright-back"]) {
+  document.getElementById(id).addEventListener("click", () => {
+    setSupportView("home");
+    document.getElementById("support-open-faq").focus();
+  });
+}
 closeHelpSupportButton.addEventListener("click", closeHelpSupport);
 helpSupportPanel.addEventListener("keydown", event => {
   if (event.key === "Escape") closeHelpSupport();
@@ -4107,34 +4121,6 @@ refreshCallsButton.addEventListener("click", async () => {
   } catch (error) { announce("تعذر تحميل قائمة المكالمات: " + (error.message || "حاول مرة أخرى."), "error"); }
   finally { refreshCallsButton.disabled = false; }
 });
-function openLegalSettingsView(view, focusTarget) {
-  settingsHome.hidden = true;
-  accountSettingsView.hidden = true;
-  profileSettingsView.hidden = true;
-  privacySettingsView.hidden = true;
-  chatsSettingsView.hidden = true;
-  generalSettingsView.hidden = true;
-  privacyPolicyView.hidden = view !== privacyPolicyView;
-  termsOfServiceView.hidden = view !== termsOfServiceView;
-  view.hidden = false;
-  focusTarget?.focus();
-}
-function closeLegalSettingsView(view, returnButton) {
-  view.hidden = true;
-  settingsHome.hidden = false;
-  returnButton?.focus();
-}
-privacyPolicyButton?.addEventListener("click", () => openLegalSettingsView(privacyPolicyView, backPrivacyPolicyButton));
-termsOfServiceButton?.addEventListener("click", () => openLegalSettingsView(termsOfServiceView, backTermsOfServiceButton));
-backPrivacyPolicyButton?.addEventListener("click", () => closeLegalSettingsView(privacyPolicyView, privacyPolicyButton));
-backTermsOfServiceButton?.addEventListener("click", () => closeLegalSettingsView(termsOfServiceView, termsOfServiceButton));
-privacyPolicyView?.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeLegalSettingsView(privacyPolicyView, privacyPolicyButton);
-});
-termsOfServiceView?.addEventListener("keydown", event => {
-  if (event.key === "Escape") closeLegalSettingsView(termsOfServiceView, termsOfServiceButton);
-});
-
 openGeneralSettingsButton.addEventListener("click", () => {
   settingsHome.hidden = true; accountSettingsView.hidden = true; profileSettingsView.hidden = true; privacySettingsView.hidden = true; chatsSettingsView.hidden = true;
   generalSettingsView.hidden = false; backGeneralSettingsButton.focus();
