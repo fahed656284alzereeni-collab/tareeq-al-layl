@@ -1459,6 +1459,7 @@ function applyMersalLanguage(language, persist=true) {
   document.documentElement.dir=chosen==="ar"?"rtl":"ltr";
   document.documentElement.dataset.language=chosen;
   mersalTranslateTree();
+  updateSettingsEmailAccessibleName();
   mergeAdjacentHelpIntoControlNames();
   mergeGeneralAndChatSettingsForVoiceOver();
   mergeConversationInfoRowsForVoiceOver();
@@ -1584,6 +1585,11 @@ const textSizeSelect = $("#settings-text-size");
 const themeSelect = $("#settings-theme");
 const settingsLanguageSelect = $("#settings-language");
 const settingsEmail = $("#settings-email");
+const settingsEmailRow = $("#settings-email-row");
+const settingsEmailLabel = $("#settings-email-label");
+function updateSettingsEmailAccessibleName() {
+  if (settingsEmailRow && settingsEmailLabel && settingsEmail) settingsEmailRow.setAttribute("aria-label", [settingsEmailLabel.textContent.trim(), settingsEmail.textContent.trim()].filter(Boolean).join("، "));
+}
 const settingsHome = $("#settings-home");
 const privacyPolicyView = $("#privacy-policy-view");
 const termsOfServiceView = $("#terms-of-service-view");
@@ -3965,7 +3971,8 @@ function openSettings() {
     backToChatsButton.click();
   }
   settingsReturnFocus = document.activeElement;
-  settingsEmail.value = currentUser.email || "";
+  settingsEmail.textContent = currentUser.email || "";
+  updateSettingsEmailAccessibleName();
   textSizeSelect.value = localStorage.getItem("mersal-text-size") || "normal";
   themeSelect.value = localStorage.getItem("mersal-theme") || "system";
   settingsLanguageSelect.value = localStorage.getItem("mersal-language") || "ar";
@@ -4314,7 +4321,7 @@ backProfileSettingsButton.addEventListener("click", () => {
 });
 $("#open-account-settings").addEventListener("click", () => {
   settingsHome.hidden = true; generalSettingsView.hidden = true; privacySettingsView.hidden = true; chatsSettingsView.hidden = true; profileSettingsView.hidden = true;
-  accountSettingsView.hidden = false; settingsEmail.focus();
+  accountSettingsView.hidden = false; settingsEmailRow.focus();
 });
 $("#back-settings-home").addEventListener("click", () => { accountSettingsView.hidden = true; settingsHome.hidden = false; $("#open-account-settings").focus(); });
 accountLogoutButton.addEventListener("click", async () => {
