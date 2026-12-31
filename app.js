@@ -2783,7 +2783,7 @@ function setSupportView(view) {
     home: supportHomeView, form: supportFormView, requests: supportRequestsView,
     admin: supportAdminView, thread: supportThreadView,
     faq: $("#support-faq-view"), social: $("#support-social-view"),
-    privacy: $("#support-privacy-view"), terms: $("#support-terms-view"), copyright: $("#support-copyright-view")
+    privacy: $("#privacy-policy-view"), terms: $("#terms-of-service-view"), copyright: $("#support-copyright-view")
   })) element.hidden = name !== view;
 }
 function openHelpSupport() {
