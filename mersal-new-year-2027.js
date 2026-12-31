@@ -36,17 +36,27 @@
     const ornament = document.createElement("span");
     ornament.className = "ny-ornament";
     ornament.textContent = "✦ 2027 ✦";
+    ornament.setAttribute("aria-hidden","true");
+    const message = document.createElement("div");
+    message.className = "ny-message";
+    message.setAttribute("role","text");
+    message.setAttribute("aria-label",[words.heading,words.first,words.second,words.thanks,words.signature].join(" "));
     const heading = document.createElement("h2");
     heading.textContent = words.heading;
-    card.append(ornament,heading);
+    heading.setAttribute("aria-hidden","true");
+    message.append(heading);
     for (const value of [words.first,words.second,words.thanks]) {
       const p = document.createElement("p");
       p.textContent = value;
+      p.setAttribute("aria-hidden","true");
       if (value === words.thanks) p.className = "ny-thanks";
-      card.append(p);
+      message.append(p);
     }
+    card.append(ornament,message);
     const countdown = document.createElement("div");
     countdown.className = "ny-countdown";
+    countdown.setAttribute("role","text");
+    countdown.setAttribute("aria-label",words.countdown);
     const countdownLabel = document.createElement("p");
     countdownLabel.className = "ny-countdown-label";
     countdownLabel.textContent = words.countdown;
@@ -55,14 +65,17 @@
     const makeUnit = (name) => { const wrap=document.createElement("div"); wrap.className="ny-time-unit"; const value=document.createElement("span"); value.className="ny-time-value"; const label=document.createElement("span"); label.className="ny-time-name"; label.textContent=name; wrap.append(value,label); return {wrap,value}; };
     const hh=makeUnit(words.hours), mm=makeUnit(words.minutes), ss=makeUnit(words.seconds);
     for (const [unit,index] of [[hh,0],[mm,1],[ss,2]]) { if(index) { const sep=document.createElement("span"); sep.className="ny-separator"; sep.textContent=":"; units.append(sep); } units.append(unit.wrap); }
+    countdownLabel.setAttribute("aria-hidden","true");
+    units.setAttribute("aria-hidden","true");
     countdown.append(countdownLabel,units);
-    const updateCountdown = () => { const remaining=Math.max(0,END-Date.now()); const total=Math.floor(remaining/1000); hh.value.textContent=String(Math.floor(total/3600)).padStart(2,"0"); mm.value.textContent=String(Math.floor((total%3600)/60)).padStart(2,"0"); ss.value.textContent=String(total%60).padStart(2,"0"); if(remaining<=0){clearInterval(timer);card.remove();} };
+    const updateCountdown = () => { const remaining=Math.max(0,END-Date.now()); const total=Math.floor(remaining/1000); const h=String(Math.floor(total/3600)).padStart(2,"0"), m=String(Math.floor((total%3600)/60)).padStart(2,"0"), sec=String(total%60).padStart(2,"0"); hh.value.textContent=h; mm.value.textContent=m; ss.value.textContent=sec; countdown.setAttribute("aria-label", language==="en" ? `${words.countdown} ${h} ${words.hours}, ${m} ${words.minutes}, ${sec} ${words.seconds}` : `${words.countdown} ${h} ساعة و${m} دقيقة و${sec} ثانية`); if(remaining<=0){clearInterval(timer);card.remove();} };
     updateCountdown();
     const timer=setInterval(updateCountdown,1000);
     card.append(countdown);
     const signature = document.createElement("p");
     signature.className = "ny-signature";
     signature.textContent = words.signature;
+    signature.setAttribute("aria-hidden","true");
     card.append(signature);
     const panel = document.getElementById("notifications-panel");
     if (panel) host.insertBefore(card,panel);
