@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="/apple-style.css?v=20261231-apple-design-v5">
   <link rel="stylesheet" href="/mersal-ai.css?v=20261227-mersal-ai-v1">
   <script type="module" src="/auth-bootstrap.js?v=20261230-local-supabase-v5"></script>
-  <script type="module" src="/app.js?v=20261231-account-email-voiceover-v1"></script>
+  <script type="module" src="/app.js?v=20270101-help-center-reorg-v1"></script>
   <script type="module" src="/broadcast-chat.js?v=20261226-broadcast-lists-v4"></script>
 <style id="conversation-info-fullscreen-critical">body.conversation-info-fullscreen #conversation-info{position:fixed!important;inset:0!important;z-index:10050!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-height:none!important;overflow-y:auto!important;overscroll-behavior:contain!important;margin:0!important;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))!important;border:0!important;border-radius:0!important;box-sizing:border-box!important;background:var(--mx-bg,#101827)!important}body.conversation-info-fullscreen #bottom-navigation,body.conversation-info-fullscreen .topbar{display:none!important;visibility:hidden!important;pointer-events:none!important}body.conversation-info-fullscreen #workspace{padding:0!important;margin:0!important;max-width:none!important;width:100%!important}body.conversation-info-fullscreen #close-conversation-info{position:sticky!important;top:0!important;z-index:2!important;width:100%!important;min-height:48px!important;margin-bottom:14px!important}</style><style id="new-chat-fullscreen-critical">#new-chat-panel:not([hidden]){position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;display:block!important;overflow-y:auto!important;padding:0!important;background:var(--mx-bg,#101827)!important}#new-chat-panel .new-chat-card{display:flex!important;flex-direction:column!important;width:100%!important;max-width:none!important;min-height:100vh!important;min-height:100dvh!important;max-height:none!important;height:auto!important;margin:0!important;box-sizing:border-box!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:max(20px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))!important;background:var(--mx-bg,#101827)!important}#new-chat-panel .new-chat-card>button{width:100%!important;min-height:54px}#new-chat-panel #close-new-chat{display:block!important;width:100%!important;flex:none!important}</style>
 <style>body:has(#new-chat-panel:not([hidden])) #bottom-navigation,body:has(.from-new-chat:not([hidden])) #bottom-navigation{display:none!important;visibility:hidden!important;pointer-events:none!important}</style>
@@ -166,11 +166,6 @@
           <section class="settings-section invite-friend-entry">
             <button id="invite-friend-button" type="button" class="settings-menu-button">دعوة صديق</button>
           </section>
-          <section class="settings-section legal-settings-entry">
-            <button id="privacy-policy-link" type="button" class="settings-menu-button">سياسة الخصوصية</button>
-            <button id="terms-of-service-link" type="button" class="settings-menu-button">شروط الخدمة</button>
-          </section>
-          <p class="settings-credit">© 2027 مرسال — جميع الحقوق محفوظة.</p>
           <p class="settings-credit">من تطوير fahed alzereeni</p>
         </div>
         <div id="chats-settings-view" hidden>
@@ -369,9 +364,31 @@
       </section>
     </div>
 
-    <div id="privacy-policy-view" class="legal-settings-view" hidden>
+    <div id="help-support-panel" class="help-support-overlay" role="dialog" aria-modal="true" aria-label="المساعدة والدعم" hidden>
+      <div class="help-support-content">
+        <div id="support-home-view" class="support-view">
+          <div class="support-view-header">
+            <button id="close-help-support" type="button" class="quiet-button">رجوع إلى الإعدادات</button>
+            <p class="support-screen-title">المساعدة والدعم</p>
+          </div>
+          <p class="support-intro">كيف يمكننا مساعدتك؟ اختر نوع المساعدة، وستصل طلباتك مباشرة إلى فريق مرسال.</p>
+          <div class="support-actions-grid">
+            <button id="support-new-request" type="button" class="settings-menu-button">إرسال طلب مساعدة جديد</button>
+            <button id="support-my-requests" type="button" class="settings-menu-button">طلباتي السابقة ومتابعتها</button>
+            <button id="support-admin-button" type="button" class="settings-menu-button" hidden>صندوق الدعم للمطور</button>
+          </div>
+          <div class="support-actions-grid support-information-actions">
+            <button id="support-open-faq" type="button" class="settings-menu-button">الأسئلة الشائعة</button>
+            <button id="support-open-social" type="button" class="settings-menu-button">تابعنا عبر</button>
+            <button id="support-open-privacy" type="button" class="settings-menu-button">سياسة الخصوصية</button>
+            <button id="support-open-terms" type="button" class="settings-menu-button">شروط الخدمة</button>
+            <button id="support-open-copyright" type="button" class="settings-menu-button">حقوق النشر</button>
+          </div>
+        </div>
+
+    <div id="support-privacy-view" class="support-view legal-settings-view" hidden>
       <div class="legal-settings-header">
-        <button id="back-privacy-policy" type="button" class="quiet-button settings-back">رجوع إلى الإعدادات</button>
+        <button id="support-privacy-back" type="button" class="quiet-button settings-back">رجوع للمساعدة والدعم</button>
         <p class="legal-page-title">سياسة الخصوصية</p>
       </div>
       <div class="legal-settings-content">
@@ -390,9 +407,9 @@
         <p>نعمل على حماية المعلومات، لكن لا توجد خدمة عبر الإنترنت مضمونة الأمان بشكل كامل. إذا كان لديك سؤال، تواصل معنا من قسم المساعدة والدعم داخل مرسال.</p>
       </div>
     </div>
-    <div id="terms-of-service-view" class="legal-settings-view" hidden>
+    <div id="support-terms-view" class="legal-settings-view" hidden>
       <div class="legal-settings-header">
-        <button id="back-terms-of-service" type="button" class="quiet-button settings-back">رجوع إلى الإعدادات</button>
+        <button id="support-terms-back" type="button" class="quiet-button settings-back">رجوع إلى الإعدادات</button>
         <p class="legal-page-title">شروط الخدمة</p>
       </div>
       <div class="legal-settings-content">
@@ -414,35 +431,41 @@
       </div>
     </div>
 
-    <div id="help-support-panel" class="help-support-overlay" role="dialog" aria-modal="true" aria-label="المساعدة والدعم" hidden>
-      <div class="help-support-content">
-        <div id="support-home-view" class="support-view">
+        <div id="support-faq-view" class="support-view" hidden>
           <div class="support-view-header">
-            <button id="close-help-support" type="button" class="quiet-button">رجوع إلى الإعدادات</button>
-            <p class="support-screen-title">المساعدة والدعم</p>
+            <button id="support-faq-back" type="button" class="quiet-button">رجوع للمساعدة والدعم</button>
+            <p class="support-screen-title">الأسئلة الشائعة</p>
           </div>
-          <p class="support-intro">كيف يمكننا مساعدتك؟ اختر نوع المساعدة، وستصل طلباتك مباشرة إلى فريق مرسال.</p>
-          <div class="support-actions-grid">
-            <button id="support-new-request" type="button" class="settings-menu-button">إرسال طلب مساعدة جديد</button>
-            <button id="support-my-requests" type="button" class="settings-menu-button">طلباتي السابقة ومتابعتها</button>
-            <button id="support-admin-button" type="button" class="settings-menu-button" hidden>صندوق الدعم للمطور</button>
+          <div class="support-faq-section">
+            <details class="support-faq-item"><summary class="support-faq-question">كيف أتابع طلبي؟</summary><p class="support-faq-answer">افتح «طلباتي السابقة ومتابعتها» لعرض رقم الطلب وحالته والردود عليه.</p></details>
+            <details class="support-faq-item"><summary class="support-faq-question">كيف أبلغ عن مشكلة؟</summary><p class="support-faq-answer">اختر «إرسال طلب مساعدة جديد»، ثم حدد الإبلاغ عن خلل أو مشكلة تقنية واشرح ما حدث.</p></details>
+            <details class="support-faq-item"><summary class="support-faq-question">كيف أبلغ عن إساءة؟</summary><p class="support-faq-answer">اختر «الإبلاغ عن إساءة أو محتوى» واكتب التفاصيل اللازمة لمراجعة البلاغ.</p></details>
+            <details class="support-faq-item"><summary class="support-faq-question">كيف أقترح ميزة؟</summary><p class="support-faq-answer">اختر «اقتراح ميزة» واشرح فكرتك وكيف يمكن أن تفيد مستخدمي مرسال.</p></details>
+            <details class="support-faq-item"><summary class="support-faq-question">هل يمكنني متابعة رد المطور؟</summary><p class="support-faq-answer">نعم، ستجد ردود فريق مرسال وتحديثات حالة الطلب داخل صفحة الطلب نفسها.</p></details>
+          </div>
+        </div>
+        <div id="support-social-view" class="support-view" hidden>
+          <div class="support-view-header">
+            <button id="support-social-back" type="button" class="quiet-button">رجوع للمساعدة والدعم</button>
+            <p class="support-screen-title">تابعنا عبر</p>
           </div>
           <div class="support-social-section">
-            <p class="support-section-title">تابعنا عبر</p>
             <a class="settings-menu-button" href="https://www.instagram.com/fahed.alzereeni?fqnt=MXF3bnZoa2R3dGV3cA%3D%3D&amp;utm_source=qr" target="_blank" rel="noopener noreferrer">إنستغرام</a>
             <a class="settings-menu-button" href="https://www.facebook.com/share/1CgFcx7Eot/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">فيسبوك</a>
             <a class="settings-menu-button" href="https://x.com/fahed_alzereeni?s=11" target="_blank" rel="noopener noreferrer">إكس</a>
           </div>
-          <div class="support-faq-section">
-            <p class="support-section-title">الأسئلة الشائعة</p>
-            <div class="support-faq-item"><p class="support-faq-question">كيف أتابع طلبي؟</p><p class="support-faq-answer">افتح «طلباتي السابقة ومتابعتها» لعرض رقم الطلب وحالته والردود عليه.</p></div>
-            <div class="support-faq-item"><p class="support-faq-question">كيف أبلغ عن مشكلة؟</p><p class="support-faq-answer">اختر «إرسال طلب مساعدة جديد»، ثم حدد الإبلاغ عن خلل أو مشكلة تقنية واشرح ما حدث.</p></div>
-            <div class="support-faq-item"><p class="support-faq-question">كيف أبلغ عن إساءة؟</p><p class="support-faq-answer">اختر «إبلاغ عن إساءة أو محتوى» واكتب التفاصيل اللازمة لمراجعة البلاغ.</p></div>
-            <div class="support-faq-item"><p class="support-faq-question">كيف أقترح ميزة؟</p><p class="support-faq-answer">اختر «اقتراح ميزة» واشرح فكرتك وكيف يمكن أن تفيد مستخدمي مرسال.</p></div>
-            <div class="support-faq-item"><p class="support-faq-question">هل يمكنني متابعة رد المطور؟</p><p class="support-faq-answer">نعم، ستجد ردود فريق مرسال وتحديثات حالة الطلب داخل صفحة الطلب نفسها.</p></div>
+        </div>
+        <div id="support-copyright-view" class="support-view legal-settings-view" hidden>
+          <div class="legal-settings-header">
+            <button id="support-copyright-back" type="button" class="quiet-button">رجوع للمساعدة والدعم</button>
+            <p class="legal-page-title">حقوق النشر</p>
+          </div>
+          <div class="legal-settings-content">
+            <p>© 2027 مرسال — جميع الحقوق محفوظة.</p>
+            <p>جميع الحقوق المتعلقة باسم مرسال وهويته البصرية وتصميمه ومحتواه البرمجي محفوظة. يُمنع نسخ التطبيق أو إعادة نشره أو استخدام علامته دون إذن.</p>
+            <p>من تطوير fahed alzereeni</p>
           </div>
         </div>
-
         <div id="support-form-view" class="support-view" hidden>
           <div class="support-view-header">
             <button id="support-form-back" type="button" class="quiet-button">رجوع للمساعدة والدعم</button>
