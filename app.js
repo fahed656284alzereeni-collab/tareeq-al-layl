@@ -1387,6 +1387,44 @@ function mergeAdjacentHelpIntoControlNames(root=document) {
     help.dataset.mersalMergedDescription = cleanDescription;
   }
 }
+// General and chat settings: one accessible control per option, with visible copy preserved.
+function mergeGeneralAndChatSettingsForVoiceOver() {
+  for (const view of document.querySelectorAll("#general-settings-view, #chats-settings-view")) {
+    for (const control of view.querySelectorAll("select, input[type=checkbox]")) {
+      const label = control.labels?.[0];
+      if (!label) continue;
+      let labelText;
+      if (label.htmlFor) {
+        labelText = label.textContent.trim();
+        label.setAttribute("aria-hidden", "true");
+      } else {
+        let copy = label.querySelector(":scope > [data-settings-label-copy]");
+        if (!copy) {
+          copy = document.createElement("span");
+          copy.dataset.settingsLabelCopy = "true";
+          for (const node of [...label.childNodes]) {
+            if (node !== control) copy.append(node);
+          }
+          label.append(copy);
+        }
+        copy.setAttribute("aria-hidden", "true");
+        labelText = copy.textContent.trim();
+      }
+      const help = control.closest("label")?.nextElementSibling || control.nextElementSibling;
+      const isHelp = help?.classList.contains("settings-help");
+      const description = isHelp && !help.hasAttribute("aria-live") ? help.textContent.trim() : "";
+      const name = [labelText, description].filter(Boolean).join(document.documentElement.lang === "en" ? ". " : "، ");
+      if (name && control.getAttribute("aria-label") !== name) control.setAttribute("aria-label", name);
+      control.dataset.noTranslateAriaLabel = "true";
+      if (description) {
+        help.setAttribute("aria-hidden", "true");
+        const ids = (control.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && id !== help.id);
+        if (ids.length) control.setAttribute("aria-describedby", ids.join(" ")); else control.removeAttribute("aria-describedby");
+      }
+    }
+  }
+}
+
 // Present each information label/value pair as one VoiceOver stop.
 // Keep the visual label and value intact for sighted users.
 function mergeConversationInfoRowsForVoiceOver(root = document) {
@@ -1422,6 +1460,7 @@ function applyMersalLanguage(language, persist=true) {
   document.documentElement.dataset.language=chosen;
   mersalTranslateTree();
   mergeAdjacentHelpIntoControlNames();
+  mergeGeneralAndChatSettingsForVoiceOver();
   mergeConversationInfoRowsForVoiceOver();
   updateBottomTabAccessiblePositions(chosen);
   document.querySelectorAll(".message-poll[data-poll-id]").forEach(host => {
@@ -1444,6 +1483,7 @@ const mersalLanguageObserver=new MutationObserver(records=>{
       else if(record.type==="attributes"&&record.target.nodeType===Node.ELEMENT_NODE)mersalTranslateAttributes(record.target,language);
     }
     mergeAdjacentHelpIntoControlNames();
+  mergeGeneralAndChatSettingsForVoiceOver();
   } finally {
     mersalLanguageObserver.observe(document.documentElement,mersalLanguageObserverOptions);
   }
