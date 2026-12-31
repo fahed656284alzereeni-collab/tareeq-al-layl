@@ -293,3 +293,30 @@ button:active {transform:scale(.98)}
   .settings-card {padding-inline:16px!important}
   .chat-actions button {min-height:44px}
 }
+
+
+/* Final interaction polish: visible keyboard/switch-control focus and calmer surfaces. */
+:where(button,a,input,select,textarea,[role="button"],[tabindex]):focus-visible {
+  outline:3px solid var(--focus,#007aff);
+  outline-offset:3px;
+}
+:where(input,select,textarea) {
+  accent-color:var(--mx-brand,#007a55);
+}
+::selection { background:color-mix(in srgb,var(--mx-brand,#007a55) 22%,transparent); }
+@media (hover:hover) and (pointer:fine) {
+  .channel-card:hover,.community-card:hover,.tool-card:hover,
+  .calls-list-item:hover,.support-request-card:hover {
+    border-color:color-mix(in srgb,var(--mx-brand,#007a55) 35%,var(--border));
+    box-shadow:0 5px 18px rgba(0,0,0,.045);
+  }
+}
+@media (max-width:760px) {
+  body { min-height:100dvh; }
+  .bottom-navigation { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+  button,a { -webkit-tap-highlight-color:transparent; }
+}
+@media (prefers-contrast:more) {
+  :root { --border:#8e8e93; --muted:#48484a; }
+  :root[data-theme="dark"] { --border:#8e8e93; --muted:#d1d1d6; }
+}
