@@ -1528,10 +1528,7 @@ const statusImageInput = $("#status-image-input");
 const statusVideoInput = $("#status-video-input");
 const settingsPanel = $("#settings-panel");
 const openToolsSettingsButton = $("#open-tools-settings");
-const openCommunitiesSettingsButton = $("#open-communities-settings");
-const communitiesBackToSettingsButton = $("#communities-back-to-settings");
 const communitiesCloseButton = $("#communities-close");
-let communitiesReturnToSettings = false;
 
 // Hide the main tab bar whenever the settings menu has navigated into a subpage.
 // The menu's own hidden state is the source of truth, so newly added settings pages
@@ -1959,7 +1956,7 @@ async function openChannelsTab() {
   await ensureMersalChannels();
   if (currentUser && channelsTabButton.getAttribute("aria-selected") === "true") mersalChannels.open(channelsTabButton);
 }
-async function openCommunitiesTab({ fromSettings = false } = {}) {
+async function openCommunitiesTab() {
   if (!currentUser) return;
   mersalTools.closeTool(false);
   mersalChannels.close();
@@ -1972,24 +1969,14 @@ async function openCommunitiesTab({ fromSettings = false } = {}) {
   closeHelpSupportForNavigation();
   closeNewChatForNavigation();
   if (document.body.classList.contains("chat-fullscreen")) backToChatsButton.click();
-  communitiesReturnToSettings = fromSettings;
-  if (communitiesBackToSettingsButton) communitiesBackToSettingsButton.hidden = !fromSettings;
-  if (communitiesCloseButton) communitiesCloseButton.hidden = fromSettings;
+  if (communitiesCloseButton) communitiesCloseButton.hidden = false;
   setActiveBottomTab("communities");
   await ensureMersalCommunities();
-  if (currentUser) mersalCommunities.open(fromSettings ? communitiesBackToSettingsButton : communitiesCloseButton);
+  if (currentUser) mersalCommunities.open(communitiesCloseButton);
 }
 function returnFromCommunities() {
   mersalCommunities.close({ restoreFocus: false });
   document.body.classList.remove("communities-open");
-  if (communitiesReturnToSettings && currentUser && settingsPanel) {
-    communitiesReturnToSettings = false;
-    settingsPanel.hidden = false;
-    document.body.classList.add("settings-open");
-    openCommunitiesSettingsButton?.focus();
-    return;
-  }
-  communitiesReturnToSettings = false;
   returnToHomeTab();
 }
 function openCallsTab() {
@@ -4101,8 +4088,6 @@ settingsLanguageSelect.addEventListener("change", () => {
 });
 settingsTabButton.addEventListener("click", openSettings);
 openToolsSettingsButton?.addEventListener("click", openToolsFromSettings);
-openCommunitiesSettingsButton?.addEventListener("click", () => { void openCommunitiesTab({ fromSettings: true }); });
-communitiesBackToSettingsButton?.addEventListener("click", returnFromCommunities);
 communitiesCloseButton?.addEventListener("click", returnFromCommunities);
 $("#tools-back-to-settings")?.addEventListener("click", returnFromToolsToSettings);
 channelsTabButton.addEventListener("click", openChannelsTab);
