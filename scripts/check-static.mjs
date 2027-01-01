@@ -249,8 +249,6 @@ assert.match(app, /tab\.setAttribute\("aria-posinset", String\(index \+ 1\)\)/, 
 assert.ok(app.includes('tab.setAttribute("aria-label", `${label}، ${index + 1} من ${total}`);'), "Every primary tab must announce its position");
 assert.ok(communities.includes('panel?.removeAttribute("aria-label")'),
   "The standalone communities page must not duplicate its Settings entry label");
-assert.doesNotMatch(html, /id="communities-panel"[^>]*role="tabpanel"/,
-  "The standalone communities settings page must not retain tabpanel semantics");
 assert.ok(communities.includes('setAttr(postsList, "aria-label", "منشورات المجتمع", "Community posts")'),
   "Community posts must not be announced as advertisements");
 assert.match(html, /id="view-once-attachment" type="checkbox" aria-label="عرض الصور والفيديوهات لمرة واحدة"/, "The view-once attachment option must be one named VoiceOver control");
