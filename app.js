@@ -2771,7 +2771,7 @@ function setSupportView(view) {
     home: supportHomeView, form: supportFormView, requests: supportRequestsView,
     admin: supportAdminView, thread: supportThreadView,
     faq: $("#support-faq-view"), social: $("#support-social-view"),
-    privacy: $("#privacy-policy-view"), terms: $("#terms-of-service-view"), copyright: $("#support-copyright-view")
+    privacy: $("#privacy-policy-view"), terms: $("#terms-of-service-view")
   })) element.hidden = name !== view;
 }
 function openHelpSupport() {
@@ -2975,11 +2975,11 @@ for (const [id, view] of [
 ]) {
   document.getElementById(id).addEventListener("click", () => {
     setSupportView(view);
-    const backId = {faq:"support-faq-back",social:"support-social-back",privacy:"support-privacy-back",terms:"support-terms-back",copyright:"support-copyright-back"}[view];
+    const backId = {faq:"support-faq-back",social:"support-social-back",privacy:"support-privacy-back",terms:"support-terms-back"}[view];
     document.getElementById(backId)?.focus();
   });
 }
-for (const id of ["support-faq-back","support-social-back","support-privacy-back","support-terms-back","support-copyright-back"]) {
+for (const id of ["support-faq-back","support-social-back","support-privacy-back","support-terms-back"]) {
   document.getElementById(id).addEventListener("click", () => {
     setSupportView("home");
     document.getElementById("support-open-faq").focus();
