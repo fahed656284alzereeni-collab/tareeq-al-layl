@@ -68,7 +68,7 @@ const supportHome = html.slice(supportHomeStart, supportHomeEnd);
 assert.ok(supportHomeStart >= 0 && supportHomeEnd > supportHomeStart, "The Help & Support home page must remain present");
 assert.doesNotMatch(supportHome, /id=["']support-open-copyright["']|حقوق النشر["'][^<]*<\/button>/,
   "Copyright must not appear as a separate Help & Support button");
-assert.match(supportHome, /<section class=["']support-copyright-footer["'][\s\S]*?<\/section>\s*<\/div>\s*$/i,
+assert.match(supportHome, /<section class=["']support-copyright-footer["'][\s\S]*?<\/section>(?:\s*<\/div>)+\s*$/i,
   "Copyright information must be the final section at the bottom of Help & Support");
 
 for (const id of ["privacy-policy-view", "terms-of-service-view"]) {
