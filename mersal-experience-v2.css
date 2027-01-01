@@ -1315,7 +1315,7 @@ body.tools-open #bottom-navigation { display: none !important; }
 body.tools-open #tools-view { inset: 0 !important; }
 
 /* Communities opens from Settings as a full-screen destination, like Tools. */
-body.communities-open #bottom-navigation { display: none !important; visibility: hidden !important; pointer-events: none !important; }
+/* Communities is a primary tab, so keep the bottom navigation available. */
 body.communities-open #communities-panel:not([hidden]) {
  position: fixed !important; inset: 0 !important; z-index: 240 !important;
  width: 100vw !important; height: 100vh !important; height: 100dvh !important;
