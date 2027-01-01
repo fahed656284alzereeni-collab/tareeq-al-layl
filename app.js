@@ -2970,8 +2970,7 @@ $("#invite-friend-button").addEventListener("click", async () => {
 });
 for (const [id, view] of [
   ["support-open-faq", "faq"], ["support-open-social", "social"],
-  ["support-open-privacy", "privacy"], ["support-open-terms", "terms"],
-  ["support-open-copyright", "copyright"]
+  ["support-open-privacy", "privacy"], ["support-open-terms", "terms"]
 ]) {
   document.getElementById(id).addEventListener("click", () => {
     setSupportView(view);
