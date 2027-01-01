@@ -21,8 +21,8 @@ assert.deepEqual(duplicateMigrationVersions, [], "Supabase migration versions mu
 
 const tabs = [...html.matchAll(/<button\b(?=[^>]*\brole=["']tab["'])[^>]*>/g)].map(match => match[0]);
 assert.equal(tabs.length, 6, "The bottom navigation must expose six tabs");
-assert.ok(html.includes('id="open-communities-settings"') && html.includes('id="communities-back-to-settings"'),
-  "Communities must be opened from Settings and provide a return-to-settings action");
+assert.ok(!html.includes('id="open-communities-settings"') && !html.includes('id="communities-back-to-settings"'),
+  "Communities must be available only from the dedicated bottom-navigation tab, not Settings");
 assert.match(html, /id="communities-panel"[^>]*class="communities-panel"[^>]*role="tabpanel"[^>]*aria-labelledby="communities-tab"/,
   "Communities must be an accessible bottom-navigation tab panel");
 assert.doesNotMatch(html, /id="posts-tab"|id="posts-panel"|class="posts-panel"/,
@@ -147,10 +147,8 @@ assert.match(app, /el\.style\.removeProperty\("display"\)/, "Closing the links s
 assert.match(app, /document\.body\.append\(conversationInfoLinksPanel\)/, "The links subview must detach from transformed chat-info ancestors to guarantee viewport coverage");
 assert.doesNotMatch(conversationLinksHandler, /conversationInfoPanel\.children/, "The links subview must not hide its ancestor container");
 assert.match(app, /conversationInfoLinksHome\.append\(conversationInfoLinksPanel\)/, "Closing the links subview must restore it to the original chat-info layout");
-assert.match(app, /openCommunitiesSettingsButton\?\.addEventListener\("click",\s*\(\)\s*=>\s*\{\s*void openCommunitiesTab\(\{ fromSettings: true \}\);\s*\}\)/,
-  "The Settings communities action must open the full-screen communities page");
-assert.match(app, /function returnFromCommunities\(\)[\s\S]*?settingsPanel\.hidden = false;[\s\S]*?openCommunitiesSettingsButton\?\.focus\(\)/,
-  "Returning from communities must restore Settings and focus its entry button");
+assert.match(app, /function returnFromCommunities\(\)[\s\S]*?returnToHomeTab\(\);/,
+  "Closing communities must return to the home tab, not Settings");
 assert.ok(app.includes("let mersalTools =") && app.includes("mersalTools = initMersalTools("),
   "The core application must initialize its tools module");
 assert.ok(app.includes("mersalChannels = initMersalChannels(") && app.includes("mersalCommunities = initMersalCommunities("),
