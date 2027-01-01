@@ -20,13 +20,11 @@ const duplicateMigrationVersions = [...new Set(migrationVersions.filter((version
 assert.deepEqual(duplicateMigrationVersions, [], "Supabase migration versions must be unique");
 
 const tabs = [...html.matchAll(/<button\b(?=[^>]*\brole=["']tab["'])[^>]*>/g)].map(match => match[0]);
-assert.equal(tabs.length, 5, "The bottom navigation must expose exactly five tabs");
+assert.equal(tabs.length, 6, "The bottom navigation must expose six tabs");
 assert.ok(html.includes('id="open-communities-settings"') && html.includes('id="communities-back-to-settings"'),
   "Communities must be opened from Settings and provide a return-to-settings action");
-assert.match(html, /id="communities-panel"[^>]*class="communities-panel"[^>]*tabindex="-1"/,
-  "Communities must be a standalone page rather than a bottom-navigation tab panel");
-assert.doesNotMatch(html, /id="communities-tab"|role="tab"[^>]*aria-controls="communities-panel"/,
-  "Communities must not appear in the bottom navigation");
+assert.match(html, /id="communities-panel"[^>]*class="communities-panel"[^>]*role="tabpanel"[^>]*aria-labelledby="communities-tab"/,
+  "Communities must be an accessible bottom-navigation tab panel");
 assert.doesNotMatch(html, /id="posts-tab"|id="posts-panel"|class="posts-panel"/,
   "The public Posts tab and its page must be fully absent");
 
@@ -77,20 +75,18 @@ for (const id of ["privacy-policy-view", "terms-of-service-view"]) {
 const baseCss = readFileSync(new URL("../styles.css", import.meta.url), "utf8");
 assert.ok(!baseCss.includes("body.calls-open #bottom-navigation { display:none !important; }"),
   "The primary tab bar must not be hidden while the calls tab is active");
-assert.ok(baseCss.includes("grid-template-columns: repeat(5, minmax(0, 1fr))"),
-  "The base navigation layout must allocate space for all five tabs");
+assert.ok(baseCss.includes("grid-template-columns: repeat(6, minmax(0, 1fr))"),
+  "The base navigation layout must allocate space for all six tabs");
 
 const experienceCss = readFileSync(new URL("../mersal-experience-v2.css", import.meta.url), "utf8");
 assert.doesNotMatch(experienceCss, /public-post-|body\.posts-open|\.posts-panel/,
   "The removed public Posts page must not leave orphaned styles");
-assert.match(experienceCss, /body\.communities-open #bottom-navigation\s*\{[^}]*display:\s*none/s,
-  "Communities must hide the bottom navigation like Tools");
 assert.match(experienceCss, /body\.communities-open #communities-panel:not\(\[hidden\]\)\s*\{[^}]*position:\s*fixed[^}]*inset:\s*0/s,
   "Communities must open as a full-screen settings page");
 
 assert.match(experienceCss, /#bottom-navigation\s*\{[^}]*z-index:\s*220/s,
   "The primary tab bar must stay above full-screen tab panels");
-assert.match(experienceCss, /body\.communities-open #bottom-navigation\s*\{[^}]*display:\s*none !important/s, "Communities must hide the bottom navigation while open");
+assert.doesNotMatch(experienceCss, /body\.communities-open #bottom-navigation\s*\{[^}]*display:\s*none/s, "Communities must keep the primary navigation visible");
 assert.match(experienceCss, /body\.settings-open #bottom-navigation,[\s\S]*?display:\s*flex !important/,
   "The primary tab bar must remain visible while settings are open");
 assert.doesNotMatch(experienceCss, /body\.calls-open \.topbar,\s*body\.calls-open #bottom-navigation/,
